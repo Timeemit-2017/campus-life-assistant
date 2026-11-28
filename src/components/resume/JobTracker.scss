@@ -1,0 +1,220 @@
+@use './forms';
+.clear-date {
+  background: transparent;
+  color: $color-text-secondary;
+  font-size: $font-size-xs;
+  padding: 10rpx 0;
+  margin-left: auto;
+}
+
+.job-item__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.job-item__left {
+  flex: 1;
+  min-width: 0;
+}
+
+.job-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8rpx 20rpx;
+}
+
+.job-item__meta .clear-date {
+  margin: 0;
+  padding: 0;
+}
+
+.job-date {
+  color: $brand-color;
+}
+
+.job-item__del {
+  align-self: flex-start;
+  background: transparent;
+  padding: 8rpx 0 8rpx 16rpx;
+}
+
+.empty-box__desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.funnel-card {
+  grid-area: funnel;
+}
+
+.job-form-card {
+  grid-area: form;
+}
+
+.jobs-card {
+  grid-area: jobs;
+}
+
+.funnel-card {
+  display: flex;
+  padding: $space-lg;
+  border-radius: $radius-lg;
+  background: $brand-gradient;
+  color: #fff;
+  box-shadow: 0 12rpx 28rpx rgba(63, 88, 110, 0.16);
+}
+
+.funnel-item {
+  flex: 1;
+  text-align: center;
+  &__val {
+    display: block;
+    font-size: $font-size-xl;
+    font-weight: 700;
+  }
+  &__label {
+    font-size: $font-size-xs;
+    color: #d8e4ee;
+  }
+}
+
+.form-row {
+  display: flex;
+  gap: $space-sm;
+  margin-top: $space-sm;
+}
+
+.date-btn {
+  height: 74rpx;
+  line-height: 70rpx;
+  padding: 0 $space-base;
+  border-radius: $radius-sm;
+  background: $color-bg-soft;
+  border: 2rpx solid $color-border;
+  color: $color-text-regular;
+  font-size: $font-size-sm;
+  white-space: nowrap;
+}
+
+.status-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: $space-sm;
+}
+
+.status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.status-pill {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: $color-bg-soft;
+  border: 2rpx solid $color-border;
+  color: $color-text-regular;
+  font-size: $font-size-sm;
+  &.is-active {
+    background: $brand-color;
+    border-color: $brand-color;
+    color: #fff;
+    font-weight: 700;
+  }
+}
+
+.job-item {
+  padding: 18rpx 0;
+  border-top: 2rpx solid $color-bg-soft;
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12rpx;
+  }
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 16rpx;
+  }
+  &__company {
+    display: block;
+    font-weight: 700;
+    font-size: $font-size-base;
+    color: $color-text-primary;
+  }
+  &__role {
+    font-size: $font-size-sm;
+    color: $color-text-regular;
+  }
+  &__badge {
+    flex-shrink: 0;
+    padding: 6rpx 18rpx;
+    border-radius: 999rpx;
+    font-size: $font-size-xs;
+    font-weight: 700;
+  }
+  &__foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10rpx;
+    font-size: $font-size-xs;
+  }
+  &__meta {
+    color: $color-text-secondary;
+  }
+  &__del {
+    color: $color-error;
+  }
+}
+
+.job-avatar {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: $font-size-base;
+  flex-shrink: 0;
+}
+
+.empty-box {
+  padding: $space-lg 0;
+  text-align: center;
+  &__txt {
+    display: block;
+    color: $color-text-secondary;
+    font-size: $font-size-sm;
+  }
+  &__btn {
+    display: inline-block;
+    margin-top: 14rpx;
+    padding: 10rpx 28rpx;
+    border-radius: 999rpx;
+    background: $brand-color-light;
+    color: $brand-color;
+    font-size: $font-size-sm;
+    font-weight: 700;
+  }
+}
+/* #ifdef H5 */
+@media (min-width: 1000px) {
+  .tracker-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-areas: 'funnel jobs' 'form jobs';
+    gap: 24rpx;
+    align-items: start;
+  }
+  .tracker-grid .card {
+    margin-top: 0;
+  }
+}
+/* #endif */

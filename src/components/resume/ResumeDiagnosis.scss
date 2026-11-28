@@ -1,0 +1,199 @@
+@use './forms';
+.form-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.save-status {
+  color: $color-success;
+  font-size: $font-size-xs;
+  &.is-error {
+    color: $color-error;
+  }
+}
+
+.score-caption {
+  display: block;
+  margin-top: 14rpx;
+  color: #e0e9ee;
+  font-size: 20rpx;
+}
+
+.ring-card__body {
+  min-width: 0;
+}
+
+.ring-card__head {
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.ring-card {
+  grid-area: score;
+}
+
+.profile-card {
+  grid-area: profile;
+}
+
+.suggestions-card {
+  grid-area: tips;
+}
+
+.keywords-card {
+  grid-area: keywords;
+}
+
+.ring-card {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 26rpx 28rpx;
+  border-radius: $radius-lg;
+  background: $brand-gradient;
+  color: #fff;
+  box-shadow: 0 12rpx 28rpx rgba(63, 88, 110, 0.16);
+  &__body {
+    flex: 1;
+  }
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  &__level {
+    font-size: $font-size-base;
+    font-weight: 700;
+  }
+  &__btn {
+    padding: 6rpx 18rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.16);
+    border: 2rpx solid rgba(255, 255, 255, 0.28);
+    font-size: $font-size-xs;
+    font-weight: 700;
+  }
+}
+
+.score-ring {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 999rpx;
+  padding: 10rpx;
+  box-sizing: border-box;
+  background-color: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  &__inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 999rpx;
+    background: #4c657b;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    padding-top: 28rpx;
+    box-sizing: border-box;
+  }
+  &__num {
+    font-size: 40rpx;
+    font-weight: 700;
+  }
+  &__unit {
+    margin-left: 4rpx;
+    font-size: 20rpx;
+    color: #d8e4ee;
+  }
+}
+
+.dim-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 14rpx;
+}
+
+.dim-chip {
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.14);
+  color: #d8e4ee;
+  font-size: 20rpx;
+  &.is-ok {
+    background: rgba(216, 232, 225, 0.28);
+    color: #eef6f2;
+    font-weight: 700;
+  }
+}
+
+.label {
+  display: block;
+  margin: $space-sm 0 8rpx;
+  font-size: $font-size-sm;
+  color: $color-text-regular;
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.textarea {
+  width: 100%;
+  height: 150rpx;
+  padding: $space-sm;
+  border-radius: $radius-sm;
+  background: $color-bg-soft;
+  border: 2rpx solid $color-border;
+  font-size: $font-size-base;
+  color: $color-text-primary;
+  box-sizing: border-box;
+}
+
+.kw-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.kw-tag {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: $font-size-sm;
+  font-weight: 700;
+  &.is-hit {
+    background: $color-success-bg;
+    color: $color-success;
+  }
+  &.is-miss {
+    background: $color-warning-bg;
+    color: $color-warning;
+  }
+}
+
+.tip-item {
+  display: block;
+  margin-top: 10rpx;
+  font-size: $font-size-sm;
+  line-height: 1.6;
+  color: $color-text-regular;
+}
+
+.tip-ok {
+  color: $color-success;
+  font-size: $font-size-sm;
+  font-weight: 600;
+}
+/* #ifdef H5 */
+@media (min-width: 1000px) {
+  .resume-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas: 'profile score' 'profile tips' 'profile keywords';
+    gap: 24rpx;
+    align-items: start;
+  }
+  .resume-grid .card {
+    margin-top: 0;
+  }
+}
+/* #endif */

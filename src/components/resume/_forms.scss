@@ -1,0 +1,55 @@
+@use '../../uni.scss' as *;
+
+button {
+  margin: 0;
+  line-height: 1.5;
+  font-size: inherit;
+  color: inherit;
+  &::after {
+    border: 0;
+  }
+}
+
+.input {
+  min-width: 0;
+}
+
+.card {
+  margin-top: $space-base;
+  padding: 26rpx 28rpx;
+  border-radius: $radius-base;
+  background: $color-bg-card;
+  border: 2rpx solid $color-border;
+  box-shadow: $shadow-card;
+}
+
+.card-title {
+  display: block;
+  margin-bottom: $space-sm;
+  font-weight: 700;
+  font-size: $font-size-base;
+  color: $color-text-primary;
+}
+
+.input {
+  flex: 1;
+  height: 74rpx;
+  padding: 0 $space-sm;
+  border-radius: $radius-sm;
+  background: $color-bg-soft;
+  border: 2rpx solid $color-border;
+  font-size: $font-size-base;
+  color: $color-text-primary;
+  box-sizing: border-box;
+}
+
+.primary-btn {
+  margin-top: $space-base;
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: $radius-sm;
+  background: $brand-color;
+  color: #fff;
+  font-size: $font-size-base;
+  font-weight: 700;
+}

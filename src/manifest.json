@@ -28,6 +28,12 @@
   "quickapp": {},
   "mp-weixin": {
     "appid": "",
+    "permission": {
+      "scope.userLocation": {
+        "desc": "用于在校园图显示当前位置、更新距离并从当前位置出发导航"
+      }
+    },
+    "requiredPrivateInfos": ["getLocation", "startLocationUpdate", "onLocationChange"],
     "setting": {
       "urlCheck": false,
       "es6": true,

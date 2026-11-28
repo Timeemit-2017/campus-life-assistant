@@ -1,38 +1,50 @@
 /**
- * uni.scss —— 全局 SCSS 变量
- *
- * 该文件会被自动注入到每个 vue 文件的 <style lang="scss"> 中，
- * 页面里无需 @import 即可直接使用下面的变量。
- * 只放变量和 mixin，不要写会产出 CSS 的规则。
+ * uni.scss —— 全局 SCSS 变量（低饱和莫兰迪雾霾蓝色板）
  */
 
-/* —— 品牌色 —— */
-$brand-color: #3b7cff;
-$brand-color-light: #e8f0ff;
+/* —— 主色与渐变（莫兰迪雾霾蓝） —— */
+$brand-color: #4f6d85;
+$brand-deep: #395266;
+$brand-mid: #748fa4;
+$brand-color-light: #e4ecf2;
+$brand-gradient: linear-gradient(135deg, #435c72 0%, #5c7c94 100%);
 
-/* —— 语义色 —— */
-$color-success: #00b578;
-$color-warning: #ff8f1f;
-$color-error: #fa5151;
-$color-text-primary: #1f2329;
-$color-text-regular: #5c6066;
-$color-text-secondary: #8f959e;
-$color-border: #ebedf0;
-$color-bg-page: #f5f6f8;
+/* —— 表面与明度层次（雾灰蓝底 + 云白卡片） —— */
+$color-bg-page: #edf1f4;
 $color-bg-card: #ffffff;
+$color-bg-soft: #f2f5f7;
+$color-bg-elevated: #e7edf1;
+$color-border: #dce3e8;
+$shadow-card: 0 6rpx 24rpx rgba(42, 60, 78, 0.045);
+
+/* —— 文字色（柔和灰蓝炭黑） —— */
+$color-text-primary: #26333d;
+$color-text-regular: #5a6975;
+$color-text-secondary: #75838e;
+
+/* —— 莫兰迪多色语义对 —— */
+$color-success: #5a7a70;
+$color-success-bg: #dce7e3;
+$color-warning: #8a6b52;
+$color-warning-bg: #eae1d8;
+$color-error: #9e5b5b;
+$color-error-bg: #efe1e1;
+$color-indigo: #6e6a86;
+$color-indigo-bg: #e3e1ec;
 
 /* —— 字号 / 圆角 / 间距 —— */
+$font-size-xs: 22rpx;
 $font-size-sm: 24rpx;
 $font-size-base: 28rpx;
 $font-size-lg: 32rpx;
-$font-size-xl: 40rpx;
+$font-size-xl: 38rpx;
 
-$radius-sm: 8rpx;
-$radius-base: 16rpx;
-$radius-lg: 24rpx;
+$radius-sm: 16rpx;
+$radius-base: 26rpx;
+$radius-lg: 32rpx;
 
 $space-xs: 8rpx;
 $space-sm: 16rpx;
 $space-base: 24rpx;
-$space-lg: 32rpx;
-$space-xl: 48rpx;
+$space-lg: 28rpx;
+$space-xl: 40rpx;

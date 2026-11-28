@@ -2,22 +2,29 @@
 
 学科实践项目 · 大学生生活小助手
 
-基于 **uni-app（Vue 3 + Vite）** 的空模板，一套代码可编译到微信小程序 / H5 / App。当前仅含最小可运行骨架，业务页面待开发。
+基于 **uni-app（Vue 3 + Vite）** 开发的微信小程序（兼顾 H5 调试预览），覆盖首页概览、生活记账、厦大双校区矢量地图导航、简历排版与投递追踪。
+
+## 功能概览
+
+- **首页概览**：汇总本月支出/结余、月度预算进度、进行中投递与简历评分，提供记一笔、跨校区校车、简历美化、新增投递等快捷入口。
+- **生活记账**：支持分类收支录入、按月切换账单、月度预算设置、支出分类占比与文本账单导出。
+- **校园导航**：内置厦门大学思明（446 处）与翔安（206 处）双校区 SVG 矢量底图与楼栋清单，支持片区/分类筛选、别名搜索（如“国光11”）、收藏、实时定位投影、校车通知与高德/系统地图步行导航。
+- **简历与投递**：支持 3 套 A4 排版模板、实时分页预览与 PDF 导出（H5 端浏览器打印另存为 PDF，小程序端生成图片版 PDF）、内容规则诊断与求职投递状态看板。
 
 ## 技术栈
 
 | 项 | 版本 |
 | --- | --- |
 | uni-app | `3.0.0-alpha-5030820261124002`（Vue3 线，`vue3` dist-tag） |
-| Vue | 3.4.21 |
-| Vite | 5.2.8（uni-app 插件锁定的 peer 版本，不要自行升级） |
+| Vue | `3.4.21` |
+| Vite | `5.2.8`（uni-app 插件锁定的 peer 版本，不要自行升级） |
 | CLI | `@dcloudio/vite-plugin-uni` |
 
-> 所有 `@dcloudio/*` 包必须保持**同一构建号**，混用不同版本会编译报错。升级时统一改 `package.json` 里的 5 处版本号。
+> 所有 `@dcloudio/*` 包必须保持**同一构建号**，混用不同版本会编译报错。
 
 ## 环境要求
 
-- Node.js ≥ 18（实测 Node 24 正常）
+- Node.js ≥ 18.18
 - npm ≥ 9
 - 微信开发者工具（仅微信小程序端需要）
 
@@ -33,7 +40,7 @@ npm run dev:h5
 npm run dev:mp-weixin
 ```
 
-微信开发者工具 → 导入项目 → 目录选 `dist/dev/mp-weixin`（生产包是 `dist/build/mp-weixin`），AppID 填自己的测试号或正式 AppID。
+微信开发者工具 → 导入项目 → 目录选 `dist/dev/mp-weixin`（生产包为 `dist/build/mp-weixin`），AppID 填自己的测试号或正式 AppID。
 
 > 微信开发者工具导入后生成的 `project.private.config.json` 已被 `.gitignore` 忽略，不要提交。
 
@@ -52,30 +59,29 @@ npm run dev:mp-weixin
 
 ```
 .
-├── index.html                 # H5 入口模板
-├── vite.config.js             # Vite 配置（uni 插件注册）
+├── index.html                   # H5 入口模板
+├── vite.config.js               # Vite 配置（uni 插件注册）
 ├── package.json
 ├── src/
-│   ├── main.js                # createSSRApp 入口
-│   ├── App.vue                # 应用生命周期 + 全局样式
-│   ├── pages.json             # 页面路由与窗口样式（必改）
-│   ├── manifest.json          # 应用配置：AppID、各端设置（必改）
-│   ├── uni.scss               # 全局 SCSS 变量，自动注入
+│   ├── main.js                  # createSSRApp 入口
+│   ├── App.vue                  # 应用生命周期与全局样式
+│   ├── pages.json               # 页面路由与窗口样式
+│   ├── manifest.json            # 应用配置：AppID、权限与各端设置
+│   ├── uni.scss                 # 全局 SCSS 变量（莫兰迪雾霾蓝色板）
+│   ├── api/                     # 预留接口目录
+│   ├── store/                   # 预留状态目录
 │   ├── pages/
-│   │   └── index/index.vue    # 首页（模板自带的占位页）
-│   ├── static/                # 静态资源，原样拷贝不经过编译
-│   ├── components/            # 自定义组件（待建）
-│   ├── api/                   # 接口封装（待建）
-│   ├── store/                 # 状态管理（待建）
-│   └── utils/                 # 工具函数（待建）
-└── dist/                      # 构建产物，已忽略不入库
+│   │   ├── index/               # 首页概览
+│   │   ├── ledger/              # 生活记账
+│   │   ├── map/                 # 厦大校园导航
+│   │   └── resume/              # 简历排版、诊断与投递追踪
+│   ├── components/              # 导航栏、地图组件与简历面板
+│   ├── composables/             # 页面状态与定位/地图交互逻辑
+│   ├── data/campus/             # 思明/翔安校区地点与矢量映射数据
+│   ├── static/                  # 图标、插画、校区底图与开源署名许可
+│   └── utils/                   # 本地存储、统计、排版导出与地图计算
+└── dist/                        # 构建产物，已忽略不入库
 ```
-
-## 加第一个页面的步骤
-
-1. 新建 `src/pages/xxx/xxx.vue`
-2. 在 `src/pages.json` 的 `pages` 数组里注册路径（第一项是启动页）
-3. `npm run dev:mp-weixin` 重新编译，微信开发者工具自动刷新
 
 ## 配置要点
 
@@ -85,4 +91,4 @@ npm run dev:mp-weixin
 
 ## 开发规范
 
-协作前必读 [Git 工作流与管理规范](docs/GIT-WORKFLOW.md)：分支模型、提交格式、PR 流程、发布与回滚规则。
+协作前必读[Git 工作流与管理规范](docs/GIT-WORKFLOW.md)：分支模型、提交格式、PR 流程、发布与回滚规则。

@@ -5,12 +5,57 @@
       "style": {
         "navigationBarTitleText": "校园生活小助手"
       }
+    },
+    {
+      "path": "pages/ledger/index",
+      "style": {
+        "navigationBarTitleText": "个人记账"
+      }
+    },
+    {
+      "path": "pages/map/index",
+      "style": {
+        "navigationBarTitleText": "厦大校园导航"
+      }
+    },
+    {
+      "path": "pages/resume/index",
+      "style": {
+        "navigationBarTitleText": "简历与投递"
+      }
     }
   ],
+  "tabBar": {
+    "color": "#7c8995",
+    "selectedColor": "#4f6d85",
+    "backgroundColor": "#f7f8fa",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/ledger/index",
+        "text": "记账"
+      },
+      {
+        "pagePath": "pages/map/index",
+        "text": "导航"
+      },
+      {
+        "pagePath": "pages/resume/index",
+        "text": "简历"
+      }
+    ]
+  },
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "校园生活小助手",
-    "navigationBarBackgroundColor": "#FFFFFF",
-    "backgroundColor": "#F5F6F8"
+    "navigationBarBackgroundColor": "#f7f8fa",
+    "backgroundColor": "#edf1f4",
+    "navigationStyle": "custom",
+    "rpxCalcMaxDeviceWidth": 600,
+    "rpxCalcBaseDeviceWidth": 375
   }
 }

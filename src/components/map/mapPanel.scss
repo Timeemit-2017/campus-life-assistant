@@ -1,0 +1,39 @@
+@use '../../uni.scss' as *;
+
+.icon-button {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.sheet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 0 18px;
+}
+.primary-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 15px;
+  background: $brand-color;
+  border-radius: 12px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 46px;
+  line-height: 22px;
+  box-sizing: border-box;
+}
+@media (min-width: 900px) {
+  .sheet-heading {
+    padding-top: 20px;
+    font-size: 16px;
+  }
+}

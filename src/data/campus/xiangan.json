@@ -1,0 +1,4605 @@
+{
+  "campus": "xiangan",
+  "source": {
+    "url": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+    "title": "厦门大学翔安校区总平面图",
+    "date": "2024-09",
+    "retrievedAt": "2026-11-28",
+    "imageUrl": "https://xaxq.xmu.edu.cn/map2409.jpg",
+    "width": 5858,
+    "height": 4539
+  },
+  "coordinateSystem": "normalized-image",
+  "coordinateNotes": "x、y为官方总平面图中的归一化位置；lat、lng仅来自明确对应的官方电子地图记录，使用GCJ-02坐标系。未匹配记录不推测GPS。",
+  "coverage": {
+    "scope": "官方2024年9月总平面图中的具名楼栋、编号生活区楼栋、场馆、校门、服务及景观地点；补充官方2026年7月375路全部18个站点。 并核对官方电子地图全部139条翔安建筑记录与24条设施记录。",
+    "numberedResidentialAreaBuildings": 97,
+    "busStops": 18,
+    "unverified": [
+      "2024年9月之后新增或改名但未反映在该总平面图的建筑",
+      "博士后公寓当前施工/使用状态",
+      "各楼栋室内楼层与房间用途",
+      "通行路径、入口精确位置和实时门禁状态"
+    ],
+    "officialBuildings": 139,
+    "officialBuildingUniquePlaces": 134,
+    "officialPoi": 24,
+    "officialPoiAdded": 21,
+    "officialApiCheckedAt": "2026-11-28"
+  },
+  "places": [
+    {
+      "id": 2000,
+      "name": "德旺图书馆",
+      "aliases": [
+        "翔安校区图书馆",
+        "图书馆",
+        "翔安校区管委会",
+        "校区办公室",
+        "教务办公室",
+        "财务办公室",
+        "资产与后勤办公室",
+        "研究生院服务办公室",
+        "科技处办公点"
+      ],
+      "cat": "教学",
+      "zone": "主楼群",
+      "x": 0.524923,
+      "y": 0.729236,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "图书馆总服务台在2楼中庭，校区行政服务在9楼。",
+      "additionalSourceUrls": [
+        "https://xaxq.xmu.edu.cn/jgsz/glfwjg.htm",
+        "https://map.xmu.edu.cn/"
+      ],
+      "officialId": 383086,
+      "lat": 24.60574935105638,
+      "lng": 118.31101089081261,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383086
+      ]
+    },
+    {
+      "id": 2001,
+      "name": "坤銮楼",
+      "aliases": [
+        "国际中文教育学院",
+        "海外教育学院",
+        "坤銮楼（国际学院/海外教育学院）"
+      ],
+      "cat": "教学",
+      "zone": "主楼群",
+      "x": 0.583817,
+      "y": 0.742454,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383091,
+      "lat": 24.60567171134145,
+      "lng": 118.31257908415319,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383091
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2002,
+      "name": "学武楼",
+      "aliases": [
+        "教育技术办公室"
+      ],
+      "cat": "教学",
+      "zone": "主楼群",
+      "x": 0.626494,
+      "y": 0.742454,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "教育技术办公室在5楼B501。",
+      "additionalSourceUrls": [
+        "https://xaxq.xmu.edu.cn/jgsz/glfwjg.htm",
+        "https://map.xmu.edu.cn/"
+      ],
+      "officialId": 383093,
+      "lat": 24.605616133097563,
+      "lng": 118.31361290764306,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383093
+      ]
+    },
+    {
+      "id": 2003,
+      "name": "文宣楼",
+      "aliases": [
+        "国家集成电路产教融合创新平台"
+      ],
+      "cat": "教学",
+      "zone": "主楼群",
+      "x": 0.472858,
+      "y": 0.757876,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384270,
+      "lat": 24.605397695397393,
+      "lng": 118.30986905133273,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384270
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2004,
+      "name": "主楼群5号楼",
+      "aliases": [
+        "主楼群五号楼",
+        "健康医疗大数据国家研究院",
+        "保卫办公室",
+        "基建办公室",
+        "实验办",
+        "信息与网络中心",
+        "5号楼"
+      ],
+      "cat": "科研",
+      "zone": "主楼群",
+      "x": 0.437009,
+      "y": 0.775501,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "保卫办公室、基建办公室、实验办及信息与网络中心在本楼1楼。",
+      "additionalSourceUrls": [
+        "https://xaxq.xmu.edu.cn/jgsz/glfwjg.htm",
+        "https://map.xmu.edu.cn/"
+      ],
+      "officialId": 384269,
+      "lat": 24.60500387856039,
+      "lng": 118.30887951974591,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384269
+      ]
+    },
+    {
+      "id": 2005,
+      "name": "新工科大楼",
+      "aliases": [
+        "新工科楼"
+      ],
+      "cat": "教学",
+      "zone": "北部教学科研区",
+      "x": 0.488221,
+      "y": 0.224719,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2006,
+      "name": "综合实验楼",
+      "aliases": [],
+      "cat": "科研",
+      "zone": "北部教学科研区",
+      "x": 0.479686,
+      "y": 0.180657,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384275,
+      "lat": 24.6153153906073,
+      "lng": 118.31007217525263,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384275
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2007,
+      "name": "航空航天学院",
+      "aliases": [],
+      "cat": "教学",
+      "zone": "芙蓉路",
+      "x": 0.513827,
+      "y": 0.561798,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384271,
+      "lat": 24.608844948990402,
+      "lng": 118.31082242486747,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384271
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2008,
+      "name": "庄瑾楼",
+      "aliases": [
+        "药学院",
+        "庄瑾楼（药学院）"
+      ],
+      "cat": "教学",
+      "zone": "西部教学科研区",
+      "x": 0.407989,
+      "y": 0.616876,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384254,
+      "lat": 24.607912264380992,
+      "lng": 118.30800332430516,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384254
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2009,
+      "name": "成伟楼",
+      "aliases": [
+        "医学院成伟楼"
+      ],
+      "cat": "教学",
+      "zone": "医学楼群",
+      "x": 0.283373,
+      "y": 0.830579,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384262,
+      "lat": 24.604061390434033,
+      "lng": 118.30518914883584,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384262
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2010,
+      "name": "成义楼",
+      "aliases": [
+        "医学院",
+        "医学院成义楼"
+      ],
+      "cat": "教学",
+      "zone": "医学楼群",
+      "x": 0.276545,
+      "y": 0.78872,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384261,
+      "lat": 24.604708671481042,
+      "lng": 118.30493866943522,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384261
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2011,
+      "name": "成智楼",
+      "aliases": [
+        "医学院成智楼"
+      ],
+      "cat": "教学",
+      "zone": "医学楼群",
+      "x": 0.271424,
+      "y": 0.75347,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384260,
+      "lat": 24.605385019292363,
+      "lng": 118.30497321716967,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384260
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2012,
+      "name": "爱礼楼",
+      "aliases": [
+        "医学院爱礼楼"
+      ],
+      "cat": "教学",
+      "zone": "医学楼群",
+      "x": 0.279959,
+      "y": 0.705001,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384259,
+      "lat": 24.606122973850894,
+      "lng": 118.30522731298635,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384259
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2013,
+      "name": "曾宪梓楼",
+      "aliases": [
+        "公共卫生学院",
+        "曾宪梓楼（公共卫生学院）"
+      ],
+      "cat": "教学",
+      "zone": "西部教学科研区",
+      "x": 0.34056,
+      "y": 0.698392,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384258,
+      "lat": 24.606388595998972,
+      "lng": 118.30658215530747,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384258
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2014,
+      "name": "跃进楼",
+      "aliases": [
+        "细胞应激生物学国家重点实验室",
+        "跃进楼（细胞应激生物学国家重点实验室）"
+      ],
+      "cat": "科研",
+      "zone": "西部教学科研区",
+      "x": 0.375555,
+      "y": 0.71822,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384257,
+      "lat": 24.606147973953888,
+      "lng": 118.30743133748649,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384257
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2015,
+      "name": "曾辉楼",
+      "aliases": [
+        "分子影像大楼"
+      ],
+      "cat": "科研",
+      "zone": "西部教学科研区",
+      "x": 0.331171,
+      "y": 0.654329,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384255,
+      "lat": 24.607079248559167,
+      "lng": 118.30648056899292,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384255
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2016,
+      "name": "天文台",
+      "aliases": [
+        "翔安天文台",
+        "物理天文台"
+      ],
+      "cat": "科研",
+      "zone": "西部教学科研区",
+      "x": 0.363605,
+      "y": 0.640009,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384285,
+      "lat": 24.607304579101942,
+      "lng": 118.30729288988783,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384285
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2017,
+      "name": "实验动物中心",
+      "aliases": [],
+      "cat": "科研",
+      "zone": "西部教学科研区",
+      "x": 0.379822,
+      "y": 0.548579,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384252,
+      "lat": 24.60893280128105,
+      "lng": 118.30761727127577,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384252
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2018,
+      "name": "实验动物中心二期",
+      "aliases": [],
+      "cat": "科研",
+      "zone": "西部教学科研区",
+      "x": 0.390918,
+      "y": 0.508923,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384253,
+      "lat": 24.60972153105653,
+      "lng": 118.30787654303555,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384253
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2019,
+      "name": "椭圆楼",
+      "aliases": [
+        "国家传染病诊断试剂与疫苗工程技术研究中心",
+        "分子疫苗学和分子诊断学国家重点实验室",
+        "椭圆楼（国家传染病诊断试剂与疫苗工程技术研究中心）"
+      ],
+      "cat": "科研",
+      "zone": "西部教学科研区",
+      "x": 0.348242,
+      "y": 0.764486,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384267,
+      "lat": 24.60509234896694,
+      "lng": 118.30643429165582,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384267
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2020,
+      "name": "黄朝阳楼",
+      "aliases": [
+        "生命科学学院",
+        "天然产物源靶向药物国家地方联合工程实验室",
+        "黄朝阳楼（生命科学学院）"
+      ],
+      "cat": "教学",
+      "zone": "西部教学科研区",
+      "x": 0.358484,
+      "y": 0.808548,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384268,
+      "lat": 24.604446279174574,
+      "lng": 118.3070151159344,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384268
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2021,
+      "name": "金泉楼",
+      "aliases": [
+        "环境与生态学院",
+        "金泉楼（环境与生态学院）"
+      ],
+      "cat": "教学",
+      "zone": "东部教学科研区",
+      "x": 0.694776,
+      "y": 0.660939,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383105,
+      "lat": 24.607086665176674,
+      "lng": 118.31540047250013,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383105
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2022,
+      "name": "和木楼",
+      "aliases": [
+        "能源学院"
+      ],
+      "cat": "教学",
+      "zone": "东部教学科研区",
+      "x": 0.773301,
+      "y": 0.68297,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383102,
+      "lat": 24.60665945030332,
+      "lng": 118.31724425414421,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383102
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2023,
+      "name": "希平楼",
+      "aliases": [
+        "海洋与地球学院",
+        "希平楼（海洋与地球学院）"
+      ],
+      "cat": "教学",
+      "zone": "东部教学科研区",
+      "x": 0.775009,
+      "y": 0.740251,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383095,
+      "lat": 24.60558341801383,
+      "lng": 118.31738381764575,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383095
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2024,
+      "name": "周隆泉楼",
+      "aliases": [
+        "近海海洋环境科学国家重点实验室",
+        "海洋生物制备技术国家地方联合工程实验室",
+        "海水养殖生物育种全国重点实验室",
+        "周隆泉楼（近海海洋环境科学国家重点实验室）"
+      ],
+      "cat": "科研",
+      "zone": "东部教学科研区",
+      "x": 0.689655,
+      "y": 0.746861,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383094,
+      "lat": 24.60553227631437,
+      "lng": 118.31540415552928,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383094
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2025,
+      "name": "南存钿楼",
+      "aliases": [
+        "电子科学与技术学院",
+        "南存钿楼（电子科学与技术学院）"
+      ],
+      "cat": "教学",
+      "zone": "东部教学科研区",
+      "x": 0.822806,
+      "y": 0.806345,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383096,
+      "lat": 24.60461245105126,
+      "lng": 118.31846813221676,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383096
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2026,
+      "name": "醇醚酯化工清洁生产国家工程实验室",
+      "aliases": [],
+      "cat": "科研",
+      "zone": "东部教学科研区",
+      "x": 0.764766,
+      "y": 0.643314,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383104,
+      "lat": 24.60748691251076,
+      "lng": 118.31696398483024,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383104
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2027,
+      "name": "嘉庚创新实验室",
+      "aliases": [
+        "嘉庚实验室",
+        "能源材料大楼"
+      ],
+      "cat": "科研",
+      "zone": "东部教学科研区",
+      "x": 0.829635,
+      "y": 0.700595,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383097,
+      "lat": 24.606355329747096,
+      "lng": 118.31853572463893,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383097
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2028,
+      "name": "东部科研区1号楼",
+      "aliases": [
+        "东部1#楼"
+      ],
+      "cat": "科研",
+      "zone": "东部教学科研区",
+      "x": 0.829635,
+      "y": 0.762282,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2029,
+      "name": "东部科研区2号楼",
+      "aliases": [
+        "东部2#楼"
+      ],
+      "cat": "科研",
+      "zone": "东部教学科研区",
+      "x": 0.829635,
+      "y": 0.731439,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2030,
+      "name": "东部科研区4号楼",
+      "aliases": [
+        "东部4#楼",
+        "纳米材料制备技术国家地方联合工程研究中心"
+      ],
+      "cat": "科研",
+      "zone": "东部教学科研区",
+      "x": 0.829635,
+      "y": 0.674157,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2031,
+      "name": "东部科研区5号楼",
+      "aliases": [
+        "东部5#楼",
+        "新能源汽车动力电源技术国家地方联合工程实验室"
+      ],
+      "cat": "科研",
+      "zone": "东部教学科研区",
+      "x": 0.829635,
+      "y": 0.636704,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2032,
+      "name": "翔安创新实验室",
+      "aliases": [
+        "传染病疫苗研发全国重点实验室"
+      ],
+      "cat": "科研",
+      "zone": "翔安南路南侧",
+      "x": 0.689655,
+      "y": 0.949548,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "位于翔安南路南侧。"
+    },
+    {
+      "id": 2033,
+      "name": "信息学院1号楼",
+      "aliases": [
+        "信息学院",
+        "信息学院1#楼"
+      ],
+      "cat": "教学",
+      "zone": "信息学院园区",
+      "x": 0.085353,
+      "y": 0.850408,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2034,
+      "name": "信息学院2号楼",
+      "aliases": [
+        "信息学院2#楼"
+      ],
+      "cat": "教学",
+      "zone": "信息学院园区",
+      "x": 0.068283,
+      "y": 0.810751,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2035,
+      "name": "信息学院4号楼",
+      "aliases": [
+        "信息学院4#楼"
+      ],
+      "cat": "教学",
+      "zone": "信息学院园区",
+      "x": 0.078525,
+      "y": 0.751267,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2036,
+      "name": "信息学院5号楼",
+      "aliases": [
+        "信息学院5#楼"
+      ],
+      "cat": "教学",
+      "zone": "信息学院园区",
+      "x": 0.128884,
+      "y": 0.740251,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2037,
+      "name": "信息学院6号楼",
+      "aliases": [
+        "信息学院6#楼"
+      ],
+      "cat": "教学",
+      "zone": "信息学院园区",
+      "x": 0.087914,
+      "y": 0.680767,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2038,
+      "name": "益海嘉里楼",
+      "aliases": [
+        "信息学院（国家示范性软件学院）"
+      ],
+      "cat": "教学",
+      "zone": "信息学院园区",
+      "x": 0.109252,
+      "y": 0.790923,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 391273,
+      "officialIds": [
+        391273
+      ],
+      "lat": 24.604707591131508,
+      "lng": 118.30092674705605,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2039,
+      "name": "国际学术交流中心",
+      "aliases": [
+        "翔安国际学术交流中心"
+      ],
+      "cat": "服务",
+      "zone": "南三门片区",
+      "x": 0.29703,
+      "y": 0.883455,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "地址：翔安南路4221-123号，南3门入校20米左侧。",
+      "additionalSourceUrls": [
+        "https://xaxq.xmu.edu.cn/jgsz/glfwjg.htm",
+        "https://map.xmu.edu.cn/"
+      ],
+      "officialId": 384263,
+      "lat": 24.603076918102666,
+      "lng": 118.3054740516306,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384263
+      ]
+    },
+    {
+      "id": 2040,
+      "name": "厦门大学幼儿园（翔安园区）",
+      "aliases": [
+        "厦门大学幼儿园翔安园区",
+        "翔安幼儿园"
+      ],
+      "cat": "服务",
+      "zone": "南三门片区",
+      "x": 0.251792,
+      "y": 0.90108,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 390495,
+      "lat": 24.602948523684496,
+      "lng": 118.3046729975473,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        390495
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2041,
+      "name": "超珍楼",
+      "aliases": [
+        "教工俱乐部",
+        "超珍楼（教工俱乐部）"
+      ],
+      "cat": "服务",
+      "zone": "西部教学科研区",
+      "x": 0.453226,
+      "y": 0.64772,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384273,
+      "lat": 24.607167846671622,
+      "lng": 118.30937185583826,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384273
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2042,
+      "name": "学生活动中心（林积灿楼）",
+      "aliases": [
+        "学生活动中心",
+        "林积灿楼",
+        "学生办公室",
+        "公寓办",
+        "团工委",
+        "林积灿楼（学生活动中心）"
+      ],
+      "cat": "服务",
+      "zone": "东部生活区",
+      "x": 0.71014,
+      "y": 0.524345,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "学生办公室在2楼A207、团工委在2楼A208。",
+      "additionalSourceUrls": [
+        "https://xaxq.xmu.edu.cn/jgsz/glfwjg.htm",
+        "https://map.xmu.edu.cn/"
+      ],
+      "officialId": 383106,
+      "lat": 24.60920343834284,
+      "lng": 118.3158261524182,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383106
+      ]
+    },
+    {
+      "id": 2043,
+      "name": "综合楼",
+      "aliases": [
+        "一期综合楼"
+      ],
+      "cat": "服务",
+      "zone": "东部生活区",
+      "x": 0.745135,
+      "y": 0.458251,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383107,
+      "lat": 24.61049020313522,
+      "lng": 118.31680351548027,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383107
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2044,
+      "name": "快递服务中心",
+      "aliases": [
+        "翔安快递中心"
+      ],
+      "cat": "服务",
+      "zone": "西部生活区",
+      "x": 0.385797,
+      "y": 0.445032,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2045,
+      "name": "竞丰餐厅",
+      "aliases": [
+        "一期食堂",
+        "竞丰食堂"
+      ],
+      "cat": "食堂",
+      "zone": "东部生活区",
+      "x": 0.771594,
+      "y": 0.42961,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383108,
+      "lat": 24.611057898364074,
+      "lng": 118.3173297847955,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383108,
+        390450
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2046,
+      "name": "丰庭餐厅",
+      "aliases": [
+        "二期食堂",
+        "丰庭食堂"
+      ],
+      "cat": "食堂",
+      "zone": "西部生活区",
+      "x": 0.189484,
+      "y": 0.598149,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384264,
+      "lat": 24.60810092650943,
+      "lng": 118.30279295993381,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384264,
+        390451
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2047,
+      "name": "思源餐厅",
+      "aliases": [
+        "思源食堂"
+      ],
+      "cat": "食堂",
+      "zone": "北部生活区",
+      "x": 0.437009,
+      "y": 0.396563,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2048,
+      "name": "爱秋体育馆",
+      "aliases": [
+        "翔安体育馆",
+        "综合体育馆"
+      ],
+      "cat": "运动",
+      "zone": "北部运动区",
+      "x": 0.493342,
+      "y": 0.396563,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383144,
+      "lat": 24.611786457933626,
+      "lng": 118.31033525103362,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383144
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2049,
+      "name": "佘明培游泳馆",
+      "aliases": [
+        "游泳馆"
+      ],
+      "cat": "运动",
+      "zone": "北部运动区",
+      "x": 0.55309,
+      "y": 0.398766,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383143,
+      "lat": 24.611513878836952,
+      "lng": 118.31176938243954,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383143
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/",
+        "https://xaxq.xmu.edu.cn/xqgk/xqfg.htm"
+      ]
+    },
+    {
+      "id": 2050,
+      "name": "一期运动场",
+      "aliases": [
+        "一期操场"
+      ],
+      "cat": "运动",
+      "zone": "东部生活区",
+      "x": 0.821099,
+      "y": 0.54197,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383099,
+      "lat": 24.608984809496413,
+      "lng": 118.31859050154372,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383099
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2051,
+      "name": "二期运动场",
+      "aliases": [
+        "二期操场"
+      ],
+      "cat": "运动",
+      "zone": "西部生活区",
+      "x": 0.176681,
+      "y": 0.517735,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384265,
+      "lat": 24.60941961956531,
+      "lng": 118.3026728396963,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384265
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2052,
+      "name": "高尔夫练习场",
+      "aliases": [
+        "高尔夫球场"
+      ],
+      "cat": "运动",
+      "zone": "北部运动区",
+      "x": 0.421646,
+      "y": 0.259969,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384274,
+      "lat": 24.61314228263658,
+      "lng": 118.3086701657482,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384274
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2053,
+      "name": "俊海浩韵学生广场",
+      "aliases": [
+        "学生广场"
+      ],
+      "cat": "地标",
+      "zone": "中部湖区",
+      "x": 0.629908,
+      "y": 0.60586,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384272,
+      "lat": 24.60793585228891,
+      "lng": 118.31378430101807,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384272
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2054,
+      "name": "八闽园",
+      "aliases": [],
+      "cat": "地标",
+      "zone": "北部景观区",
+      "x": 0.551383,
+      "y": 0.129985,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384276,
+      "lat": 24.616481277049054,
+      "lng": 118.31141743254153,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384276
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2055,
+      "name": "八闽苑",
+      "aliases": [],
+      "cat": "地标",
+      "zone": "北部景观区",
+      "x": 0.598327,
+      "y": 0.072703,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2056,
+      "name": "车库",
+      "aliases": [
+        "综合实验楼北侧车库",
+        "大车库"
+      ],
+      "cat": "交通",
+      "zone": "北部教学科研区",
+      "x": 0.458348,
+      "y": 0.152016,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 390470,
+      "lat": 24.615873271854447,
+      "lng": 118.3097181664424,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        390470
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2057,
+      "name": "南门",
+      "aliases": [
+        "翔安校区南门",
+        "主校门"
+      ],
+      "cat": "校门",
+      "zone": "主楼群南侧",
+      "x": 0.539433,
+      "y": 0.874642,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2058,
+      "name": "南1门",
+      "aliases": [
+        "南一门",
+        "南1号门"
+      ],
+      "cat": "校门",
+      "zone": "东南片区",
+      "x": 0.731478,
+      "y": 0.857017,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2059,
+      "name": "南3门",
+      "aliases": [
+        "南三门",
+        "南3号门"
+      ],
+      "cat": "校门",
+      "zone": "西南片区",
+      "x": 0.337999,
+      "y": 0.923111,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2060,
+      "name": "东门",
+      "aliases": [
+        "翔安校区东门"
+      ],
+      "cat": "校门",
+      "zone": "东部生活区",
+      "x": 0.86719,
+      "y": 0.614673,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2061,
+      "name": "西门",
+      "aliases": [
+        "翔安校区西门"
+      ],
+      "cat": "校门",
+      "zone": "信息学院园区",
+      "x": 0.059747,
+      "y": 0.773298,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2062,
+      "name": "博士后公寓",
+      "aliases": [
+        "规划博士后公寓"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.05804,
+      "y": 0.550782,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "2024年9月官方图标注“规划在建”；当前建成和使用情况未核实。",
+      "status": "planned-in-source"
+    },
+    {
+      "id": 2100,
+      "name": "国光1号楼",
+      "aliases": [
+        "国光1",
+        "国光1号宿舍",
+        "国光公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.286787,
+      "y": 0.469266,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384221,
+      "lat": 24.61053688209845,
+      "lng": 118.30520222108368,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384221
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2101,
+      "name": "国光2号楼",
+      "aliases": [
+        "国光2",
+        "国光2号宿舍",
+        "国光公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.286787,
+      "y": 0.449438,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384223,
+      "lat": 24.61088097442792,
+      "lng": 118.30517538078351,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384223
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2102,
+      "name": "国光3号楼",
+      "aliases": [
+        "国光3",
+        "国光3号宿舍",
+        "国光公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.259474,
+      "y": 0.469266,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384224,
+      "lat": 24.610562315098925,
+      "lng": 118.3044962135852,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384224
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2103,
+      "name": "国光4号楼",
+      "aliases": [
+        "国光4",
+        "国光4号宿舍",
+        "国光公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.259474,
+      "y": 0.449438,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384225,
+      "lat": 24.610891783312532,
+      "lng": 118.30447196485585,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384225
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2104,
+      "name": "国光5号楼",
+      "aliases": [
+        "国光5",
+        "国光5号宿舍",
+        "国光公寓5号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.28508,
+      "y": 0.430712,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384226,
+      "lat": 24.611209585684897,
+      "lng": 118.30506160973368,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384226
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2105,
+      "name": "国光6号楼",
+      "aliases": [
+        "国光6",
+        "国光6号宿舍",
+        "国光公寓6号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.257767,
+      "y": 0.430712,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384227,
+      "lat": 24.61122318183778,
+      "lng": 118.30444383056988,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384227
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2106,
+      "name": "国光7号楼",
+      "aliases": [
+        "国光7",
+        "国光7号宿舍",
+        "国光公寓7号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.259474,
+      "y": 0.411985,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384228,
+      "lat": 24.611540526943493,
+      "lng": 118.30447618021458,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384228
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2107,
+      "name": "国光8号楼",
+      "aliases": [
+        "国光8",
+        "国光8号宿舍",
+        "国光公寓8号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.219358,
+      "y": 0.469266,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384229,
+      "lat": 24.610486851350153,
+      "lng": 118.30347188761084,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384229
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2108,
+      "name": "国光9号楼",
+      "aliases": [
+        "国光9",
+        "国光9号宿舍",
+        "国光公寓9号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.219358,
+      "y": 0.449438,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384230,
+      "lat": 24.61085867352464,
+      "lng": 118.30343755462712,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384230
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2109,
+      "name": "国光10号楼",
+      "aliases": [
+        "国光10",
+        "国光10号宿舍",
+        "国光公寓10号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.219358,
+      "y": 0.430712,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384231,
+      "lat": 24.61118513624738,
+      "lng": 118.30350523176992,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384231
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2110,
+      "name": "国光11号楼",
+      "aliases": [
+        "国光11",
+        "国光11号宿舍",
+        "国光公寓11号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.221919,
+      "y": 0.411985,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384232,
+      "lat": 24.61151159897009,
+      "lng": 118.3035729089126,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384232
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2111,
+      "name": "国光12号楼",
+      "aliases": [
+        "国光12",
+        "国光12号宿舍",
+        "国光公寓12号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.252646,
+      "y": 0.387751,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2112,
+      "name": "国光13号楼",
+      "aliases": [
+        "国光13",
+        "国光13号宿舍",
+        "国光公寓13号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.219358,
+      "y": 0.387751,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2113,
+      "name": "国光14号楼",
+      "aliases": [
+        "国光14",
+        "国光14号宿舍",
+        "国光公寓14号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.232161,
+      "y": 0.354704,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2114,
+      "name": "国光15号楼",
+      "aliases": [
+        "国光15",
+        "国光15号宿舍",
+        "国光公寓15号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.253499,
+      "y": 0.337079,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2115,
+      "name": "凌云1号楼",
+      "aliases": [
+        "凌云1",
+        "凌云1号宿舍",
+        "凌云公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.29959,
+      "y": 0.365719,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384213,
+      "lat": 24.612333212792556,
+      "lng": 118.30549615856847,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384213
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2116,
+      "name": "凌云2号楼",
+      "aliases": [
+        "凌云2",
+        "凌云2号宿舍",
+        "凌云公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.29959,
+      "y": 0.345891,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384214,
+      "lat": 24.612682972216483,
+      "lng": 118.30550085421947,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384214
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2117,
+      "name": "凌云3号楼",
+      "aliases": [
+        "凌云3",
+        "凌云3号宿舍",
+        "凌云公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.29959,
+      "y": 0.328266,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384215,
+      "lat": 24.61293808225171,
+      "lng": 118.30550278107813,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384215
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2118,
+      "name": "凌云4号楼",
+      "aliases": [
+        "凌云4",
+        "凌云4号宿舍",
+        "凌云公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.274838,
+      "y": 0.387751,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384216,
+      "lat": 24.611932220885116,
+      "lng": 118.30492899174129,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384216
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2119,
+      "name": "凌云5号楼",
+      "aliases": [
+        "凌云5",
+        "凌云5号宿舍",
+        "凌云公寓5号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.274838,
+      "y": 0.365719,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384217,
+      "lat": 24.61225450179331,
+      "lng": 118.30486552995734,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384217
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2120,
+      "name": "凌云6号楼",
+      "aliases": [
+        "凌云6",
+        "凌云6号宿舍",
+        "凌云公寓6号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.274838,
+      "y": 0.345891,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384218,
+      "lat": 24.61264332525125,
+      "lng": 118.3049258048269,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384218
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2121,
+      "name": "凌云7号楼",
+      "aliases": [
+        "凌云7",
+        "凌云7号宿舍",
+        "凌云公寓7号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.274838,
+      "y": 0.328266,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384219,
+      "lat": 24.61294797655271,
+      "lng": 118.30495686048579,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384219
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2122,
+      "name": "博学1号楼",
+      "aliases": [
+        "博学1",
+        "博学1号宿舍",
+        "博学公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.35507,
+      "y": 0.404274,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383152,
+      "lat": 24.611609568382143,
+      "lng": 118.30684905861386,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383152
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2123,
+      "name": "博学2号楼",
+      "aliases": [
+        "博学2",
+        "博学2号宿舍",
+        "博学公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.35507,
+      "y": 0.387751,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383153,
+      "lat": 24.611973129896263,
+      "lng": 118.30686892045259,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383153
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2124,
+      "name": "博学3号楼",
+      "aliases": [
+        "博学3",
+        "博学3号宿舍",
+        "博学公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.35507,
+      "y": 0.365719,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383154,
+      "lat": 24.612335583124356,
+      "lng": 118.30687491008933,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383154
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2125,
+      "name": "博学4号楼",
+      "aliases": [
+        "博学4",
+        "博学4号宿舍",
+        "博学公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.35507,
+      "y": 0.348094,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383155,
+      "lat": 24.612648243756873,
+      "lng": 118.30692742104424,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383155
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2126,
+      "name": "博学5号楼",
+      "aliases": [
+        "博学5",
+        "博学5号宿舍",
+        "博学公寓5号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.35507,
+      "y": 0.330469,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383156,
+      "lat": 24.61294390310605,
+      "lng": 118.30688532414587,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383156
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2127,
+      "name": "博学6号楼",
+      "aliases": [
+        "博学6",
+        "博学6号宿舍",
+        "博学公寓6号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.320929,
+      "y": 0.423001,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384204,
+      "lat": 24.611355947711367,
+      "lng": 118.30600096700118,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384204
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2128,
+      "name": "博学7号楼",
+      "aliases": [
+        "博学7",
+        "博学7号宿舍",
+        "博学公寓7号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.320929,
+      "y": 0.405376,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384206,
+      "lat": 24.61167723465028,
+      "lng": 118.3060629568235,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384206
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2129,
+      "name": "博学8号楼",
+      "aliases": [
+        "博学8",
+        "博学8号宿舍",
+        "博学公寓8号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.320929,
+      "y": 0.387751,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384208,
+      "lat": 24.612002474770357,
+      "lng": 118.30597743795585,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384208
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2130,
+      "name": "博学9号楼",
+      "aliases": [
+        "博学9",
+        "博学9号宿舍",
+        "博学公寓9号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.320929,
+      "y": 0.365719,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384209,
+      "lat": 24.612347612553414,
+      "lng": 118.30598338238741,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384209
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2131,
+      "name": "博学10号楼",
+      "aliases": [
+        "博学10",
+        "博学10号宿舍",
+        "博学公寓10号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.320929,
+      "y": 0.348094,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384211,
+      "lat": 24.612644871499192,
+      "lng": 118.3059810063217,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384211
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2132,
+      "name": "博学11号楼",
+      "aliases": [
+        "博学11",
+        "博学11号宿舍",
+        "博学公寓11号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.320929,
+      "y": 0.330469,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384212,
+      "lat": 24.612969671792975,
+      "lng": 118.3060278751613,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384212
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2133,
+      "name": "映雪1号楼",
+      "aliases": [
+        "映雪1",
+        "映雪1号宿舍",
+        "映雪公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.421646,
+      "y": 0.363516,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383146,
+      "lat": 24.612522323216588,
+      "lng": 118.30834554432857,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383146
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2134,
+      "name": "映雪2号楼",
+      "aliases": [
+        "映雪2",
+        "映雪2号宿舍",
+        "映雪公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.421646,
+      "y": 0.340383,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383147,
+      "lat": 24.612953055603732,
+      "lng": 118.3083000175248,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383147
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2135,
+      "name": "映雪3号楼",
+      "aliases": [
+        "映雪3",
+        "映雪3号宿舍",
+        "映雪公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.389211,
+      "y": 0.405376,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383148,
+      "lat": 24.611810532950507,
+      "lng": 118.30751278839313,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383148
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2136,
+      "name": "映雪4号楼",
+      "aliases": [
+        "映雪4",
+        "映雪4号宿舍",
+        "映雪公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.389211,
+      "y": 0.383344,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383149,
+      "lat": 24.61226541899547,
+      "lng": 118.30749380241815,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383149
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2137,
+      "name": "映雪5号楼",
+      "aliases": [
+        "映雪5",
+        "映雪5号宿舍",
+        "映雪公寓5号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.389211,
+      "y": 0.358008,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383150,
+      "lat": 24.612640440363215,
+      "lng": 118.30753891109987,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383150
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2138,
+      "name": "映雪6号楼",
+      "aliases": [
+        "映雪6",
+        "映雪6号宿舍",
+        "映雪公寓6号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "北部生活区",
+      "x": 0.389211,
+      "y": 0.333774,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383151,
+      "lat": 24.613063037754593,
+      "lng": 118.30750975405942,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383151
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2139,
+      "name": "笃行1号楼",
+      "aliases": [
+        "笃行1",
+        "笃行1号宿舍",
+        "笃行公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.262888,
+      "y": 0.560696,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384233,
+      "lat": 24.608929529562808,
+      "lng": 118.304489669063,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384233
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2140,
+      "name": "笃行2号楼",
+      "aliases": [
+        "笃行2",
+        "笃行2号宿舍",
+        "笃行公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.262888,
+      "y": 0.544173,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384234,
+      "lat": 24.6092373800575,
+      "lng": 118.30460016638727,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384234
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2141,
+      "name": "笃行3号楼",
+      "aliases": [
+        "笃行3",
+        "笃行3号宿舍",
+        "笃行公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.262888,
+      "y": 0.525446,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384235,
+      "lat": 24.609538957830416,
+      "lng": 118.30451395532157,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384235
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2142,
+      "name": "笃行4号楼",
+      "aliases": [
+        "笃行4",
+        "笃行4号宿舍",
+        "笃行公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.262888,
+      "y": 0.504516,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384236,
+      "lat": 24.609893024733488,
+      "lng": 118.30461196484003,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384236
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2143,
+      "name": "笃行5号楼",
+      "aliases": [
+        "笃行5",
+        "笃行5号宿舍",
+        "笃行公寓5号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.262888,
+      "y": 0.48579,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384237,
+      "lat": 24.610234272167737,
+      "lng": 118.30474650543186,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384237
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2144,
+      "name": "笃行6号楼",
+      "aliases": [
+        "笃行6",
+        "笃行6号宿舍",
+        "笃行公寓6号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.223626,
+      "y": 0.560696,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384238,
+      "lat": 24.60891196804412,
+      "lng": 118.30352129330078,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384238
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2145,
+      "name": "笃行7号楼",
+      "aliases": [
+        "笃行7",
+        "笃行7号宿舍",
+        "笃行公寓7号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.223626,
+      "y": 0.544173,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384239,
+      "lat": 24.609227473571885,
+      "lng": 118.30341242336374,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384239
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2146,
+      "name": "笃行8号楼",
+      "aliases": [
+        "笃行8",
+        "笃行8号宿舍",
+        "笃行公寓8号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.223626,
+      "y": 0.525446,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384240,
+      "lat": 24.60955960338911,
+      "lng": 118.30351163645753,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384240
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2147,
+      "name": "笃行9号楼",
+      "aliases": [
+        "笃行9",
+        "笃行9号宿舍",
+        "笃行公寓9号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.223626,
+      "y": 0.504516,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384241,
+      "lat": 24.609893092821586,
+      "lng": 118.30354907163496,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384241
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2148,
+      "name": "笃行10号楼",
+      "aliases": [
+        "笃行10",
+        "笃行10号宿舍",
+        "笃行公寓10号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.223626,
+      "y": 0.48579,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384242,
+      "lat": 24.610222149110207,
+      "lng": 118.30353101800415,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384242
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2149,
+      "name": "丰庭1号楼",
+      "aliases": [
+        "丰庭1",
+        "丰庭1号宿舍",
+        "丰庭公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.230454,
+      "y": 0.642212,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384243,
+      "lat": 24.60744959686057,
+      "lng": 118.30361385206066,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384243,
+        384244,
+        384245,
+        384246
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2150,
+      "name": "丰庭2号楼",
+      "aliases": [
+        "丰庭2",
+        "丰庭2号宿舍",
+        "丰庭公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.230454,
+      "y": 0.623485,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384247,
+      "lat": 24.607815374946547,
+      "lng": 118.30366145830362,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384247,
+        384248
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2151,
+      "name": "丰庭3号楼",
+      "aliases": [
+        "丰庭3",
+        "丰庭3号宿舍",
+        "丰庭公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.230454,
+      "y": 0.60586,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384249,
+      "lat": 24.608180044746668,
+      "lng": 118.30369519234449,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384249,
+        384250
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2152,
+      "name": "丰庭4号楼",
+      "aliases": [
+        "丰庭4",
+        "丰庭4号宿舍",
+        "丰庭公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部生活区",
+      "x": 0.230454,
+      "y": 0.588235,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 384251,
+      "lat": 24.608550480316588,
+      "lng": 118.30365930381026,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        384251
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2153,
+      "name": "毓秀1号楼",
+      "aliases": [
+        "毓秀1",
+        "毓秀1号宿舍",
+        "毓秀公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.075964,
+      "y": 0.581626,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2154,
+      "name": "毓秀2号楼",
+      "aliases": [
+        "毓秀2",
+        "毓秀2号宿舍",
+        "毓秀公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.08706,
+      "y": 0.558493,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2155,
+      "name": "毓秀3号楼",
+      "aliases": [
+        "毓秀3",
+        "毓秀3号宿舍",
+        "毓秀公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.097303,
+      "y": 0.532056,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2156,
+      "name": "毓秀4号楼",
+      "aliases": [
+        "毓秀4",
+        "毓秀4号宿舍",
+        "毓秀公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.131444,
+      "y": 0.504516,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2157,
+      "name": "毓秀5号楼",
+      "aliases": [
+        "毓秀5",
+        "毓秀5号宿舍",
+        "毓秀公寓5号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.11352,
+      "y": 0.481384,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2158,
+      "name": "毓秀6号楼",
+      "aliases": [
+        "毓秀6",
+        "毓秀6号宿舍",
+        "毓秀公寓6号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.093889,
+      "y": 0.50011,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2159,
+      "name": "毓秀7号楼",
+      "aliases": [
+        "毓秀7",
+        "毓秀7号宿舍",
+        "毓秀公寓7号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.085353,
+      "y": 0.475876,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2160,
+      "name": "毓秀8号楼",
+      "aliases": [
+        "毓秀8",
+        "毓秀8号宿舍",
+        "毓秀公寓8号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.094742,
+      "y": 0.456048,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2161,
+      "name": "毓秀9号楼",
+      "aliases": [
+        "毓秀9",
+        "毓秀9号宿舍",
+        "毓秀公寓9号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.112666,
+      "y": 0.440626,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": ""
+    },
+    {
+      "id": 2162,
+      "name": "至善1号楼",
+      "aliases": [
+        "至善1",
+        "至善1号宿舍",
+        "至善公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.13998,
+      "y": 0.680767,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 511399,
+      "lat": 24.60665405436496,
+      "lng": 118.30182903786687,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        511399
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2163,
+      "name": "至善2号楼",
+      "aliases": [
+        "至善2",
+        "至善2号宿舍",
+        "至善公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.146808,
+      "y": 0.654329,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 511400,
+      "lat": 24.607074309519767,
+      "lng": 118.30180996148147,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        511400
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2164,
+      "name": "至善3号楼",
+      "aliases": [
+        "至善3",
+        "至善3号宿舍",
+        "至善公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.146808,
+      "y": 0.625688,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 511401,
+      "lat": 24.607623467959463,
+      "lng": 118.3019072194765,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        511401
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2165,
+      "name": "至善4号楼",
+      "aliases": [
+        "至善4",
+        "至善4号宿舍",
+        "至善公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "西部学生公寓",
+      "x": 0.145954,
+      "y": 0.597048,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 511402,
+      "lat": 24.608105529706457,
+      "lng": 118.30187380471688,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        511402
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2166,
+      "name": "南安1号楼",
+      "aliases": [
+        "南安1",
+        "南安1号宿舍",
+        "南安公寓1号楼",
+        "翔安校区医务室",
+        "医务室",
+        "校医院",
+        "后勤集团翔安校区服务办公室"
+      ],
+      "cat": "服务",
+      "zone": "东部生活区",
+      "x": 0.850119,
+      "y": 0.384446,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "校区医务室在1楼，后勤集团翔安校区服务办公室在2楼207。",
+      "additionalSourceUrls": [
+        "https://xaxq.xmu.edu.cn/jgsz/glfwjg.htm",
+        "https://map.xmu.edu.cn/"
+      ],
+      "officialId": 383118,
+      "lat": 24.611946099850492,
+      "lng": 118.31926750259407,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383118,
+        722811
+      ]
+    },
+    {
+      "id": 2167,
+      "name": "南安2号楼",
+      "aliases": [
+        "南安2",
+        "南安2号宿舍",
+        "南安公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.820246,
+      "y": 0.39436,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383119,
+      "lat": 24.61178482763939,
+      "lng": 118.31847022673725,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383119
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2168,
+      "name": "南安3号楼",
+      "aliases": [
+        "南安3",
+        "南安3号宿舍",
+        "南安公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.820246,
+      "y": 0.376735,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383120,
+      "lat": 24.61207210066349,
+      "lng": 118.31852014972054,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383120
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2169,
+      "name": "南安4号楼",
+      "aliases": [
+        "南安4",
+        "南安4号宿舍",
+        "南安公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.820246,
+      "y": 0.360212,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383121,
+      "lat": 24.61241508470696,
+      "lng": 118.3184794372184,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383121
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2170,
+      "name": "南安5号楼",
+      "aliases": [
+        "南安5",
+        "南安5号宿舍",
+        "南安公寓5号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.795493,
+      "y": 0.39436,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383123,
+      "lat": 24.61173125291925,
+      "lng": 118.31791783621605,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383123
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2171,
+      "name": "南安6号楼",
+      "aliases": [
+        "南安6",
+        "南安6号宿舍",
+        "南安公寓6号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.795493,
+      "y": 0.376735,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383124,
+      "lat": 24.612108867852903,
+      "lng": 118.31787721412428,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383124
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2172,
+      "name": "南安7号楼",
+      "aliases": [
+        "南安7",
+        "南安7号宿舍",
+        "南安公寓7号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.795493,
+      "y": 0.360212,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383125,
+      "lat": 24.61241943757816,
+      "lng": 118.31786415561584,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383125
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2173,
+      "name": "南安8号楼",
+      "aliases": [
+        "南安8",
+        "南安8号宿舍",
+        "南安公寓8号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.761352,
+      "y": 0.39436,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383126,
+      "lat": 24.611753863720573,
+      "lng": 118.31701891187453,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383126
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2174,
+      "name": "南安9号楼",
+      "aliases": [
+        "南安9",
+        "南安9号宿舍",
+        "南安公寓9号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.761352,
+      "y": 0.376735,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383127,
+      "lat": 24.612123469323144,
+      "lng": 118.3169568344868,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383127
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2175,
+      "name": "南安10号楼",
+      "aliases": [
+        "南安10",
+        "南安10号宿舍",
+        "南安公寓10号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.761352,
+      "y": 0.360212,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383129,
+      "lat": 24.612444390616027,
+      "lng": 118.31695515061921,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383129
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2176,
+      "name": "南安11号楼",
+      "aliases": [
+        "南安11",
+        "南安11号宿舍",
+        "南安公寓11号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.735746,
+      "y": 0.39436,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383130,
+      "lat": 24.611772144346624,
+      "lng": 118.31638097140063,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383130
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2177,
+      "name": "南安12号楼",
+      "aliases": [
+        "南安12",
+        "南安12号宿舍",
+        "南安公寓12号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.735746,
+      "y": 0.376735,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383131,
+      "lat": 24.612115128390094,
+      "lng": 118.31634025889838,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383131
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2178,
+      "name": "南安13号楼",
+      "aliases": [
+        "南安13",
+        "南安13号宿舍",
+        "南安公寓13号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.735746,
+      "y": 0.360212,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383132,
+      "lat": 24.61247536504633,
+      "lng": 118.31631850413106,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383132
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2179,
+      "name": "芙蓉1号楼",
+      "aliases": [
+        "芙蓉1",
+        "芙蓉1号宿舍",
+        "芙蓉公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.708433,
+      "y": 0.438423,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383133,
+      "lat": 24.611028922383618,
+      "lng": 118.31562756672014,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383133
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2180,
+      "name": "芙蓉2号楼",
+      "aliases": [
+        "芙蓉2",
+        "芙蓉2号宿舍",
+        "芙蓉公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.715261,
+      "y": 0.427407,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383134,
+      "lat": 24.611262449630892,
+      "lng": 118.3158715197115,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383134
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2181,
+      "name": "芙蓉3号楼",
+      "aliases": [
+        "芙蓉3",
+        "芙蓉3号宿舍",
+        "芙蓉公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.682827,
+      "y": 0.418594,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383135,
+      "lat": 24.611359006685582,
+      "lng": 118.31495261488061,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383135
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2182,
+      "name": "芙蓉4号楼",
+      "aliases": [
+        "芙蓉4",
+        "芙蓉4号宿舍",
+        "芙蓉公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.682827,
+      "y": 0.398766,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383136,
+      "lat": 24.61169730625594,
+      "lng": 118.31493206368856,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383136
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2183,
+      "name": "芙蓉5号楼",
+      "aliases": [
+        "芙蓉5",
+        "芙蓉5号宿舍",
+        "芙蓉公寓5号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.708433,
+      "y": 0.376735,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383137,
+      "lat": 24.612101371691956,
+      "lng": 118.31561649724046,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383137
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2184,
+      "name": "芙蓉6号楼",
+      "aliases": [
+        "芙蓉6",
+        "芙蓉6号宿舍",
+        "芙蓉公寓6号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.708433,
+      "y": 0.360212,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383138,
+      "lat": 24.61243153626649,
+      "lng": 118.31561231581162,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383138
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2185,
+      "name": "芙蓉7号楼",
+      "aliases": [
+        "芙蓉7",
+        "芙蓉7号宿舍",
+        "芙蓉公寓7号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.68112,
+      "y": 0.376735,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383139,
+      "lat": 24.612065552243145,
+      "lng": 118.31493176421708,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383139
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2186,
+      "name": "芙蓉8号楼",
+      "aliases": [
+        "芙蓉8",
+        "芙蓉8号宿舍",
+        "芙蓉公寓8号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.68112,
+      "y": 0.360212,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383140,
+      "lat": 24.61245228479377,
+      "lng": 118.31492646962334,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383140
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2187,
+      "name": "芙蓉9号楼",
+      "aliases": [
+        "芙蓉9",
+        "芙蓉9号宿舍",
+        "芙蓉公寓9号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.6521,
+      "y": 0.385547,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383141,
+      "lat": 24.61193027326781,
+      "lng": 118.31430224877084,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383141
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2188,
+      "name": "芙蓉10号楼",
+      "aliases": [
+        "芙蓉10",
+        "芙蓉10号宿舍",
+        "芙蓉公寓10号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.6521,
+      "y": 0.366821,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383142,
+      "lat": 24.61227695916319,
+      "lng": 118.31418967769724,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383142
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2189,
+      "name": "南光1号楼",
+      "aliases": [
+        "南光1",
+        "南光1号宿舍",
+        "南光公寓1号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.851827,
+      "y": 0.447235,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383109,
+      "lat": 24.610794037194218,
+      "lng": 118.31926701661206,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383109
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2190,
+      "name": "南光2号楼",
+      "aliases": [
+        "南光2",
+        "南光2号宿舍",
+        "南光公寓2号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.851827,
+      "y": 0.431813,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383110,
+      "lat": 24.611125435719465,
+      "lng": 118.31923888232615,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383110
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2191,
+      "name": "南光3号楼",
+      "aliases": [
+        "南光3",
+        "南光3号宿舍",
+        "南光公寓3号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.851827,
+      "y": 0.416391,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383111,
+      "lat": 24.611468419762964,
+      "lng": 118.31919816982389,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383111
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2192,
+      "name": "南光4号楼",
+      "aliases": [
+        "南光4",
+        "南光4号宿舍",
+        "南光公寓4号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.824513,
+      "y": 0.447235,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383113,
+      "lat": 24.610801966252644,
+      "lng": 118.3186177014972,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383113
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2193,
+      "name": "南光5号楼",
+      "aliases": [
+        "南光5",
+        "南光5号宿舍",
+        "南光公寓5号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.824513,
+      "y": 0.431813,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383114,
+      "lat": 24.611093923749912,
+      "lng": 118.3186474631703,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383114
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2194,
+      "name": "南光6号楼",
+      "aliases": [
+        "南光6",
+        "南光6号宿舍",
+        "南光公寓6号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.824513,
+      "y": 0.416391,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383115,
+      "lat": 24.611438267408694,
+      "lng": 118.31854497275174,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383115
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2195,
+      "name": "南光7号楼",
+      "aliases": [
+        "南光7",
+        "南光7号宿舍",
+        "南光公寓7号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.800615,
+      "y": 0.447235,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383116,
+      "lat": 24.610805210837903,
+      "lng": 118.31798854769255,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383116
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2196,
+      "name": "南光8号楼",
+      "aliases": [
+        "南光8",
+        "南光8号宿舍",
+        "南光公寓8号楼"
+      ],
+      "cat": "宿舍",
+      "zone": "东部生活区",
+      "x": 0.800615,
+      "y": 0.431813,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/xqgk/xqdt.htm",
+      "notes": "",
+      "officialId": 383117,
+      "lat": 24.611092609526686,
+      "lng": 118.31800064561656,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "officialIds": [
+        383117
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 2300,
+      "name": "爱秋体育馆站",
+      "aliases": [
+        "375路爱秋体育馆站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.492687,
+      "y": 0.34629,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2301,
+      "name": "游泳馆站",
+      "aliases": [
+        "375路游泳馆站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.545704,
+      "y": 0.452297,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2302,
+      "name": "学生活动中心站",
+      "aliases": [
+        "375路学生活动中心站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.724863,
+      "y": 0.480565,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2303,
+      "name": "一期运动场站",
+      "aliases": [
+        "375路一期运动场站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.765996,
+      "y": 0.611307,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2304,
+      "name": "东门站",
+      "aliases": [
+        "375路东门站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.838208,
+      "y": 0.611307,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2305,
+      "name": "嘉庚实验室站",
+      "aliases": [
+        "375路嘉庚实验室站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.83181,
+      "y": 0.783274,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2306,
+      "name": "南一门站",
+      "aliases": [
+        "375路南一门站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.724863,
+      "y": 0.784452,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2307,
+      "name": "学武楼站",
+      "aliases": [
+        "375路学武楼站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.630713,
+      "y": 0.778563,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2308,
+      "name": "德旺图书馆站",
+      "aliases": [
+        "375路德旺图书馆站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.559415,
+      "y": 0.778563,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2309,
+      "name": "五号楼站",
+      "aliases": [
+        "375路五号楼站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.482633,
+      "y": 0.798587,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2310,
+      "name": "南三门站",
+      "aliases": [
+        "375路南三门站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.361974,
+      "y": 0.85159,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2311,
+      "name": "椭圆楼站",
+      "aliases": [
+        "375路椭圆楼站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.305302,
+      "y": 0.751472,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2312,
+      "name": "笃行公寓站",
+      "aliases": [
+        "375路笃行公寓站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.24223,
+      "y": 0.570082,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2313,
+      "name": "毓秀公寓站",
+      "aliases": [
+        "375路毓秀公寓站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.159049,
+      "y": 0.504122,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2314,
+      "name": "国光公寓站",
+      "aliases": [
+        "375路国光公寓站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.223035,
+      "y": 0.3404,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2315,
+      "name": "博学公寓站",
+      "aliases": [
+        "375路博学公寓站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.335466,
+      "y": 0.318021,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2316,
+      "name": "映雪公寓站",
+      "aliases": [
+        "375路映雪公寓站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.432358,
+      "y": 0.326266,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 2317,
+      "name": "综合实验楼站",
+      "aliases": [
+        "375路综合实验楼站"
+      ],
+      "cat": "交通",
+      "zone": "375路校园公交",
+      "x": 0.456124,
+      "y": 0.195524,
+      "sourceUrl": "https://xaxq.xmu.edu.cn/info/1017/4945.htm",
+      "notes": "375路校园公交站，乘车请认准现场站牌。"
+    },
+    {
+      "id": 384284,
+      "name": "后勤综合楼",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "西部生活区",
+      "x": 0.368727,
+      "y": 0.453844,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 384284,
+      "officialIds": [
+        384284
+      ],
+      "lat": 24.61055882989772,
+      "lng": 118.3074269040269,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 384286,
+      "name": "资产处仓库",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "西部生活区",
+      "x": 0.363605,
+      "y": 0.480282,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 384286,
+      "officialIds": [
+        384286
+      ],
+      "lat": 24.610184944683148,
+      "lng": 118.30737250215265,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 384291,
+      "name": "污水及再生水处理站",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "东南片区",
+      "x": 0.675316,
+      "y": 0.847544,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 384291,
+      "officialIds": [
+        384291
+      ],
+      "lat": 24.603789246701304,
+      "lng": 118.3148327884308,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390479,
+      "name": "一期篮球场",
+      "aliases": [],
+      "cat": "运动",
+      "zone": "东部生活区",
+      "x": 0.763913,
+      "y": 0.57722,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 390479,
+      "officialIds": [
+        390479
+      ],
+      "lat": 24.60834746394898,
+      "lng": 118.31716691513924,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390481,
+      "name": "一期网球场",
+      "aliases": [],
+      "cat": "运动",
+      "zone": "东部生活区",
+      "x": 0.763913,
+      "y": 0.513329,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 390481,
+      "officialIds": [
+        390481
+      ],
+      "lat": 24.609481745591673,
+      "lng": 118.31722062545435,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390485,
+      "name": "一期排球场",
+      "aliases": [],
+      "cat": "运动",
+      "zone": "东部生活区",
+      "x": 0.764766,
+      "y": 0.489095,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 390485,
+      "officialIds": [
+        390485
+      ],
+      "lat": 24.60976833576195,
+      "lng": 118.31686802149187,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390488,
+      "name": "二期篮球场",
+      "aliases": [],
+      "cat": "运动",
+      "zone": "西部生活区",
+      "x": 0.18607,
+      "y": 0.460454,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 390488,
+      "officialIds": [
+        390488
+      ],
+      "lat": 24.610498686796497,
+      "lng": 118.30298241353893,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390338,
+      "name": "综合楼超市",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.753366,
+      "y": 0.468418,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 390338,
+      "officialIds": [
+        390338
+      ],
+      "lat": 24.61039459832518,
+      "lng": 118.31683099163081,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 394546,
+      "name": "南强书苑（德旺图书馆）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.512957,
+      "y": 0.7359,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 394546,
+      "officialIds": [
+        394546
+      ],
+      "lat": 24.605713161520733,
+      "lng": 118.31083391107722,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 394543,
+      "name": "校园文创产品店（国际学术交流中心）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.312515,
+      "y": 0.881139,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 394543,
+      "officialIds": [
+        394543
+      ],
+      "lat": 24.603163146843322,
+      "lng": 118.30584771365744,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390341,
+      "name": "丰庭三楼超市",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.189484,
+      "y": 0.598149,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "丰庭餐厅三楼。",
+      "officialId": 390341,
+      "officialIds": [
+        390341
+      ],
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ],
+      "coordinateIssue": "official-point-conflicts-with-address"
+    },
+    {
+      "id": 1502851,
+      "name": "AED（益海嘉里楼大厅左边楼梯旁）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.112639,
+      "y": 0.790012,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 1502851,
+      "officialIds": [
+        1502851
+      ],
+      "lat": 24.604725464972383,
+      "lng": 118.30091767778231,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 1502853,
+      "name": "AED（思源餐厅一楼南一门）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.426387,
+      "y": 0.392595,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 1502853,
+      "officialIds": [
+        1502853
+      ],
+      "lat": 24.611675964209788,
+      "lng": 118.30875284346052,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390931,
+      "name": "综合楼药店（药店）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.755449,
+      "y": 0.471677,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 390931,
+      "officialIds": [
+        390931
+      ],
+      "lat": 24.610338136610245,
+      "lng": 118.3168819658718,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 395625,
+      "name": "AED（药学院1楼大厅）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.409262,
+      "y": 0.62116,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 395625,
+      "officialIds": [
+        395625
+      ],
+      "lat": 24.607697431293566,
+      "lng": 118.30828827689521,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 395615,
+      "name": "AED（一期田径场入口处）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.80416,
+      "y": 0.545942,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 395615,
+      "officialIds": [
+        395615
+      ],
+      "lat": 24.609051714882533,
+      "lng": 118.31807416030313,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 395620,
+      "name": "AED（学武楼大厅）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.64518,
+      "y": 0.75027,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 395620,
+      "officialIds": [
+        395620
+      ],
+      "lat": 24.605478453216428,
+      "lng": 118.314103453536,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 395622,
+      "name": "AED（图书馆北大门入口）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.526259,
+      "y": 0.714342,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 395622,
+      "officialIds": [
+        395622
+      ],
+      "lat": 24.60608977066179,
+      "lng": 118.31116693891278,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 395626,
+      "name": "AED（一期食堂通道）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.76577,
+      "y": 0.452732,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 395626,
+      "officialIds": [
+        395626
+      ],
+      "lat": 24.61066893541946,
+      "lng": 118.31714075073427,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 395629,
+      "name": "AED（二期食堂出口）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.191425,
+      "y": 0.583135,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 395629,
+      "officialIds": [
+        395629
+      ],
+      "lat": 24.60833379752939,
+      "lng": 118.30290428969948,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 396368,
+      "name": "AED（爱秋体育馆入口）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.491291,
+      "y": 0.374717,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 396368,
+      "officialIds": [
+        396368
+      ],
+      "lat": 24.611994514847403,
+      "lng": 118.31036218725848,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 396370,
+      "name": "AED（海洋国重室消控室）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.778577,
+      "y": 0.750519,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 396370,
+      "officialIds": [
+        396370
+      ],
+      "lat": 24.605489524087524,
+      "lng": 118.3174045644202,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 395613,
+      "name": "AED（醇醚酯大楼1楼大厅）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.761077,
+      "y": 0.646807,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 395613,
+      "officialIds": [
+        395613
+      ],
+      "lat": 24.60729188091907,
+      "lng": 118.31698997785912,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 395619,
+      "name": "AED（医学院成义楼1楼）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.286893,
+      "y": 0.79867,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 395619,
+      "officialIds": [
+        395619
+      ],
+      "lat": 24.604594964299913,
+      "lng": 118.30522835883033,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 395624,
+      "name": "AED（5号楼西侧大厅保卫处）",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.429173,
+      "y": 0.782398,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 395624,
+      "officialIds": [
+        395624
+      ],
+      "lat": 24.604894520580537,
+      "lng": 118.30875223269425,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390334,
+      "name": "厦大翔安校区邮电支局",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.744696,
+      "y": 0.471983,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 390334,
+      "officialIds": [
+        390334
+      ],
+      "lat": 24.610331567306766,
+      "lng": 118.31661580914368,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390884,
+      "name": "二楼服务台",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.52828,
+      "y": 0.755788,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 390884,
+      "officialIds": [
+        390884
+      ],
+      "lat": 24.605368931752288,
+      "lng": 118.31120957530476,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    },
+    {
+      "id": 390342,
+      "name": "ATM",
+      "aliases": [],
+      "cat": "服务",
+      "zone": "校园服务设施",
+      "x": 0.750102,
+      "y": 0.467602,
+      "sourceUrl": "https://map.xmu.edu.cn/",
+      "notes": "",
+      "officialId": 390342,
+      "officialIds": [
+        390342
+      ],
+      "lat": 24.61040842286483,
+      "lng": 118.31675035452452,
+      "coordinateSource": "official-map",
+      "coordinateCrs": "GCJ-02",
+      "additionalSourceUrls": [
+        "https://map.xmu.edu.cn/"
+      ]
+    }
+  ]
+}

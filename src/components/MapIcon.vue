@@ -35,7 +35,9 @@ const paths = {
   bed: '<path d="M3 18v3m18-3v3M3 10v8h18v-8M3 14h18M6 10V5h12v5M5 10h6v4m2-4h6v4"/>',
   bus: '<rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 11h16M8 19v2m8-2v2M8 15h.1m8 0h.1"/>',
   sport:
-    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5 5c9 3 9 11 14 14M19 5C10 8 10 16 5 19"/>'
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5 5c9 3 9 11 14 14M19 5C10 8 10 16 5 19"/>',
+  calendar:
+    '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h2M14 14h2"/>'
 }
 const uri = computed(
   () =>

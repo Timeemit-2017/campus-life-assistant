@@ -60,6 +60,35 @@ export function mapRouteUrl(place, origin = null) {
   return `https://uri.amap.com/navigation?to=${place.lng},${place.lat},${encodeURIComponent(`厦门大学·${place.name}`)}${from}&mode=walk&src=campus-life-assistant&callnative=0`
 }
 
+/**
+ * 统一的地点导航入口：H5 打开高德路线页，小程序/App 调系统地图。
+ * 日程卡、地点详情都可复用，避免两套导航行为不一致。
+ */
+export function openPlaceNavigation(place, origin = null) {
+  if (!place) return false
+  // #ifdef H5
+  if (typeof window !== 'undefined') {
+    window.open(mapRouteUrl(place, origin), '_blank', 'noopener')
+    return true
+  }
+  // #endif
+  if (!hasMapCoordinates(place)) {
+    uni.setClipboardData({
+      data: `厦门大学${place.campus === 'xiangan' ? '翔安校区' : '思明校区'} ${place.name}`,
+      fail: () => uni.showToast({ title: '复制地点失败，请重试', icon: 'none' })
+    })
+    return false
+  }
+  uni.openLocation({
+    latitude: place.lat,
+    longitude: place.lng,
+    name: `厦门大学·${place.name}`,
+    address: place.zone || '厦门大学',
+    fail: () => uni.showToast({ title: '地图打开失败，请检查定位权限', icon: 'none' })
+  })
+  return true
+}
+
 // Browser geolocation returns WGS84; the campus dataset and native map use GCJ02.
 export function wgs84ToGcj02(lat, lng) {
   if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return { lat, lng }

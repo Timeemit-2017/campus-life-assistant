@@ -98,6 +98,16 @@
           </MapButton>
           <MapButton
             class="filter-chip"
+            icon="calendar"
+            :size="17"
+            :active="showSchedule"
+            :color="showSchedule ? '#fff' : '#4f6d85'"
+            @activate="$emit('toggle-schedule')"
+          >
+            课表
+          </MapButton>
+          <MapButton
+            class="filter-chip"
             icon="list"
             :size="17"
             :active="overlay === 'more'"
@@ -212,6 +222,21 @@
       </MapButton>
       <MapButton
         class="layer-toggle"
+        label="显示日程课表"
+        :active="showSchedule"
+        toggle
+        @activate="$emit('toggle-schedule')"
+      >
+        <text>显示日程课表</text>
+        <view
+          class="switch"
+          :class="{ on: showSchedule }"
+        >
+          <view />
+        </view>
+      </MapButton>
+      <MapButton
+        class="layer-toggle"
         @activate="$emit('overview')"
       >
         回到校区全景
@@ -291,6 +316,7 @@ const props = defineProps({
   category: { type: String, default: '全部' },
   labels: Boolean,
   nativeMap: Boolean,
+  showSchedule: Boolean,
   zoomLevel: { type: Number, default: 1.65 },
   position: { type: Object, default: null },
   locationStatus: { type: String, default: 'idle' },
@@ -309,6 +335,7 @@ const emit = defineEmits([
   'overview',
   'zoom',
   'locate',
+  'toggle-schedule',
   'copy-shuttle'
 ])
 

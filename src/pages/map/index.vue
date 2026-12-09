@@ -16,7 +16,10 @@
         :following="following"
         :insets="insets"
         :initial-point="overviewPoint"
+        :overlay-pins="schedulePins"
+        :selected-overlay-id="activeScheduleId"
         @select="selectPlace"
+        @select-overlay="openSchedulePin"
         @interact="following = false"
         @zoom-change="zoomLevel = $event"
       />
@@ -55,9 +58,22 @@
       @zoom="changeZoom"
       @locate="locate"
       @copy-shuttle="copyShuttleLink"
+      @toggle-schedule="toggleSchedule"
     />
     <view
-      v-if="locationStatus === 'locating' || locationError || position"
+      v-if="activeSchedule"
+      class="map-schedule-slot"
+    >
+      <MapScheduleCard
+        :item="activeSchedule"
+        :now="scheduleNow"
+        @close="activeScheduleId = ''"
+        @navigate="navigateScheduleItem(activeSchedule)"
+        @show-place="showSchedulePlace(activeSchedule)"
+      />
+    </view>
+    <view
+      v-if="!activeSchedule && (locationStatus === 'locating' || locationError || position)"
       class="location-status"
       :class="{ 'has-error': locationError }"
       role="status"
@@ -178,6 +194,7 @@ import MapOverlayControls from '@/components/map/MapOverlayControls.vue'
 import MapPlaceBrowser from '@/components/map/MapPlaceBrowser.vue'
 import MapPlaceDetails from '@/components/map/MapPlaceDetails.vue'
 import MapRoutePanel from '@/components/map/MapRoutePanel.vue'
+import MapScheduleCard from '@/components/map/MapScheduleCard.vue'
 import {
   STORAGE_KEYS,
   consumeQuickAction,
@@ -186,10 +203,12 @@ import {
   removeStorage
 } from '@/utils/storage'
 import { CAMPUS_META, calcDistanceText } from '@/utils/xmuMapData'
-import { hasMapCoordinates, locationOnVectorMap } from '@/utils/map'
+import { hasMapCoordinates, locationOnVectorMap, openPlaceNavigation } from '@/utils/map'
 import { SHUTTLE_URL } from '@/utils/mapPresentation'
 import { useCampusLocation } from '@/composables/useCampusLocation'
 import { readStoredCampus, useMapPlaces } from '@/composables/useMapPlaces'
+import { useSchedule } from '@/composables/useSchedule'
+import { findNextOccurrence, kindMeta, occurrenceStatus, occurrencesOn } from '@/utils/schedule'
 
 const {
   position,
@@ -213,11 +232,24 @@ const {
   clearFilters,
   toggleFavorite
 } = useMapPlaces()
+const {
+  entries: scheduleEntries,
+  settings: scheduleSettings,
+  now: scheduleNow,
+  dayOccurrences,
+  nextItem: nextScheduleItem,
+  reload: reloadSchedule,
+  selectDate: selectScheduleDate,
+  startClock: startScheduleClock,
+  stopClock: stopScheduleClock
+} = useSchedule()
 const atlas = ref(null)
 const selectedId = ref(null)
 const overlay = ref('')
 const labels = ref(true)
 const nativeMap = ref(false)
+const showSchedule = ref(true)
+const activeScheduleId = ref('')
 const aliases = ref(false)
 const expanded = ref(false)
 const panel = ref('browser')
@@ -272,6 +304,29 @@ const markers = computed(() =>
       borderRadius: 8
     }
   }))
+)
+const schedulePins = computed(() => {
+  if (!showSchedule.value) return []
+  return dayOccurrences.value
+    .filter((item) => item.place && item.place.campus === campus.value)
+    .map((item) => {
+      const status = occurrenceStatus(item, scheduleNow.value)
+      return {
+        id: item.id,
+        kind: item.kind,
+        x: item.place.x,
+        y: item.place.y,
+        title: item.title,
+        timeText: item.timeText,
+        short: item.kind === 'class' ? `${item.startPeriod}-${item.endPeriod}` : item.startTime,
+        color: kindMeta(item.kind).color,
+        ongoing: status.state === 'ongoing',
+        showLabel: item.id === activeScheduleId.value
+      }
+    })
+})
+const activeSchedule = computed(
+  () => dayOccurrences.value.find((item) => item.id === activeScheduleId.value) || null
 )
 const distanceTo = (place) =>
   position.value && hasMapCoordinates(place)
@@ -361,14 +416,21 @@ watch(activePlace, (place) => {
   if (hasMapCoordinates(place))
     Object.assign(mapCenter, { lat: place.lat, lng: place.lng, scale: 17 })
 })
+watch(nativeMap, (enabled) => {
+  if (enabled && showSchedule.value)
+    uni.showToast({ title: '道路地图暂不显示日程图层，切回校园详图可见', icon: 'none' })
+})
 onShow(() => {
   // #ifdef H5
   document.documentElement.classList.add('campus-map-open')
   // #endif
   const savedCampus = readStoredCampus()
   if (savedCampus !== campus.value) applyCampus(savedCampus)
+  reloadSchedule()
+  startScheduleClock()
   const action = consumeQuickAction('map')
   if (action === 'shuttle') overlay.value = 'shuttle'
+  if (action === 'schedule') showSchedule.value = true
   if (action === 'places') {
     category.value = '全部'
     zone.value = '全部片区'
@@ -379,14 +441,31 @@ onShow(() => {
       if (place) selectPlace(place)
     })
   }
+  if (action === 'nextclass') {
+    const focusId = String(getStorage(STORAGE_KEYS.SCHEDULE_FOCUS, ''))
+    removeStorage(STORAGE_KEYS.SCHEDULE_FOCUS)
+    const entry = focusId
+      ? scheduleEntries.value.find((row) => row.id === focusId)
+      : null
+    let item = entry
+      ? findNextOccurrence([entry], scheduleSettings.value, new Date())
+      : null
+    if (!item && entry?.date)
+      item = occurrencesOn(entry.date, [entry], scheduleSettings.value)[0] || null
+    if (!item) item = nextScheduleItem.value
+    if (item) focusScheduleItem(item)
+    else uni.showToast({ title: '暂无未结束的日程', icon: 'none' })
+  }
 })
 onHide(() => {
   stopLocation()
+  stopScheduleClock()
   overlay.value = ''
   releaseViewport()
 })
 onUnmounted(() => {
   stopLocation()
+  stopScheduleClock()
   uni.offWindowResize(onResize)
   releaseViewport()
 })
@@ -413,6 +492,7 @@ function applyCampus(key) {
   clearSelection()
   expanded.value = false
   following.value = false
+  activeScheduleId.value = ''
 }
 function switchCampus(key) {
   overlay.value = ''
@@ -471,6 +551,43 @@ function showOverview() {
   overlay.value = ''
   atlas.value?.overview()
   Object.assign(mapCenter, CAMPUS_META[campus.value])
+}
+function toggleSchedule() {
+  showSchedule.value = !showSchedule.value
+  if (!showSchedule.value) {
+    activeScheduleId.value = ''
+    overlay.value = ''
+  }
+}
+function openSchedulePin(pin) {
+  const item = dayOccurrences.value.find((entry) => entry.id === pin.id)
+  if (!item) return
+  activeScheduleId.value = item.id
+  overlay.value = ''
+  following.value = false
+  if (item.place) nextTick(() => atlas.value?.focus(item.place))
+}
+function focusScheduleItem(item) {
+  if (!item) return
+  showSchedule.value = true
+  selectScheduleDate(item.date)
+  if (item.place?.campus && item.place.campus !== campus.value) switchCampus(item.place.campus)
+  activeScheduleId.value = item.id
+  following.value = false
+  if (item.place) nextTick(() => atlas.value?.focus(item.place))
+}
+function showSchedulePlace(item) {
+  if (!item?.place) return
+  activeScheduleId.value = ''
+  if (item.place.campus && item.place.campus !== campus.value) switchCampus(item.place.campus)
+  nextTick(() => selectPlace(item.place))
+}
+function navigateScheduleItem(item) {
+  if (!item?.place) {
+    uni.showToast({ title: '该日程未匹配到校园地点', icon: 'none' })
+    return
+  }
+  openPlaceNavigation(item.place, position.value)
 }
 function changeZoom(factor) {
   following.value = false

@@ -11,6 +11,7 @@
  * 设计取舍：不保存教务账号密码，也不做客户端直连教务系统；
  * 需要账号同步时走 uniCloud 服务端并遵守校方规定（需求 FR-C-01 方式 C）。
  */
+import { isValidDateKey } from './xmuSchedule.js'
 import { normalizeWeeks } from './schedule.js'
 import { parseIcsImport } from './ics.js'
 
@@ -26,6 +27,20 @@ export const IMPORT_SAMPLE = `课程名称,教师,周次,星期,节次,地点
 高等数学 A,陈老师,1-16周,周一,1-2节,群贤二 404
 大学英语,林老师,1-16周,周三,3-4节,庄汉水楼（南强二）301
 数据结构,王老师,1-16周,周五,5-6节,海韵教学楼 201`
+
+export const IMPORT_EXAM_INSTRUCTIONS = Object.freeze([
+  '从教务系统考试安排页复制考试列表，或整理成 CSV / ICS / JSON 后导入。',
+  '零密码推荐：在教务页运行 docs/userscript/xmu-jw-ics.user.js，点「导出考试 ICS」再选择文件。',
+  '表头建议：课程名称、考试日期、开始时间、结束时间、考试地点；备注可选。',
+  '日期支持 2026-01-05 / 2026/1/5 / 20260105；时间支持 09:00-11:00 或分列填写。',
+  '只有「上午/下午/晚上」时，会按 09:00-11:00 / 14:30-16:30 / 19:10-21:10 兜底。',
+  '考试导入后仍可在地图上定位、设置提前一天提醒。'
+])
+
+export const IMPORT_EXAM_SAMPLE = `课程名称,考试日期,开始时间,结束时间,考试地点,备注
+数据结构,2026-01-05,09:00,11:00,群贤二 404,闭卷
+大学英语,2026-01-08,14:30,16:30,庄汉水楼（南强二）301,
+大学物理B（下）,2026-01-12,上午,,西部片区2号楼108,`
 
 const WEEKDAY_CN = {
   一: 1,
@@ -70,6 +85,99 @@ function normalizeKey(text) {
   return String(text || '')
     .toLowerCase()
     .replace(/\s+/g, '')
+}
+
+const EXAM_FIELD_ALIASES = {
+  title: ['课程名称', '课程名', '课程', '科目', '考试科目', 'name', 'course'],
+  date: ['考试日期', '日期', '考试时间', 'date', 'examdate'],
+  start: ['开始时间', '开始', '起', 'start', 'starttime'],
+  end: ['结束时间', '结束', '止', 'end', 'endtime'],
+  time: ['时间', '考试时段', '时段', 'time', 'session'],
+  location: ['考试地点', '地点', '教室', 'location', 'room'],
+  note: ['备注', '座位', '座位号', 'note']
+}
+
+const EXAM_HEADER_INDEX = new Map()
+for (const [field, aliases] of Object.entries(EXAM_FIELD_ALIASES)) {
+  for (const alias of aliases) EXAM_HEADER_INDEX.set(normalizeHeader(alias), field)
+}
+
+function pad2(value) {
+  return String(value).padStart(2, '0')
+}
+
+export function normalizeExamDate(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  let year
+  let month
+  let day
+  const full = /^(\d{4})\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})/.exec(raw)
+  const compact = /^(\d{4})(\d{2})(\d{2})$/.exec(raw)
+  if (full) {
+    year = Number(full[1])
+    month = Number(full[2])
+    day = Number(full[3])
+  } else if (compact) {
+    year = Number(compact[1])
+    month = Number(compact[2])
+    day = Number(compact[3])
+  } else {
+    return ''
+  }
+  const key = `${year}-${pad2(month)}-${pad2(day)}`
+  return isValidDateKey(key) ? key : ''
+}
+
+function normalizeClock(value) {
+  const raw = String(value || '').trim()
+  const matched = /^(\d{1,2})\s*[:：]\s*(\d{2})$/.exec(raw)
+  if (!matched) return ''
+  const hours = Number(matched[1])
+  const minutes = Number(matched[2])
+  if (hours > 23 || minutes > 59) return ''
+  return `${pad2(hours)}:${pad2(minutes)}`
+}
+
+function toMinutes(clock) {
+  const matched = /^(\d{1,2}):(\d{2})$/.exec(String(clock || ''))
+  return matched ? Number(matched[1]) * 60 + Number(matched[2]) : null
+}
+
+function sessionTimes(text) {
+  const source = String(text || '')
+  if (/上午|早上|上午场/.test(source)) return ['09:00', '11:00']
+  if (/下午|午后/.test(source)) return ['14:30', '16:30']
+  if (/晚上|晚间|夜场/.test(source)) return ['19:10', '21:10']
+  return null
+}
+
+export function parseExamTimes(fields) {
+  const startText = normalizeClock(fields.start)
+  const endText = normalizeClock(fields.end)
+  if (startText && endText) {
+    return toMinutes(endText) > toMinutes(startText) ? { startTime: startText, endTime: endText } : null
+  }
+  const timeText = String(fields.time || '').trim()
+  if (timeText) {
+    const range = timeText.split(/\s*[-~至到]\s*/)
+    if (range.length >= 2) {
+      const start = normalizeClock(range[0])
+      const end = normalizeClock(range[1])
+      if (start && end && toMinutes(end) > toMinutes(start)) return { startTime: start, endTime: end }
+    }
+    const session = sessionTimes(timeText)
+    if (session) return { startTime: session[0], endTime: session[1] }
+    const single = normalizeClock(timeText)
+    if (single) return { startTime: single, endTime: `${pad2(Math.floor((toMinutes(single) + 120) / 60) % 24)}:${pad2((toMinutes(single) + 120) % 60)}` }
+  }
+  if (startText) {
+    const endMinutes = toMinutes(startText) + 120
+    return { startTime: startText, endTime: `${pad2(Math.floor(endMinutes / 60) % 24)}:${pad2(endMinutes % 60)}` }
+  }
+  const session = sessionTimes([fields.start, fields.time, fields.date].filter(Boolean).join(' '))
+  if (session) return { startTime: session[0], endTime: session[1] }
+  return null
 }
 
 export function parseWeekday(value) {
@@ -314,6 +422,160 @@ function buildEntries(fields, lineNumber, errors) {
   }))
 }
 
+function extractRows(source) {
+  if (/<table[\s>]/i.test(source) || /<tr[\s>]/i.test(source)) {
+    return parseHtmlRows(source).filter((row) => row.some((cell) => String(cell).trim()))
+  }
+  const lines = source.split(/\r?\n/).filter((line) => line.trim())
+  const delimiter = detectDelimiter(lines)
+  return lines.map((line) =>
+    delimiter
+      ? splitDelimitedLine(line, delimiter)
+      : line
+          .trim()
+          .split(/\t|\s{2,}/)
+          .map((cell) => cell.trim())
+          .filter(Boolean)
+  )
+}
+
+function mapExamHeaders(cells) {
+  const mapping = {}
+  cells.forEach((cell, index) => {
+    const field = EXAM_HEADER_INDEX.get(normalizeHeader(cell))
+    if (field && mapping[field] === undefined) mapping[field] = index
+  })
+  return Object.keys(mapping).length >= 2 ? mapping : null
+}
+
+function pickExam(mapping, cells, field) {
+  if (!mapping || mapping[field] === undefined) return ''
+  return cells[mapping[field]] || ''
+}
+
+function classifyExamCells(cells) {
+  const values = cells.map((cell) => String(cell || '').trim()).filter(Boolean)
+  const result = { title: '', date: '', start: '', end: '', time: '', location: '', note: '' }
+  const rest = []
+  for (const cell of values) {
+    const date = normalizeExamDate(cell)
+    if (date && !result.date) {
+      result.date = cell
+      const range = /(\d{1,2}:\d{2})\s*[-~至到]\s*(\d{1,2}:\d{2})/.exec(cell)
+      if (range && !result.time) result.time = `${range[1]}-${range[2]}`
+      continue
+    }
+    if (!result.time && /(\d{1,2}:\d{2})\s*[-~至到]\s*(\d{1,2}:\d{2})/.test(cell)) {
+      result.time = cell
+      continue
+    }
+    if (!result.time && /上午|下午|晚上/.test(cell)) {
+      result.time = cell
+      continue
+    }
+    if (!result.location && /(楼|室|馆|厅|场|校区|教室)/.test(cell)) {
+      result.location = cell
+      continue
+    }
+    rest.push(cell)
+  }
+  if (rest.length) result.title = rest.shift()
+  if (rest.length) result.note = rest.join(' ')
+  return result
+}
+
+function extractExamFields(cells, mapping) {
+  if (mapping) {
+    return {
+      title: pickExam(mapping, cells, 'title'),
+      date: pickExam(mapping, cells, 'date'),
+      start: pickExam(mapping, cells, 'start'),
+      end: pickExam(mapping, cells, 'end'),
+      time: pickExam(mapping, cells, 'time'),
+      location: pickExam(mapping, cells, 'location'),
+      note: pickExam(mapping, cells, 'note')
+    }
+  }
+  return classifyExamCells(cells)
+}
+
+function buildExamEntries(fields, lineNumber, errors) {
+  const title = String(fields.title || '').trim()
+  const date = normalizeExamDate(fields.date)
+  const locationText = String(fields.location || '').trim()
+  if (!title) {
+    errors.push({ line: lineNumber, message: '缺少考试课程名称' })
+    return []
+  }
+  if (!date) {
+    errors.push({ line: lineNumber, message: `无法识别考试日期：${fields.date || '空'}` })
+    return []
+  }
+  const times = parseExamTimes(fields)
+  if (!times) {
+    errors.push({ line: lineNumber, message: `无法识别考试时间：${fields.time || fields.start || '空'}` })
+    return []
+  }
+  return [
+    {
+      kind: 'exam',
+      title,
+      date,
+      startTime: times.startTime,
+      endTime: times.endTime,
+      locationText,
+      note: String(fields.note || '从考试安排导入').trim() || '从考试安排导入'
+    }
+  ]
+}
+
+function parseExamJson(text) {
+  const data = JSON.parse(text)
+  const list = Array.isArray(data) ? data : Array.isArray(data?.exams) ? data.exams : null
+  if (!list) throw new Error('JSON 需要是数组或包含 exams 数组')
+  const errors = []
+  const entries = []
+  list.forEach((item, index) => {
+    const built = buildExamEntries(
+      {
+        title: item.title ?? item.name ?? item['课程名称'] ?? item['科目'] ?? '',
+        date: item.date ?? item['考试日期'] ?? item['日期'] ?? '',
+        start: item.startTime ?? item['开始时间'] ?? '',
+        end: item.endTime ?? item['结束时间'] ?? '',
+        time: item.time ?? item['时间'] ?? '',
+        location: item.location ?? item.room ?? item['考试地点'] ?? item['地点'] ?? '',
+        note: item.note ?? item['备注'] ?? ''
+      },
+      index + 1,
+      errors
+    )
+    entries.push(...built)
+  })
+  return { entries, errors }
+}
+
+function parseExamRows(source) {
+  const rows = extractRows(source)
+  if (!rows.length) {
+    return { entries: [], errors: [{ line: 0, message: '没有可解析的考试行' }], stats: { rows: 0, exams: 0 } }
+  }
+  let mapping = null
+  const entries = []
+  const errors = []
+  rows.forEach((row, index) => {
+    const lineNumber = index + 1
+    if (!row.some((cell) => String(cell).trim())) return
+    const examMapping = mapExamHeaders(row)
+    if (examMapping) {
+      mapping = examMapping
+      return
+    }
+    const fields = extractExamFields(row, mapping)
+    entries.push(...buildExamEntries(fields, lineNumber, errors))
+  })
+  return { entries, errors, stats: { rows: rows.length, exams: entries.length } }
+}
+
 function parseJson(text) {
   const data = JSON.parse(text)
   const list = Array.isArray(data) ? data : Array.isArray(data?.courses) ? data.courses : null
@@ -343,13 +605,22 @@ function parseJson(text) {
  */
 export function parseScheduleImport(text, options = {}) {
   const source = String(text || '').replace(/^\uFEFF/, '').trim()
+  const mode = options.mode === 'exam' ? 'exam' : 'class'
   if (!source)
     return { entries: [], errors: [{ line: 0, message: '内容为空' }], stats: { rows: 0, courses: 0 } }
 
-  if (/BEGIN:VCALENDAR/i.test(source)) return parseIcsImport(source, options.settings)
+  if (/BEGIN:VCALENDAR/i.test(source))
+    return parseIcsImport(source, options.settings, mode)
 
   if (source.startsWith('[') || source.startsWith('{')) {
     try {
+      if (mode === 'exam') {
+        const result = parseExamJson(source)
+        return {
+          ...result,
+          stats: { rows: result.entries.length, exams: result.entries.length }
+        }
+      }
       const entries = parseJson(source)
       return {
         entries,
@@ -365,23 +636,9 @@ export function parseScheduleImport(text, options = {}) {
     }
   }
 
-  let rows = null
-  if (/<table[\s>]/i.test(source) || /<tr[\s>]/i.test(source)) {
-    rows = parseHtmlRows(source).filter((row) => row.some((cell) => String(cell).trim()))
-  } else {
-    const lines = source.split(/\r?\n/).filter((line) => line.trim())
-    const delimiter = detectDelimiter(lines)
-    rows = lines.map((line) =>
-      delimiter
-        ? splitDelimitedLine(line, delimiter)
-        : line
-            .trim()
-            .split(/\t|\s{2,}/)
-            .map((cell) => cell.trim())
-            .filter(Boolean)
-    )
-  }
+  if (mode === 'exam') return parseExamRows(source)
 
+  const rows = extractRows(source)
   if (!rows.length)
     return { entries: [], errors: [{ line: 0, message: '没有可解析的表格行' }], stats: { rows: 0, courses: 0 } }
 
@@ -467,15 +724,13 @@ export function entryScheduleKey(entry) {
  * - 课程沿用 mergeClassEntries 的追加/替换语义；
  * - 活动与考试始终追加去重，替换模式也不会删掉已有活动。
  */
-export function mergeImportedEntries(existing, imported, mode = 'merge') {
-  const classes = imported.filter((entry) => entry.kind === 'class')
-  const others = imported.filter((entry) => entry.kind !== 'class')
-  const merged = mergeClassEntries(existing, classes, mode)
-  const entries = [...merged.entries]
+export function mergeImportedEntries(existing, imported, mode = 'merge', replaceKind = 'class') {
+  const base = mode === 'replace' ? existing.filter((entry) => entry.kind !== replaceKind) : [...existing]
+  const entries = [...base]
   const seen = new Set(entries.map(entryScheduleKey))
-  let added = merged.added
-  let duplicates = merged.duplicates
-  for (const entry of others) {
+  let added = 0
+  let duplicates = 0
+  for (const entry of imported) {
     const key = entryScheduleKey(entry)
     if (seen.has(key)) {
       duplicates += 1

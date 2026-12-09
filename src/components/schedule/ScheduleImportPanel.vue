@@ -33,6 +33,23 @@
           <text class="import-guide__note">不支持直接上传 .xls，请在 Excel 中另存为 CSV，或复制网页表格粘贴。</text>
         </view>
 
+        <view class="import-kind-tabs">
+          <button
+            class="import-kind-tabs__item"
+            :class="{ 'is-active': importMode === 'class' }"
+            @tap="switchMode('class')"
+          >
+            课表
+          </button>
+          <button
+            class="import-kind-tabs__item"
+            :class="{ 'is-active': importMode === 'exam' }"
+            @tap="switchMode('exam')"
+          >
+            考试安排
+          </button>
+        </view>
+
         <view class="import-input-head">
           <text class="import-input-head__title">粘贴表格或选择文件</text>
           <view class="import-input-head__actions">
@@ -55,7 +72,7 @@
           class="import-textarea"
           name="schedule-import-text"
           maxlength="30000"
-          placeholder="粘贴表格，或选择 CSV / HTML / ICS 文件&#10;ICS 可由 docs/userscript/xmu-jw-ics.user.js 在教务课表页导出"
+          :placeholder="importMode === 'exam' ? '粘贴考试安排，或选择 CSV / ICS 文件\n表头：课程名称、考试日期、开始时间、结束时间、考试地点' : '粘贴表格，或选择 CSV / HTML / ICS 文件\nICS 可由 docs/userscript/xmu-jw-ics.user.js 在教务课表页导出'"
         />
         <!-- #ifdef H5 -->
         <button
@@ -82,7 +99,7 @@
 
         <view class="import-stats">
           <text class="import-stats__main">
-            识别 {{ parsed.entries.length }} 条日程<text v-if="parsed.stats.courses"> · {{ parsed.stats.courses }} 门课程</text><text v-if="parsed.stats.activities"> · {{ parsed.stats.activities }} 个活动</text>
+            识别 {{ parsed.entries.length }} 条日程<text v-if="parsed.stats.courses"> · {{ parsed.stats.courses }} 门课程</text><text v-if="parsed.stats.activities"> · {{ parsed.stats.activities }} 个活动</text><text v-if="parsed.stats.exams"> · {{ parsed.stats.exams }} 场考试</text>
           </text>
           <text
             v-if="parsed.errors.length"
@@ -121,14 +138,14 @@
             :class="{ 'is-active': mergeMode === 'replace' }"
             @tap="mergeMode = 'replace'"
           >
-            替换全部课程
+            替换全部{{ importMode === 'exam' ? '考试' : '课程' }}
           </button>
         </view>
         <text
           v-if="canImport"
           class="import-mode-hint"
         >
-          {{ mergeMode === 'merge' ? '保留现有课程，只追加不重复的课程。' : '删除现有课程后重新导入，考试与自定义活动会保留。' }}
+          {{ mergeMode === 'merge' ? '保留现有条目，只追加不重复的记录。' : importMode === 'exam' ? '删除现有考试后重新导入，课程与活动会保留。' : '删除现有课程后重新导入，考试与自定义活动会保留。' }}
         </text>
 
         <view
@@ -185,6 +202,8 @@ import { computed, ref } from 'vue'
 import { WEEKDAY_SHORT, periodAtOrDefault, periodRangeLabel } from '@/utils/xmuSchedule'
 import { kindMeta, weeksToText } from '@/utils/schedule'
 import {
+  IMPORT_EXAM_INSTRUCTIONS,
+  IMPORT_EXAM_SAMPLE,
   IMPORT_INSTRUCTIONS,
   IMPORT_SAMPLE,
   parseScheduleImport
@@ -195,12 +214,18 @@ const props = defineProps({
 })
 const emit = defineEmits(['import', 'close'])
 
-const instructions = IMPORT_INSTRUCTIONS
 const weekdayShort = WEEKDAY_SHORT
 const text = ref('')
 const fileName = ref('')
 const mergeMode = ref('merge')
-const parsed = computed(() => parseScheduleImport(text.value, { settings: props.settings }))
+const importMode = ref('class')
+const instructions = computed(() =>
+  importMode.value === 'exam' ? IMPORT_EXAM_INSTRUCTIONS : IMPORT_INSTRUCTIONS
+)
+const sample = computed(() => (importMode.value === 'exam' ? IMPORT_EXAM_SAMPLE : IMPORT_SAMPLE))
+const parsed = computed(() =>
+  parseScheduleImport(text.value, { settings: props.settings, mode: importMode.value })
+)
 const preview = computed(() => parsed.value.entries.slice(0, 6))
 const canImport = computed(() => parsed.value.entries.length > 0)
 
@@ -216,8 +241,15 @@ function previewMeta(entry) {
 }
 
 function fillSample() {
-  text.value = IMPORT_SAMPLE
+  text.value = sample.value
   fileName.value = ''
+}
+function switchMode(mode) {
+  if (importMode.value === mode) return
+  importMode.value = mode
+  text.value = ''
+  fileName.value = ''
+  mergeMode.value = 'merge'
 }
 function clearText() {
   text.value = ''
@@ -225,7 +257,11 @@ function clearText() {
 }
 function submit() {
   if (!canImport.value) return
-  emit('import', { entries: parsed.value.entries, mode: mergeMode.value })
+  emit('import', {
+    entries: parsed.value.entries,
+    mode: mergeMode.value,
+    target: importMode.value
+  })
 }
 
 // #ifdef H5
@@ -366,6 +402,26 @@ function chooseMessageFile() {
   font-size: 10px;
   line-height: 1.7;
   color: $color-warning;
+}
+.import-kind-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.import-kind-tabs__item {
+  flex: 1;
+  padding: 9px 0;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  background: $color-bg-card;
+  color: $color-text-regular;
+  font-size: 12px;
+  font-weight: 700;
+  &.is-active {
+    border-color: $brand-color;
+    background: $brand-color;
+    color: #fff;
+  }
 }
 .import-input-head {
   display: flex;

@@ -441,6 +441,7 @@ test('设置归一化会修复非法节次并保留合法自定义项', () => {
 })
 
 import {
+  IMPORT_EXAM_SAMPLE,
   IMPORT_SAMPLE,
   mergeClassEntries,
   mergeImportedEntries,
@@ -735,4 +736,129 @@ test('翔安西部片区楼栋与别名已补全', () => {
     assert.ok(place.aliases.includes(alias), `${name} alias missing`)
     assert.ok(Number.isFinite(place.x) && Number.isFinite(place.y), `${name} xy missing`)
   }
+})
+
+test('考试 CSV 可一键解析为考试条目', () => {
+  const result = parseScheduleImport(IMPORT_EXAM_SAMPLE, { mode: 'exam' })
+  assert.equal(result.errors.length, 0)
+  assert.equal(result.entries.length, 3)
+  assert.equal(result.stats.exams, 3)
+  const first = result.entries[0]
+  assert.equal(first.kind, 'exam')
+  assert.equal(first.title, '数据结构')
+  assert.equal(first.date, '2026-01-05')
+  assert.equal(first.startTime, '09:00')
+  assert.equal(first.endTime, '11:00')
+  assert.equal(first.locationText, '群贤二 404')
+  const session = result.entries.find((entry) => entry.title === '大学物理B（下）')
+  assert.equal(session.startTime, '09:00')
+  assert.equal(session.endTime, '11:00')
+})
+
+test('考试 JSON 与 ICS 均可导入', () => {
+  const json = JSON.stringify({
+    exams: [
+      {
+        title: '高等数学',
+        date: '2026-01-15',
+        startTime: '09:00',
+        endTime: '11:00',
+        location: '群贤二 404'
+      }
+    ]
+  })
+  const fromJson = parseScheduleImport(json, { mode: 'exam' })
+  assert.equal(fromJson.entries.length, 1)
+  assert.equal(fromJson.entries[0].kind, 'exam')
+
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'BEGIN:VEVENT',
+    'UID:exam-1@test',
+    'DTSTART:20261230T103000',
+    'DTEND:20261230T123000',
+    'SUMMARY:数据结构',
+    'LOCATION:学武楼（1号楼）A206',
+    'X-XMU-KIND:exam',
+    'X-XMU-SEAT:32',
+    'X-XMU-EXAM-TYPE:期末考试',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n')
+  const fromIcs = parseIcsImport(ics, ICS_SETTINGS, 'exam')
+  assert.equal(fromIcs.errors.length, 0)
+  assert.equal(fromIcs.entries.length, 1)
+  assert.equal(fromIcs.entries[0].kind, 'exam')
+  assert.equal(fromIcs.entries[0].date, '2026-12-30')
+  assert.equal(fromIcs.entries[0].startTime, '10:30')
+  assert.equal(fromIcs.entries[0].endTime, '12:30')
+  assert.ok(fromIcs.entries[0].note.includes('座位: 32'))
+})
+
+test('考试导入支持追加去重与替换全部考试', () => {
+  const existing = [
+    {
+      id: 'c1',
+      kind: 'class',
+      title: '高等数学',
+      weekday: 1,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1],
+      locationText: '群贤二 404'
+    },
+    {
+      id: 'e1',
+      kind: 'exam',
+      title: '数据结构',
+      date: '2026-12-30',
+      startTime: '10:30',
+      endTime: '12:30',
+      locationText: '学武楼（1号楼）A206'
+    }
+  ]
+  const imported = [
+    {
+      kind: 'exam',
+      title: '数据结构',
+      date: '2026-12-30',
+      startTime: '10:30',
+      endTime: '12:30',
+      locationText: '学武楼（1号楼）A206'
+    },
+    {
+      kind: 'exam',
+      title: '离散数学',
+      date: '2027-01-06',
+      startTime: '14:00',
+      endTime: '16:00',
+      locationText: '坤銮楼（2号楼）A302'
+    }
+  ]
+  const merged = mergeImportedEntries(existing, imported, 'merge', 'exam')
+  assert.equal(merged.added, 1)
+  assert.equal(merged.duplicates, 1)
+  assert.equal(merged.entries.filter((entry) => entry.kind === 'exam').length, 2)
+  assert.equal(merged.entries.some((entry) => entry.kind === 'class'), true)
+
+  const replaced = mergeImportedEntries(existing, imported, 'replace', 'exam')
+  assert.equal(replaced.entries.filter((entry) => entry.kind === 'exam').length, 2)
+  assert.equal(replaced.entries.some((entry) => entry.id === 'e1'), false)
+  assert.equal(replaced.entries.some((entry) => entry.kind === 'class'), true)
+})
+
+test('考试无地点也允许导入或保存', () => {
+  const errors = validateEntry(
+    {
+      kind: 'exam',
+      title: '线上考试',
+      date: '2026-01-05',
+      startTime: '09:00',
+      endTime: '11:00',
+      locationText: ''
+    },
+    SETTINGS
+  )
+  assert.deepEqual(errors, [])
 })

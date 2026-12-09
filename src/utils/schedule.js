@@ -569,8 +569,6 @@ export function validateEntry(entry, settings) {
       if (start === null || end === null) errors.push('请选择有效的开始与结束时间')
       else if (end <= start) errors.push('结束时间需要晚于开始时间')
     }
-    if (entry.kind === 'exam' && !String(entry.locationText || '').trim())
-      errors.push('请填写考试地点')
   }
   return errors
 }

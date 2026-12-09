@@ -113,7 +113,7 @@ export function useSchedule() {
    * 导入教务课表：补齐地点匹配、过滤非法行，再按 merge/replace 合并。
    * 返回 null 表示完全失败；否则返回新增/重复/无效计数，供页面提示。
    */
-  function importEntries(imported, mode = 'merge') {
+  function importEntries(imported, mode = 'merge', replaceKind = 'class') {
     if (!Array.isArray(imported) || !imported.length) return null
     const prepared = attachPlaces(
       imported.map((entry) => {
@@ -129,7 +129,7 @@ export function useSchedule() {
       else valid.push(entry)
     }
     if (!valid.length) return { added: 0, duplicates: 0, invalid }
-    const merged = mergeImportedEntries(entries.value, valid, mode)
+    const merged = mergeImportedEntries(entries.value, valid, mode, replaceKind)
     if (!persist(merged.entries)) return null
     return { added: merged.added, duplicates: merged.duplicates, invalid }
   }

@@ -138,6 +138,56 @@ function parseTeacher(event) {
   return matched ? matched[1].trim() : ''
 }
 
+function clockOf(date) {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
+function examEntriesFromEvents(events) {
+  const errors = []
+  const exams = []
+  const seen = new Set()
+  events.forEach((event, index) => {
+    const title = event.summary || event.x['X-XMU-COURSE'] || ''
+    if (!title) {
+      errors.push({ line: index + 1, message: '考试缺少课程名称（SUMMARY）' })
+      return
+    }
+    if (!event.start) {
+      errors.push({ line: index + 1, message: `考试「${title}」缺少日期` })
+      return
+    }
+    let startTime = clockOf(event.start.date)
+    let endTime = event.end ? clockOf(event.end.date) : ''
+    let note = event.description || ''
+    if (event.start.allDay || !endTime) {
+      startTime = '09:00'
+      endTime = '11:00'
+      note = [note, 'ICS 未提供具体时间，按 09:00-11:00 导入'].filter(Boolean).join('\n')
+    }
+    if (endTime <= startTime) {
+      errors.push({ line: index + 1, message: `考试「${title}」时间顺序无效` })
+      return
+    }
+    const seat = String(event.x['X-XMU-SEAT'] || '').trim()
+    const type = String(event.x['X-XMU-EXAM-TYPE'] || '').trim()
+    if (seat) note = [note, `座位: ${seat}`].filter(Boolean).join('\n')
+    if (type) note = [note, `类型: ${type}`].filter(Boolean).join('\n')
+    const key = [title, event.start.key, startTime, endTime, event.location].join('|')
+    if (seen.has(key)) return
+    seen.add(key)
+    exams.push({
+      kind: 'exam',
+      title,
+      date: event.start.key,
+      startTime,
+      endTime,
+      locationText: event.location || '',
+      note: note || '从 ICS 导入'
+    })
+  })
+  return { entries: exams, errors, stats: { rows: events.length, events: events.length, courses: 0, activities: 0, exams: exams.length } }
+}
+
 function classWeeks(event, settings) {
   const explicit = event.x['X-XMU-WEEKS']
   if (explicit) return normalizeWeeks(String(explicit).replace(/周/g, ''))
@@ -221,7 +271,7 @@ function expandWeeklyEvent(event, settings) {
  * ICS 导入主入口。settings 用于把起止时间映射到节次，并计算周次。
  * @returns {{ entries: object[], errors: {line:number,message:string}[], stats: object }}
  */
-export function parseIcsImport(text, settingsInput) {
+export function parseIcsImport(text, settingsInput, mode = 'class') {
   const settings = settingsInput?.periods?.length
     ? settingsInput
     : createDefaultSettings()
@@ -233,6 +283,8 @@ export function parseIcsImport(text, settingsInput) {
       stats: { rows: 0, events: 0, courses: 0, activities: 0 }
     }
   }
+
+  if (mode === 'exam') return examEntriesFromEvents(events)
 
   const errors = []
   const groups = new Map()
@@ -308,7 +360,8 @@ export function parseIcsImport(text, settingsInput) {
       rows: events.length,
       events: events.length,
       courses: classes.length,
-      activities: activities.length
+      activities: activities.length,
+      exams: 0
     }
   }
 }

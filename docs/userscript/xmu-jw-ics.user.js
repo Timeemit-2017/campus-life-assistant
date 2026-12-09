@@ -4,7 +4,9 @@
 // @version      1.0.0
 // @description  在厦门大学教务课表页导出 .ics，供校园生活助手导入；使用当前登录态，不读取或保存密码
 // @match        https://jw.xmu.edu.cn/gsapp/sys/wdkbapp/*
+// @match        https://jw.xmu.edu.cn/jwapp/sys/studentWdksapApp/*
 // @match        https://jw.xmu.edu.cn/appShow?appId=4979568947762216*
+// @match        https://jw.xmu.edu.cn/appShow?appId=4768687067472349*
 // @grant        none
 // @run-at       document-idle
 // ==/UserScript==
@@ -23,6 +25,9 @@
   'use strict'
 
   const APP_ENTRY = '/gsapp/sys/wdkbapp'
+  const EXAM_APP_ID = '4768687067472349'
+  const EXAM_ENTRY = '/jwapp/sys/studentWdksapApp/*default/index.do'
+  const EXAM_API = '/jwapp/sys/studentWdksapApp/modules/wdksap'
   const FALLBACK_PERIODS = {
     1: ['08:00', '08:45'],
     2: ['08:55', '09:40'],
@@ -79,6 +84,47 @@
     document.body.appendChild(button)
   }
 
+  function addExamButton() {
+    if (document.getElementById('cla-export-exam-ics')) return
+    const button = document.createElement('button')
+    button.id = 'cla-export-exam-ics'
+    button.type = 'button'
+    button.textContent = '导出考试 ICS'
+    button.style.cssText = [
+      'position:fixed',
+      'right:24px',
+      'bottom:76px',
+      'z-index:2147483647',
+      'padding:10px 16px',
+      'border:0',
+      'border-radius:999px',
+      'background:#6e6a86',
+      'color:#fff',
+      'font-size:13px',
+      'font-weight:700',
+      'box-shadow:0 6px 20px rgba(42,60,78,.3)',
+      'cursor:pointer'
+    ].join(';')
+    button.addEventListener('click', () => {
+      button.disabled = true
+      button.textContent = '正在读取考试…'
+      exportExamIcs()
+        .then((name) => {
+          button.textContent = `已导出 ${name}`
+          setTimeout(() => {
+            button.disabled = false
+            button.textContent = '导出考试 ICS'
+          }, 2500)
+        })
+        .catch((error) => {
+          alert(`导出失败：${error.message}\n\n请确认已登录教务，并先打开一次「考试安排」页面。`)
+          button.disabled = false
+          button.textContent = '导出考试 ICS'
+        })
+    })
+    document.body.appendChild(button)
+  }
+
   async function post(path, params = {}) {
     const response = await fetch(path, {
       method: 'POST',
@@ -96,6 +142,47 @@
     } catch {
       throw new Error('教务接口未返回 JSON，登录态可能已失效')
     }
+  }
+
+  async function postExam(path, params = {}) {
+    const response = await fetch(path, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json, text/javascript, */*; q=0.01',
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        'X-Requested-With': 'XMLHttpRequest',
+        Referer: `https://jw.xmu.edu.cn${EXAM_ENTRY}`,
+        Origin: 'https://jw.xmu.edu.cn'
+      },
+      body: new URLSearchParams(params).toString()
+    })
+    if (!response.ok) throw new Error(`考试接口 HTTP ${response.status}`)
+    const text = await response.text()
+    try {
+      return JSON.parse(text)
+    } catch {
+      throw new Error('考试接口未返回 JSON，登录态可能已失效')
+    }
+  }
+
+  function fullExamTerm(short) {
+    const matched = /^(\d{4})([123])$/.exec(String(short || ''))
+    if (!matched) throw new Error(`考试学期格式异常：${short}`)
+    const year = Number(matched[1])
+    return `${year}-${year + 1}-${matched[2]}`
+  }
+
+  function downloadIcs(content, fileName) {
+    const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = fileName
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
   }
 
   async function resolveSemester() {
@@ -255,6 +342,98 @@
     return fileName
   }
 
+  async function exportExamIcs() {
+    const { semester, display } = await resolveSemester()
+    const fullTerm = fullExamTerm(semester)
+
+    const appShow = await fetch(`/appShow?appId=${EXAM_APP_ID}`, { credentials: 'include' })
+    if (appShow.url && appShow.url.includes('403.html')) {
+      throw new Error('当前账号没有考试应用权限')
+    }
+
+    const identity = await postExam(`${EXAM_API}/cxxsjbxx.do`)
+    const person = identity?.datas?.cxxsjbxx?.rows?.[0]
+    if (!person?.XH) throw new Error('未读取到考试身份信息')
+
+    const role = await postExam('/jwapp/sys/jwpubapp/pub/setJwCommonAppRole.do')
+    if (role?.success !== true && `${role?.success}` !== '1') {
+      throw new Error('考试应用初始化失败')
+    }
+
+    const rows = []
+    let total = 0
+    for (let page = 1; page <= 50; page += 1) {
+      const payload = await postExam(`${EXAM_API}/cxxsksap.do`, {
+        XNXQDM: fullTerm,
+        pageSize: 100,
+        pageNumber: page
+      })
+      const node = payload?.datas?.cxxsksap
+      const pageRows = node?.rows || []
+      total = Number(node?.totalSize) || 0
+      rows.push(...pageRows)
+      if (!pageRows.length || rows.length >= total) break
+    }
+    if (!rows.length) throw new Error('当前学期没有考试安排')
+
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//CampusLifeAssistant//XMU Exam ICS//CN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      `X-WR-CALNAME:${escapeText(`厦门大学考试安排 ${display}`)}`,
+      `X-XMU-SEMESTER:${escapeText(fullTerm)}`
+    ]
+    let count = 0
+    for (const row of rows) {
+      const title = String(row.KCM || row.KCMC || '').trim()
+      const dateText = String(row.KSRQ || row.KSRQMS || '')
+      const dateMatch = /(\d{4})-(\d{2})-(\d{2})/.exec(dateText)
+      if (!title || !dateMatch) continue
+      const date = `${dateMatch[1]}${dateMatch[2]}${dateMatch[3]}`
+      const timeMatch = /(\d{1,2}:\d{2})\s*[-~至到]\s*(\d{1,2}:\d{2})/.exec(
+        String(row.KSSJMS || '')
+      )
+      const start = (timeMatch?.[1] || '09:00').padStart(5, '0')
+      const end = (timeMatch?.[2] || '11:00').padStart(5, '0')
+      const place = String(row.JASMC || row.KSDD || '').trim()
+      const seat = String(row.ZWH || '').trim()
+      const type = String(row.KSLXDM_DISPLAY || row.KSLXMC || row.KSMC || '').trim()
+      const description = [
+        type ? `类型: ${type}` : '',
+        seat ? `座位: ${seat}` : ''
+      ]
+        .filter(Boolean)
+        .join('\n')
+      const uid = `${hash(`${title}|${date}|${start}|${place}`)}@campus-life-assistant`
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${uid}`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${date}T${start.replace(':', '')}00`,
+        `DTEND:${date}T${end.replace(':', '')}00`,
+        `SUMMARY:${escapeText(title)}`,
+        place ? `LOCATION:${escapeText(place)}` : 'LOCATION:',
+        `DESCRIPTION:${escapeText(description)}`,
+        'X-XMU-KIND:exam',
+        seat ? `X-XMU-SEAT:${escapeText(seat)}` : 'X-XMU-SEAT:',
+        type ? `X-XMU-EXAM-TYPE:${escapeText(type)}` : 'X-XMU-EXAM-TYPE:',
+        `X-XMU-SEMESTER:${escapeText(fullTerm)}`,
+        'END:VEVENT'
+      )
+      count += 1
+    }
+    lines.push('END:VCALENDAR')
+    if (!count) throw new Error('没有可导出的考试')
+
+    const content = lines.map(foldLine).join('\r\n') + '\r\n'
+    const fileName = `xmu-exams-${semester}.ics`
+    downloadIcs(content, fileName)
+    return fileName
+  }
+
   function askTermStart() {
     const key = 'cla-xmu-ics-term-start'
     const saved = localStorage.getItem(key)
@@ -349,4 +528,5 @@
   }
 
   addButton()
+  addExamButton()
 })()

@@ -433,14 +433,18 @@ function handleRestore(payload) {
   uni.showToast({ title: '已从云端恢复', icon: 'success' })
 }
 
-function handleImport({ entries: imported, mode }) {
-  const result = importEntries(imported, mode)
+function handleImport({ entries: imported, mode, target = 'class' }) {
+  const result = importEntries(imported, mode, target)
   if (!result) {
     uni.showToast({ title: '导入失败，请重试', icon: 'none' })
     return
   }
   importOpen.value = false
   viewMode.value = 'week'
+  if (target === 'exam') {
+    const first = imported.find((entry) => entry.date)
+    if (first?.date) selectDate(first.date)
+  }
   const parts = [`导入 ${result.added} 条`]
   if (result.duplicates) parts.push(`跳过重复 ${result.duplicates} 条`)
   if (result.invalid) parts.push(`无效 ${result.invalid} 条`)

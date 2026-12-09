@@ -5,6 +5,7 @@ import {
   XMU_PERIODS,
   createDefaultSettings,
   datesOfWeek,
+  detectTerm,
   isQuietTime,
   monthKeyOf,
   monthLabel,
@@ -144,7 +145,11 @@ const PLACES = [
   }
 ]
 
-const SETTINGS = createDefaultSettings(new Date('2026-12-09T10:00:00'))
+const SETTINGS = {
+  ...createDefaultSettings(new Date('2026-12-09T10:00:00')),
+  termStartMode: 'manual',
+  termStart: '2026-12-07'
+}
 
 test('节次表与官方来源保持 11 节', () => {
   assert.equal(XMU_PERIODS.length, 11)
@@ -455,6 +460,7 @@ import {
 } from '../src/utils/scheduleImport.js'
 import { parseIcsImport } from '../src/utils/ics.js'
 import { walkingEstimate } from '../src/utils/map.js'
+import { holidayFor, isHoliday, isMakeupWorkday } from '../src/utils/holidays.js'
 
 test('教务课表 CSV 能按表头解析为课程条目', () => {
   const result = parseScheduleImport(IMPORT_SAMPLE)
@@ -889,4 +895,58 @@ test('步行距离估算返回米数与分钟', () => {
   assert.ok(estimate.meters > 50)
   assert.ok(estimate.minutes >= 1)
   assert.equal(walkingEstimate(null, { lat: 1, lng: 1 }), null)
+})
+
+test('校历自动识别学期与手动覆盖', () => {
+  const detected = detectTerm(new Date('2026-12-09T10:00:00'))
+  assert.equal(detected.code, '20261')
+  assert.equal(detected.start, '2026-09-07')
+
+  const auto = createDefaultSettings(new Date('2026-12-09T10:00:00'))
+  assert.equal(auto.termStartMode, 'auto')
+  assert.equal(auto.termStart, '2026-09-07')
+
+  const manual = normalizeSettings(
+    {
+      termStartMode: 'manual',
+      manualTermStart: '2026-09-14',
+      termStart: '2026-12-07'
+    },
+    new Date('2026-12-09T10:00:00')
+  )
+  assert.equal(manual.termStartMode, 'manual')
+  assert.equal(manual.termStart, '2026-09-14')
+})
+
+test('ICS 元数据可以带出开学日期与学期', () => {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'X-XMU-TERM-START:20260907',
+    'X-XMU-SEMESTER:20261',
+    'BEGIN:VEVENT',
+    'UID:meta@test',
+    'DTSTART:20260907T080000',
+    'DTEND:20260907T094000',
+    'SUMMARY:高等数学 A',
+    'LOCATION:群贤二 404',
+    'X-XMU-KIND:class',
+    'X-XMU-WEEKS:1',
+    'X-XMU-WEEKDAY:1',
+    'X-XMU-PERIODS:1-2',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n')
+  const result = parseIcsImport(ics, ICS_SETTINGS, 'class')
+  assert.equal(result.meta.termStart, '2026-09-07')
+  assert.equal(result.meta.semester, '20261')
+  assert.equal(result.entries.length, 1)
+})
+
+test('法定节假日与调休标记可查询', () => {
+  assert.equal(isHoliday('2026-10-01'), true)
+  assert.equal(holidayFor('2026-10-01').name, '国庆节')
+  assert.equal(isMakeupWorkday('2026-10-10'), true)
+  assert.equal(isHoliday('2026-09-25'), true)
+  assert.equal(holidayFor('2026-12-09'), null)
 })

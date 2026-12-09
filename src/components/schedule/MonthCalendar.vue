@@ -24,6 +24,13 @@
         @tap="$emit('select-date', day.key)"
       >
         <text class="month-day__num">{{ day.day }}</text>
+        <text
+          v-if="day.holiday"
+          class="month-day__holiday"
+          :class="{ 'is-work': !day.holiday.off }"
+        >
+          {{ day.holiday.off ? '休' : '班' }}
+        </text>
         <view class="month-day__dots">
           <view
             v-if="day.counts.class"
@@ -51,6 +58,7 @@
 <script setup>
 import { computed } from 'vue'
 import { dateKey, formatMonthDay, parseDateKey } from '@/utils/xmuSchedule'
+import { holidayFor } from '@/utils/holidays'
 
 const props = defineProps({
   dates: { type: Array, required: true },
@@ -73,7 +81,8 @@ const days = computed(() =>
       inMonth: key.slice(0, 7) === props.monthKey,
       isToday: key === todayKey.value,
       isSelected: key === props.selectedDate,
-      counts: props.counts[key] || { class: 0, exam: 0, event: 0 }
+      counts: props.counts[key] || { class: 0, exam: 0, event: 0 },
+      holiday: holidayFor(key)
     }
   })
 )

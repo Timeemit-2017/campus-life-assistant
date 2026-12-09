@@ -69,6 +69,33 @@
   text-align: right;
   line-height: 1.5;
 }
+.holiday-bar {
+  margin-bottom: -base;
+  padding: 18rpx 20rpx;
+  border-radius: -base;
+  background: -error-bg;
+  border-left: 6rpx solid -error;
+  &.is-workday {
+    background: -warning-bg;
+    border-left-color: -warning;
+  }
+}
+.holiday-bar__title {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 750;
+  color: -error;
+}
+.holiday-bar.is-workday .holiday-bar__title {
+  color: -warning;
+}
+.holiday-bar__desc {
+  display: block;
+  margin-top: 3rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: -text-regular;
+}
 .reminder-bar {
   display: flex;
   align-items: center;

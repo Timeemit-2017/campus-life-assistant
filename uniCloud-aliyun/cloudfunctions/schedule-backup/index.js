@@ -32,6 +32,12 @@ function sanitizeSettings(input) {
     : {}
   const quiet = source.quietHours && typeof source.quietHours === 'object' ? source.quietHours : {}
   return {
+    termStartMode: source.termStartMode === 'manual' ? 'manual' : 'auto',
+    manualTermStart: text(source.manualTermStart, 10),
+    autoTermStart: text(source.autoTermStart, 10),
+    autoTermCode: text(source.autoTermCode, 10),
+    autoTermSource: text(source.autoTermSource, 20),
+    termCode: text(source.termCode, 10),
     termStart: text(source.termStart, 10),
     periods,
     reminderMinutes: {

@@ -24,16 +24,43 @@
       >
         <view class="settings-block">
           <text class="settings-block__title">开学第一周</text>
-          <picker
-            mode="date"
-            :value="draft.termStart"
-            @change="draft.termStart = $event.detail.value"
-          >
-            <view class="settings-picker">{{ draft.termStart }}（{{ weekStartHint }}）▾</view>
-          </picker>
-          <text class="settings-note">
-            周次按该日期所在周的周一计算。教务处未统一公布时必须由用户校准，避免显示错误的“第几周”。
-          </text>
+          <view class="term-mode">
+            <button
+              class="term-mode__item"
+              :class="{ 'is-active': draft.termStartMode === 'auto' }"
+              @tap="draft.termStartMode = 'auto'"
+            >
+              自动读取
+            </button>
+            <button
+              class="term-mode__item"
+              :class="{ 'is-active': draft.termStartMode === 'manual' }"
+              @tap="draft.termStartMode = 'manual'"
+            >
+              手动设置
+            </button>
+          </view>
+
+          <template v-if="draft.termStartMode === 'auto'">
+            <view class="settings-picker settings-picker--static">
+              {{ draft.autoTermStart || draft.termStart }}（{{ autoWeekHint }}）
+            </view>
+            <text class="settings-note">
+              来源：{{ draft.autoTermSource || '厦大校历' }} · 学期 {{ draft.termCode || '自动识别' }}。导入课表 ICS 时会优先采用文件里的 X-XMU-TERM-START。
+            </text>
+          </template>
+          <template v-else>
+            <picker
+              mode="date"
+              :value="draft.manualTermStart"
+              @change="draft.manualTermStart = $event.detail.value"
+            >
+              <view class="settings-picker">{{ draft.manualTermStart }}（{{ manualWeekHint }}）▾</view>
+            </picker>
+            <text class="settings-note">
+              周次按该日期所在周的周一计算；自动识别失败或需要覆盖时使用手动值。
+            </text>
+          </template>
         </view>
 
         <view class="settings-block">
@@ -254,6 +281,11 @@ const emit = defineEmits(['save', 'close', 'restore'])
 const source = XMU_PERIOD_SOURCE
 const draft = reactive({
   termStart: '',
+  termStartMode: 'auto',
+  manualTermStart: '',
+  autoTermStart: '',
+  autoTermSource: '',
+  termCode: '',
   periods: [],
   reminderMinutes: { class: 30, exam: 30, event: 15 },
   quietHours: { enabled: false, start: '23:00', end: '07:00' }
@@ -261,15 +293,24 @@ const draft = reactive({
 
 function resetDraft() {
   draft.termStart = props.settings.termStart
+  draft.termStartMode = props.settings.termStartMode || 'auto'
+  draft.manualTermStart = props.settings.manualTermStart || props.settings.termStart
+  draft.autoTermStart = props.settings.autoTermStart || props.settings.termStart
+  draft.autoTermSource = props.settings.autoTermSource || ''
+  draft.termCode = props.settings.termCode || ''
   draft.periods = props.settings.periods.map((period) => ({ ...period }))
   draft.reminderMinutes = { ...props.settings.reminderMinutes }
   draft.quietHours = { ...props.settings.quietHours }
 }
 watch(() => props.settings, resetDraft, { immediate: true })
 
-const weekStartHint = computed(() => {
-  if (!draft.termStart) return '未设置'
-  return formatDateWithWeekday(startOfWeek(draft.termStart))
+const autoWeekHint = computed(() => {
+  const key = draft.autoTermStart || draft.termStart
+  return key ? formatDateWithWeekday(startOfWeek(key)) : '未设置'
+})
+const manualWeekHint = computed(() => {
+  const key = draft.manualTermStart || draft.termStart
+  return key ? formatDateWithWeekday(startOfWeek(key)) : '未设置'
 })
 
 const cloudReady = cloudAvailable()
@@ -278,6 +319,12 @@ const cloudMessage = ref('')
 
 function settingsPayload() {
   return {
+    termStartMode: draft.termStartMode,
+    manualTermStart: startOfWeek(draft.manualTermStart || draft.termStart),
+    autoTermStart: draft.autoTermStart,
+    autoTermCode: draft.termCode,
+    autoTermSource: draft.autoTermSource,
+    termCode: draft.termCode,
     termStart: startOfWeek(draft.termStart),
     periods: draft.periods.map((period) => ({ ...period })),
     reminderMinutes: { ...draft.reminderMinutes },
@@ -354,6 +401,12 @@ function save() {
     return
   }
   emit('save', {
+    termStartMode: draft.termStartMode,
+    manualTermStart: startOfWeek(draft.manualTermStart || draft.termStart),
+    autoTermStart: draft.autoTermStart,
+    autoTermCode: draft.termCode,
+    autoTermSource: draft.autoTermSource,
+    termCode: draft.termCode,
     termStart: startOfWeek(draft.termStart),
     periods: draft.periods.map((period) => ({ ...period })),
     reminderMinutes: {
@@ -442,6 +495,26 @@ function save() {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
+}
+.term-mode {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+.term-mode__item {
+  flex: 1;
+  padding: 8px 0;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  background: $color-bg-card;
+  color: $color-text-regular;
+  font-size: 12px;
+  font-weight: 700;
+  &.is-active {
+    border-color: $brand-color;
+    background: $brand-color;
+    color: #fff;
+  }
 }
 .settings-picker,
 .settings-input {

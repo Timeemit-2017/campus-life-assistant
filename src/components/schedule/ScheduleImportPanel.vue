@@ -260,7 +260,8 @@ function submit() {
   emit('import', {
     entries: parsed.value.entries,
     mode: mergeMode.value,
-    target: importMode.value
+    target: importMode.value,
+    meta: parsed.value.meta || null
   })
 }
 

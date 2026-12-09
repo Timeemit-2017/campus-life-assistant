@@ -14,6 +14,48 @@ export const XMU_PERIOD_SOURCE = Object.freeze({
   publishedAt: '2022-08-09'
 })
 
+/**
+ * 厦大官方校历中的教学周起始日（第一周周一）。
+ * 来源：https://dblab.xmu.edu.cn/topic/share/school-calendar/
+ * 与 https://dblab.xmu.edu.cn/post/xmucalendar2026to2027/
+ */
+export const XMU_TERM_SOURCE = Object.freeze({
+  title: '厦门大学校历',
+  url: 'https://dblab.xmu.edu.cn/topic/share/school-calendar/'
+})
+
+export const XMU_TERM_CALENDAR = Object.freeze({
+  20251: { start: '2025-09-01', end: '2026-01-10' },
+  20252: { start: '2026-03-02', end: '2026-06-27' },
+  20253: { start: '2026-06-29', end: '2026-07-18' },
+  20261: { start: '2026-09-07', end: '2027-01-09' },
+  20262: { start: '2027-02-15', end: '2027-06-12' },
+  20263: { start: '2027-06-14', end: '2027-07-03' }
+})
+
+export function detectTerm(now = new Date()) {
+  const key = dateKey(now)
+  const active = Object.entries(XMU_TERM_CALENDAR).find(
+    ([, term]) => key >= term.start && key <= term.end
+  )
+  if (active) {
+    return { code: active[0], start: active[1].start, end: active[1].end, source: '校历' }
+  }
+  const year = now.getFullYear()
+  const month = now.getMonth() + 1
+  const code =
+    month >= 8
+      ? `${year}1`
+      : month === 1
+        ? `${year - 1}1`
+        : month <= 6
+          ? `${year}2`
+          : `${year}3`
+  const term = XMU_TERM_CALENDAR[code]
+  if (term) return { code, start: term.start, end: term.end, source: '校历' }
+  return { code, start: startOfWeek(key), end: '', source: '当前周' }
+}
+
 export const XMU_PERIODS = Object.freeze([
   { index: 1, start: '08:00', end: '08:45' },
   { index: 2, start: '08:55', end: '09:40' },
@@ -169,8 +211,16 @@ export function monthMatrixDates(monthKey) {
 }
 
 export function createDefaultSettings(now = new Date()) {
+  const detected = detectTerm(now)
+  const manual = startOfWeek(dateKey(now))
   return {
-    termStart: startOfWeek(dateKey(now)),
+    termStartMode: 'auto',
+    manualTermStart: manual,
+    termStart: detected.start,
+    termCode: detected.code,
+    autoTermStart: detected.start,
+    autoTermCode: detected.code,
+    autoTermSource: detected.source,
     periods: XMU_PERIODS.map((period) => ({ ...period })),
     reminderMinutes: { ...DEFAULT_REMINDER_MINUTES },
     quietHours: { ...DEFAULT_QUIET_HOURS }
@@ -208,14 +258,38 @@ function sanitizeMinutes(value, fallback, min, max) {
   return Math.min(max, Math.max(min, Math.round(number)))
 }
 
-export function normalizeSettings(raw) {
-  const base = createDefaultSettings()
+export function normalizeSettings(raw, now = new Date()) {
+  const base = createDefaultSettings(now)
   if (!raw || typeof raw !== 'object') return base
   const periods = normalizePeriods(raw.periods)
   const reminder = raw.reminderMinutes || {}
   const quiet = raw.quietHours || {}
+  const mode = raw.termStartMode
+    ? (raw.termStartMode === 'manual' ? 'manual' : 'auto')
+    : (isValidDateKey(raw.termStart) ? 'manual' : 'auto')
+  const manualTermStart = isValidDateKey(raw.manualTermStart)
+    ? raw.manualTermStart
+    : isValidDateKey(raw.termStart)
+      ? raw.termStart
+      : base.manualTermStart
+  const detected = detectTerm(now)
+  const cached = isValidDateKey(raw.autoTermStart) ? raw.autoTermStart : ''
+  const cachedCode = typeof raw.autoTermCode === 'string' ? raw.autoTermCode : ''
+  const useCached = cached && (cachedCode === detected.code || detected.source !== '校历')
+  const autoTermStart = useCached ? cached : detected.start
+  const termCode = mode === 'manual'
+    ? (typeof raw.termCode === 'string' && raw.termCode ? raw.termCode : detected.code)
+    : useCached && cachedCode
+      ? cachedCode
+      : detected.code
   return {
-    termStart: isValidDateKey(raw.termStart) ? raw.termStart : base.termStart,
+    termStartMode: mode,
+    manualTermStart,
+    termStart: mode === 'manual' ? manualTermStart : autoTermStart,
+    termCode,
+    autoTermStart,
+    autoTermCode: termCode,
+    autoTermSource: useCached ? raw.autoTermSource || 'ICS' : detected.source,
     periods,
     reminderMinutes: {
       class: sanitizeMinutes(reminder.class, DEFAULT_REMINDER_MINUTES.class, 0, 240),

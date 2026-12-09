@@ -28,6 +28,15 @@
   const EXAM_APP_ID = '4768687067472349'
   const EXAM_ENTRY = '/jwapp/sys/studentWdksapApp/*default/index.do'
   const EXAM_API = '/jwapp/sys/studentWdksapApp/modules/wdksap'
+  // 厦大官方校历第一周周一（来源：dblab 校历）
+  const TERM_MONDAYS = {
+    20251: '2025-09-01',
+    20252: '2026-03-02',
+    20253: '2026-06-29',
+    20261: '2026-09-07',
+    20262: '2027-02-15',
+    20263: '2027-06-14'
+  }
   const FALLBACK_PERIODS = {
     1: ['08:00', '08:45'],
     2: ['08:55', '09:40'],
@@ -233,7 +242,7 @@
   async function exportIcs() {
     const { semester, display } = await resolveSemester()
     const studentId = await resolveStudentId()
-    const termStart = askTermStart()
+    const termStart = askTermStart(semester)
     const periods = await resolvePeriods(studentId, semester)
     const data = await post(`${APP_ENTRY}/wdkcb/queryXspkjg.do`, {
       XH: studentId,
@@ -434,8 +443,13 @@
     return fileName
   }
 
-  function askTermStart() {
+  function askTermStart(semester) {
     const key = 'cla-xmu-ics-term-start'
+    const known = TERM_MONDAYS[semester]
+    if (known) {
+      localStorage.setItem(key, known)
+      return known
+    }
     const saved = localStorage.getItem(key)
     const suggestion = saved || mondayOf(new Date())
     const input = prompt('请输入开学第一周周一（YYYY-MM-DD）', suggestion)

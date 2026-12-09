@@ -27,6 +27,13 @@
         <text class="day-head__week">周{{ day.short }}</text>
         <text class="day-head__date">{{ day.shortDate }}</text>
         <text
+          v-if="day.holiday"
+          class="day-head__holiday"
+          :class="{ 'is-work': !day.holiday.off }"
+        >
+          {{ day.holiday.off ? '休' : '班' }}
+        </text>
+        <text
           v-if="day.count"
           class="day-head__count"
           :class="{ 'has-exam': day.examCount > 0 }"
@@ -90,6 +97,7 @@
 import { computed } from 'vue'
 import { dateKey, formatMonthDay, isoWeekday, parseDateKey } from '@/utils/xmuSchedule'
 import { occurrenceStatus } from '@/utils/schedule'
+import { holidayFor } from '@/utils/holidays'
 
 const props = defineProps({
   dates: { type: Array, required: true },
@@ -129,7 +137,8 @@ const days = computed(() =>
       isToday: key === todayKey.value,
       isSelected: key === props.selectedDate,
       count: props.occurrences.filter((item) => item.date === key).length,
-      examCount: props.occurrences.filter((item) => item.date === key && item.kind === 'exam').length
+      examCount: props.occurrences.filter((item) => item.date === key && item.kind === 'exam').length,
+      holiday: holidayFor(key)
     }
   })
 )
@@ -241,6 +250,20 @@ function selectBlock(block) {
 .day-head__date {
   font-size: 10px;
   color: $color-text-secondary;
+}
+.day-head__holiday {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: -error;
+  color: #fff;
+  font-size: 8px;
+  line-height: 1.4;
+  &.is-work {
+    background: -warning;
+  }
 }
 .day-head__count {
   position: absolute;

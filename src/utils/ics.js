@@ -271,20 +271,47 @@ function expandWeeklyEvent(event, settings) {
  * ICS 导入主入口。settings 用于把起止时间映射到节次，并计算周次。
  * @returns {{ entries: object[], errors: {line:number,message:string}[], stats: object }}
  */
+function parseIcsCalendarMeta(text) {
+  const meta = {}
+  for (const line of unfold(text)) {
+    const property = parseContentLine(line)
+    if (!property) continue
+    if (property.name === 'X-XMU-TERM-START') {
+      const raw = String(property.value || '').trim()
+      const matched = /^(\d{4})(\d{2})(\d{2})$/.exec(raw)
+      if (matched) {
+        const key = `${matched[1]}-${matched[2]}-${matched[3]}`
+        if (!Number.isNaN(new Date(`${key}T00:00:00`).getTime())) meta.termStart = key
+      }
+    } else if (property.name === 'X-XMU-SEMESTER') {
+      meta.semester = String(property.value || '').trim()
+    }
+  }
+  return meta
+}
+
 export function parseIcsImport(text, settingsInput, mode = 'class') {
   const settings = settingsInput?.periods?.length
     ? settingsInput
     : createDefaultSettings()
+  const meta = parseIcsCalendarMeta(text)
   const events = parseIcsEvents(text)
   if (!events.length) {
     return {
       entries: [],
       errors: [{ line: 0, message: '没有找到 VEVENT' }],
+      meta,
       stats: { rows: 0, events: 0, courses: 0, activities: 0 }
     }
   }
 
-  if (mode === 'exam') return examEntriesFromEvents(events)
+  if (mode === 'exam') {
+    try {
+      return { ...examEntriesFromEvents(events), meta }
+    } catch (error) {
+      return { entries: [], errors: [{ line: 0, message: error.message }], meta, stats: { rows: 0 } }
+    }
+  }
 
   const errors = []
   const groups = new Map()
@@ -356,6 +383,7 @@ export function parseIcsImport(text, settingsInput, mode = 'class') {
   return {
     entries,
     errors,
+    meta,
     stats: {
       rows: events.length,
       events: events.length,

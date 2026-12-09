@@ -27,7 +27,20 @@
         <text class="term-bar__week">第 {{ weekNumber }} 周</text>
         <text class="term-bar__range">{{ weekRangeLabel }}</text>
       </view>
-      <text class="term-bar__start">开学：{{ termStartLabel }}</text>
+      <text class="term-bar__start">开学（{{ settings.termStartMode === 'auto' ? '自动' : '手动' }}）：{{ termStartLabel }}</text>
+    </view>
+
+    <view
+      v-if="selectedHoliday"
+      class="holiday-bar"
+      :class="{ 'is-workday': !selectedHoliday.off }"
+    >
+      <text class="holiday-bar__title">
+        {{ selectedHoliday.off ? selectedHoliday.name : selectedHoliday.name + ' · 调休上班' }}
+      </text>
+      <text class="holiday-bar__desc">
+        {{ selectedHoliday.off ? '法定节假日，课程与提醒以学校通知为准' : '调休上班日，按当天课表执行' }}
+      </text>
     </view>
 
     <view
@@ -420,6 +433,7 @@ import {
 } from '@/utils/xmuSchedule'
 import { consumeQuickAction, setStorage, STORAGE_KEYS } from '@/utils/storage'
 import { openPlaceNavigation, walkingEstimate } from '@/utils/map'
+import { holidayFor } from '@/utils/holidays'
 import {
   createEntry,
   kindMeta,
@@ -487,6 +501,7 @@ const reminderKey = computed(() =>
 const showReminder = computed(
   () => Boolean(reminder.value) && reminderKey.value !== dismissedReminder.value
 )
+const selectedHoliday = computed(() => holidayFor(selectedDate.value))
 
 const weekExtras = computed(() =>
   weekOccurrences.value
@@ -639,11 +654,20 @@ function handleRestore(payload) {
   uni.showToast({ title: '已从云端恢复', icon: 'success' })
 }
 
-function handleImport({ entries: imported, mode, target = 'class' }) {
+function handleImport({ entries: imported, mode, target = 'class', meta = null }) {
   const result = importEntries(imported, mode, target)
   if (!result) {
     uni.showToast({ title: '导入失败，请重试', icon: 'none' })
     return
+  }
+  let termUpdated = false
+  if (meta?.termStart) {
+    const autoMode = settings.value.termStartMode === 'auto'
+    termUpdated = updateSettings({
+      autoTermStart: meta.termStart,
+      autoTermCode: meta.semester || settings.value.autoTermCode,
+      autoTermSource: 'ICS'
+    }) && autoMode
   }
   importOpen.value = false
   viewMode.value = 'week'
@@ -654,6 +678,7 @@ function handleImport({ entries: imported, mode, target = 'class' }) {
   const parts = [`导入 ${result.added} 条`]
   if (result.duplicates) parts.push(`跳过重复 ${result.duplicates} 条`)
   if (result.invalid) parts.push(`无效 ${result.invalid} 条`)
+  if (termUpdated) parts.push('已更新开学日期')
   uni.showToast({ title: parts.join('，'), icon: 'none', duration: 2600 })
 }
 function entrySummary(entry) {

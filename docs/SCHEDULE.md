@@ -34,18 +34,35 @@
 - **JSON**：数组，或 `{ "courses": [...] }`。
 - **无表头表格**：按内容猜测「周次 / 星期 / 节次 / 地点」，剩余列作为课程名与教师。
 - **粘贴文本**：支持制表符或多空格分隔。
+- **iCalendar (.ics)**：支持用户脚本导出的厦大课表（带 `X-XMU-*` 扩展字段），也支持普通日历事件。
 
 不支持直接上传 `.xls`：请在 Excel 中另存为 CSV，或复制网页表格粘贴。
 
 ### 3.2 导入流程
 
-1. 打开教务系统课表页面，复制整张表格，或选择导出的 CSV/HTML 文件。
+1. 打开教务系统课表页面，复制整张表格，或选择导出的 CSV/HTML/ICS 文件。
 2. 在「导入课表」面板中粘贴/选择文件。
-3. 查看识别结果：课程条数、异常行、前 6 条预览。
-4. 选择「追加去重」或「替换全部课程」。
+3. 查看识别结果：课程/活动条数、异常行、前 6 条预览。
+4. 选择「追加去重」或「替换全部课程」（活动与考试始终保留）。
 5. 导入后自动匹配校园 POI，未匹配地点仍保留在日程中，可后续编辑。
 
-### 3.3 解析规则
+### 3.4 ICS 导出脚本（零密码）
+
+`docs/userscript/xmu-jw-ics.user.js` 是运行在教务课表页的 Tampermonkey 脚本：
+
+1. 浏览器登录 `jw.xmu.edu.cn`，打开「我的课表」页面。
+2. 安装脚本后，页面右下角出现「导出课表 ICS」。
+3. 按提示选择学期、输入开学第一周周一（脚本会记住），下载 `.ics`。
+4. 在 App「导入课表」中选该文件；课程周次、节次、教室、教师会直接还原。
+
+脚本只调用当前页面同源的课表接口，使用浏览器已有登录态，**不读取或保存账号密码**，也不向第三方发送数据。ICS 中写入：
+
+- `X-XMU-KIND:class`、`X-XMU-WEEKS`、`X-XMU-WEEKDAY`、`X-XMU-PERIODS`、`X-XMU-TEACHER`；
+- 每个 VEVENT 对应一门课的一周，导入时按「课程 + 星期 + 节次 + 地点」合并周次。
+
+普通 ICS（没有 `X-XMU-*` 字段）会按日期/时间导入为自定义活动；每周重复事件会在有效周次内展开。
+
+### 3.5 解析规则
 
 - 星期：`周一` / `星期一` / `1` / `Mon` 等归一化为 1-7。
 - 周次：`1-16`、`1-8,10-16`、`1-16单`、`1-16双` 等。
@@ -87,7 +104,7 @@ uniCloud-aliyun/
 ## 6. 验证方式
 
 ```bash
-npm test                 # 19 个日程/导入逻辑单元测试
+npm test                 # 23 个日程/导入逻辑单元测试
 npm run build:h5         # H5 生产构建
 npm run build:mp-weixin  # 微信小程序生产构建
 ```
@@ -102,8 +119,9 @@ npm run build:mp-weixin  # 微信小程序生产构建
 - 提醒阈值与免打扰
 - 课程冲突检测
 - 表单校验
-- CSV / 无表头 TSV / HTML 导入
-- 追加去重与替换模式
+- CSV / 无表头 TSV / HTML / JSON 导入
+- ICS 扩展字段、折叠行、通用每周事件展开
+- 追加去重、替换模式与混合条目合并
 
 手动验收：
 
@@ -115,7 +133,7 @@ npm run build:mp-weixin  # 微信小程序生产构建
 
 ## 7. 演示脚本（约 3 分钟）
 
-1. **导入**：日程页 → 导入课表 → 填入示例 → 预览识别结果 → 导入 3 条。
+1. **导入**：日程页 → 导入课表 → 填入示例 → 预览识别结果 → 导入 3 条；也可展示教务页导出的 .ics 导入。
 2. **纠错**：说明导入后仍可编辑地点、周次；节次表来自教务处并可校正。
 3. **联动**：首页「下一节课」→ 地图查看 → 地图自动切到对应校区并聚焦日程 POI。
 4. **导航**：点击「去这里」打开路线；说明 H5/小程序两端的导航降级策略。
@@ -124,7 +142,7 @@ npm run build:mp-weixin  # 微信小程序生产构建
 ## 8. 评分对应
 
 - **功能性（60）**：教务导入、独立解析器、POI 自动匹配、冲突检测、提醒、地图图层、首页下一节课、uniCloud 备份。
-- **可靠性（20）**：19 个单元测试、导入异常行提示、表单校验、本地优先、云端失败降级、H5/小程序双端构建通过。
+- **可靠性（20）**：23 个单元测试、导入异常行提示、表单校验、本地优先、云端失败降级、H5/小程序双端构建通过。
 - **舒适性（20）**：统一莫兰迪视觉、周课表格、状态色与倒计时、移动端/桌面端布局、清晰的演示脚本与文档。
 
 ## 9. 隐私与边界
@@ -133,3 +151,40 @@ npm run build:mp-weixin  # 微信小程序生产构建
 - 课表与设置默认只存本地；云端备份为显式操作，且只存日程与设置。
 - 导入文件在解析后仅停留在当前页面内存，不落盘。
 - 地点匹配失败不阻止保存，仅影响地图落点与导航入口。
+
+## 10. 教务账号同步调研（未启用）
+
+结论：技术上可行，但当前不启用，改用零密码的 ICS 导出/导入。
+
+### 10.1 平台与链路
+
+- 教务：金智教育 EMAP / `gsapp` 微服务，`jw.xmu.edu.cn`。
+- 登录：统一身份认证 CAS，`ids.xmu.edu.cn/authserver/login`。
+- 密码：`Base64(AES-128-CBC(salt, 随机16位 IV, 随机64位 + 明文))`。
+- 课表：
+  - `POST /gsapp/sys/wdkbapp/modules/xskcb/kfdxnxqcx.do` → 学期列表
+  - `POST /gsapp/sys/wdkbapp/wdkcb/queryXspkjg.do`（`XH`、`XNXQDM`）→ `pkjgList`
+  - `POST /gsapp/sys/wdkbapp/wdkcb/queryXsskjc.do` → 节次时间
+- 字段：`KCMC` 课程、`JSXM` 教师、`JASMC` 教室、`XQ` 星期、`KSJCDM/JSJCDM` 节次、`ZCBH` 周次位图。
+
+### 10.2 参考项目
+
+- [ArrogHie/XMUTimeTabel](https://github.com/ArrogHie/XMUTimeTabel)：Kotlin，GPL-3.0，CAS 自动登录 + 抓课表 + 解析，注释说明真实账号验证。
+- [Zeppeli777/xmu-jw-fe-rebuild](https://github.com/Zeppeli777/xmu-jw-fe-rebuild)：CAS、`_WEU` 轮换、会话激活、角色鉴权与 Referer 的逆向说明。
+- [vintcessun/xmu_assistant_bot](https://github.com/vintcessun/xmu_assistant_bot)：Rust，`wdkbapp` 接口与 CASTGC/二维码登录。
+- [alkali210/XMU-Rollcall-Bot](https://github.com/alkali210/XMU-Rollcall-Bot)：课表页导出 ICS 的零密码思路。
+- [AetherialSoul/XMUScoreCompletionQuery](https://github.com/AetherialSoul/XMUScoreCompletionQuery)：本项目作者的 CAS 登录 + WebVPN + 成绩查询实现。
+
+> 注意许可证：ArrogHie 为 GPL-3.0，其余部分项目未声明 License；只参考协议事实，不复制代码。
+
+### 10.3 为什么暂不启用
+
+- 验证码/风控：登录失败后可能要求验证码或锁号，不能自动重试。
+- 会话机制：`_WEU` 每个响应轮换，必须串行；新会话可能需激活与角色设置。
+- 网络：校外/云函数出口 IP 可能被限制，必要时走 `webvpn.xmu.edu.cn`。
+- 安全与合规：不应保存明文密码；需要用户显式授权、限流、脱敏日志，并遵守校方规定。
+- 客户端限制：微信小程序不能随意开 WebView 处理验证码。
+
+### 10.4 后续可选方案
+
+若后续要做，建议做成 uniCloud 的**实验性**功能：密码只在云函数内存中停留一个请求周期，不落库、不写日志；失败明确区分 `INVALID_CREDENTIALS / CAPTCHA_REQUIRED / NETWORK / SERVICE`，并引导回退到文件/ICS 导入。当前 ICS 方案已经覆盖真实课表导入，风险更低。

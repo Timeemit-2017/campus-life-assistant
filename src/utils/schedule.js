@@ -303,7 +303,11 @@ export function matchPlace(text, places = []) {
   let bestScore = 0
   for (const place of places) {
     if (hintedCampus && place.campus !== hintedCampus) continue
-    const names = [place.name, ...(place.aliases || [])]
+    const parentheticals = String(place.name || '')
+      .match(/[（(]([^）)]+)[）)]/g)
+      ?.map((item) => item.slice(1, -1))
+      .filter(Boolean) || []
+    const names = [place.name, ...(place.aliases || []), ...parentheticals]
     for (const rawName of names) {
       const name = normalizePlaceQuery(rawName)
       if (!name) continue

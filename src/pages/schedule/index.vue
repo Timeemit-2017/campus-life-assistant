@@ -285,6 +285,7 @@
 
     <ScheduleImportPanel
       v-if="importOpen"
+      :settings="settings"
       @import="handleImport"
       @close="importOpen = false"
     />
@@ -335,7 +336,7 @@ const {
   upsert,
   remove,
   fillSample,
-  importClasses,
+  importEntries,
   restoreBackup,
   updateSettings,
   selectDate,
@@ -433,7 +434,7 @@ function handleRestore(payload) {
 }
 
 function handleImport({ entries: imported, mode }) {
-  const result = importClasses(imported, mode)
+  const result = importEntries(imported, mode)
   if (!result) {
     uni.showToast({ title: '导入失败，请重试', icon: 'none' })
     return

@@ -1,20 +1,23 @@
 /**
  * 教务课表导入解析。
  *
- * 支持四类输入：
+ * 支持五类输入：
  * - 教务系统复制出来的表格文本（制表符/多空格分隔）
  * - CSV / TSV 文件
  * - 从网页另存或复制的 HTML 表格
  * - JSON 数组（便于调试与其他工具导出）
+ * - iCalendar (.ics)，含用户脚本导出的厦大课表扩展字段
  *
  * 设计取舍：不保存教务账号密码，也不做客户端直连教务系统；
  * 需要账号同步时走 uniCloud 服务端并遵守校方规定（需求 FR-C-01 方式 C）。
  */
 import { normalizeWeeks } from './schedule.js'
+import { parseIcsImport } from './ics.js'
 
 export const IMPORT_INSTRUCTIONS = Object.freeze([
   '打开厦门大学教务系统课表页面（jw.xmu.edu.cn），选择当前学期。',
   '直接复制整张课程表粘贴到下方，或把课表另存为 CSV / HTML 后选择文件。',
+  '零密码推荐：在课表页运行 docs/userscript/xmu-jw-ics.user.js 导出 .ics，再在这里选择文件。',
   '表格需包含：课程名称、星期、节次、周次、地点；教师可选。',
   '本工具不会保存教务账号或密码；账号直连同步属于后续云端能力。'
 ])
@@ -335,13 +338,15 @@ function parseJson(text) {
 }
 
 /**
- * 主入口：把任意支持的文本解析成课程条目。
+ * 主入口：把任意支持的文本解析成课程条目（CSV / TSV / HTML / JSON / ICS）。
  * @returns {{ entries: object[], errors: {line:number,message:string}[], stats: object }}
  */
-export function parseScheduleImport(text) {
+export function parseScheduleImport(text, options = {}) {
   const source = String(text || '').replace(/^\uFEFF/, '').trim()
   if (!source)
     return { entries: [], errors: [{ line: 0, message: '内容为空' }], stats: { rows: 0, courses: 0 } }
+
+  if (/BEGIN:VCALENDAR/i.test(source)) return parseIcsImport(source, options.settings)
 
   if (source.startsWith('[') || source.startsWith('{')) {
     try {
@@ -440,4 +445,45 @@ export function mergeClassEntries(existing, imported, mode = 'merge') {
     added: added.length,
     duplicates
   }
+}
+
+/** 混合条目去重键：课程按课表维度，活动/考试按日期+时间+地点。 */
+export function entryScheduleKey(entry) {
+  if (entry.kind === 'class') return `class|${entryImportKey(entry)}`
+  return [
+    'other',
+    entry.kind,
+    normalizeKey(entry.title),
+    entry.date,
+    entry.startTime,
+    entry.endTime,
+    entry.allDay ? '1' : '0',
+    normalizeKey(entry.locationText)
+  ].join('|')
+}
+
+/**
+ * ICS 等混合来源的合并：
+ * - 课程沿用 mergeClassEntries 的追加/替换语义；
+ * - 活动与考试始终追加去重，替换模式也不会删掉已有活动。
+ */
+export function mergeImportedEntries(existing, imported, mode = 'merge') {
+  const classes = imported.filter((entry) => entry.kind === 'class')
+  const others = imported.filter((entry) => entry.kind !== 'class')
+  const merged = mergeClassEntries(existing, classes, mode)
+  const entries = [...merged.entries]
+  const seen = new Set(entries.map(entryScheduleKey))
+  let added = merged.added
+  let duplicates = merged.duplicates
+  for (const entry of others) {
+    const key = entryScheduleKey(entry)
+    if (seen.has(key)) {
+      duplicates += 1
+      continue
+    }
+    seen.add(key)
+    entries.push(entry)
+    added += 1
+  }
+  return { entries, added, duplicates }
 }

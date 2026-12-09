@@ -55,26 +55,22 @@
           class="import-textarea"
           name="schedule-import-text"
           maxlength="30000"
-          auto-height
-          placeholder="示例：&#10;课程名称,教师,周次,星期,节次,地点&#10;高等数学 A,陈老师,1-16周,周一,1-2节,群贤二 404"
+          placeholder="粘贴表格，或选择 CSV / HTML / ICS 文件&#10;ICS 可由 docs/userscript/xmu-jw-ics.user.js 在教务课表页导出"
         />
         <!-- #ifdef H5 -->
-        <label class="import-file">
-          <input
-            type="file"
-            name="schedule-import-file"
-            accept=".csv,.txt,.html,.json"
-            @change="onFileChange"
-          />
-          <text>选择 CSV / HTML 文件</text>
-        </label>
+        <button
+          class="import-file-btn"
+          @tap="pickFileH5"
+        >
+          选择 CSV / HTML / ICS 文件
+        </button>
         <!-- #endif -->
         <!-- #ifndef H5 -->
         <button
           class="import-file-btn"
           @tap="chooseMessageFile"
         >
-          从聊天记录选择 CSV / HTML 文件
+          从聊天记录选择 CSV / HTML / ICS 文件
         </button>
         <!-- #endif -->
         <text
@@ -86,7 +82,7 @@
 
         <view class="import-stats">
           <text class="import-stats__main">
-            识别 {{ parsed.entries.length }} 条课程 · {{ parsed.stats.rows }} 行
+            识别 {{ parsed.entries.length }} 条日程<text v-if="parsed.stats.courses"> · {{ parsed.stats.courses }} 门课程</text><text v-if="parsed.stats.activities"> · {{ parsed.stats.activities }} 个活动</text>
           </text>
           <text
             v-if="parsed.errors.length"
@@ -141,14 +137,18 @@
         >
           <view
             v-for="entry in preview"
-            :key="entry.title + entry.weekday + entry.startPeriod + entry.locationText"
+            :key="entry.title + (entry.date || entry.weekday) + (entry.startTime || entry.startPeriod) + entry.locationText"
             class="import-row"
           >
+            <text
+              class="import-row__kind"
+              :class="'is-' + entry.kind"
+            >
+              {{ kindMeta(entry.kind).label }}
+            </text>
             <view class="import-row__main">
               <text class="import-row__title">{{ entry.title }}</text>
-              <text class="import-row__meta">
-                周{{ weekdayShort[entry.weekday - 1] }} · {{ periodRangeLabel(entry.startPeriod, entry.endPeriod) }} · {{ weeksToText(entry.weeks) }}
-              </text>
+              <text class="import-row__meta">{{ previewMeta(entry) }}</text>
             </view>
             <text class="import-row__place">{{ entry.locationText || '未填地点' }}</text>
           </view>
@@ -183,13 +183,16 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { WEEKDAY_SHORT, periodRangeLabel } from '@/utils/xmuSchedule'
-import { weeksToText } from '@/utils/schedule'
+import { kindMeta, weeksToText } from '@/utils/schedule'
 import {
   IMPORT_INSTRUCTIONS,
   IMPORT_SAMPLE,
   parseScheduleImport
 } from '@/utils/scheduleImport'
 
+const props = defineProps({
+  settings: { type: Object, default: () => ({}) }
+})
 const emit = defineEmits(['import', 'close'])
 
 const instructions = IMPORT_INSTRUCTIONS
@@ -197,9 +200,16 @@ const weekdayShort = WEEKDAY_SHORT
 const text = ref('')
 const fileName = ref('')
 const mergeMode = ref('merge')
-const parsed = computed(() => parseScheduleImport(text.value))
+const parsed = computed(() => parseScheduleImport(text.value, { settings: props.settings }))
 const preview = computed(() => parsed.value.entries.slice(0, 6))
 const canImport = computed(() => parsed.value.entries.length > 0)
+
+function previewMeta(entry) {
+  if (entry.kind === 'class')
+    return `周${weekdayShort[entry.weekday - 1]} · ${periodRangeLabel(entry.startPeriod, entry.endPeriod)} · ${weeksToText(entry.weeks)}`
+  const time = entry.allDay ? '全天' : `${entry.startTime}-${entry.endTime}`
+  return `${entry.date} ${time}`
+}
 
 function fillSample() {
   text.value = IMPORT_SAMPLE
@@ -215,9 +225,21 @@ function submit() {
 }
 
 // #ifdef H5
-function onFileChange(event) {
-  const file = event?.target?.files?.[0]
-  if (!file) return
+function pickFileH5() {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = '.csv,.txt,.html,.json,.ics'
+  input.style.display = 'none'
+  input.addEventListener('change', () => {
+    const file = input.files?.[0]
+    if (file) readLocalFile(file)
+    input.remove()
+  })
+  document.body.appendChild(input)
+  input.click()
+}
+
+function readLocalFile(file) {
   const reader = new FileReader()
   reader.onload = () => {
     let content = ''
@@ -247,7 +269,7 @@ function chooseMessageFile() {
   wx.chooseMessageFile({
     count: 1,
     type: 'file',
-    extension: ['csv', 'txt', 'html', 'json'],
+    extension: ['csv', 'txt', 'html', 'json', 'ics'],
     success: (result) => {
       const file = result.tempFiles?.[0]
       if (!file) return
@@ -319,7 +341,7 @@ function chooseMessageFile() {
 .import-body {
   flex: 1;
   min-height: 0;
-  padding: 16px 20px 8px;
+  padding: 16px 20px 24px;
   box-sizing: border-box;
 }
 .import-guide {
@@ -362,8 +384,9 @@ function chooseMessageFile() {
 }
 .import-textarea {
   width: 100%;
+  height: 150px;
   min-height: 150px;
-  max-height: 240px;
+  max-height: 150px;
   box-sizing: border-box;
   padding: 12px;
   border: 1px solid $color-border;
@@ -481,6 +504,23 @@ function chooseMessageFile() {
 .import-row__main {
   flex: 1;
   min-width: 0;
+}
+.import-row__kind {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: $brand-color-light;
+  color: $brand-deep;
+  font-size: 9px;
+  font-weight: 700;
+  &.is-exam {
+    background: $color-error-bg;
+    color: $color-error;
+  }
+  &.is-event {
+    background: $color-indigo-bg;
+    color: $color-indigo;
+  }
 }
 .import-row__title {
   display: block;

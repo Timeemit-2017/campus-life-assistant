@@ -58,6 +58,16 @@ const PLACES = [
     lng: 118.3
   },
   {
+    id: 382462,
+    name: '庄汉水楼（南强二）',
+    aliases: [],
+    campus: 'siming',
+    x: 0.33,
+    y: 0.42,
+    lat: 24.432,
+    lng: 118.092
+  },
+  {
     id: 390021,
     name: '海韵教学楼',
     aliases: [],
@@ -122,6 +132,10 @@ test('地点匹配优先最长名称并可限定校区', () => {
   assert.equal(matched.placeId, 382382)
   assert.equal(matched.placeName, '群贤二')
   assert.equal(matched.campus, 'siming')
+
+  const nanqiang = matchPlace('南强二 301', PLACES)
+  assert.equal(nanqiang.placeId, 382462)
+  assert.equal(nanqiang.placeName, '庄汉水楼（南强二）')
 
   const xiangan = matchPlace('翔安 德旺图书馆 305', PLACES)
   assert.equal(xiangan.placeId, 2000)
@@ -340,10 +354,12 @@ test('设置归一化会修复非法节次并保留合法自定义项', () => {
 import {
   IMPORT_SAMPLE,
   mergeClassEntries,
+  mergeImportedEntries,
   parsePeriods,
   parseScheduleImport,
   parseWeekday
 } from '../src/utils/scheduleImport.js'
+import { parseIcsImport } from '../src/utils/ics.js'
 
 test('教务课表 CSV 能按表头解析为课程条目', () => {
   const result = parseScheduleImport(IMPORT_SAMPLE)
@@ -436,4 +452,153 @@ test('导入合并会去重，替换模式保留考试与活动', () => {
   assert.equal(replaced.entries.some((entry) => entry.id === 'e1'), true)
   assert.equal(replaced.entries.some((entry) => entry.id === 'v1'), true)
   assert.equal(replaced.entries.filter((entry) => entry.kind === 'class').length, 2)
+})
+
+const ICS_SETTINGS = {
+  ...createDefaultSettings(new Date('2026-09-07T10:00:00')),
+  termStart: '2026-09-07'
+}
+
+function icsStamp(days, time) {
+  const date = new Date(2026, 8, 7 + days)
+  return `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}T${time}`
+}
+
+function xmuEvent(week, start = '080000', end = '094000') {
+  const days = (week - 1) * 7
+  return [
+    'BEGIN:VEVENT',
+    `UID:class-${week}@test`,
+    `DTSTART:${icsStamp(days, start)}`,
+    `DTEND:${icsStamp(days, end)}`,
+    'SUMMARY:高等数学 A',
+    'LOCATION:群贤二 404',
+    'DESCRIPTION:教师: 陈老师',
+    'X-XMU-KIND:class',
+    `X-XMU-WEEKS:${week}`,
+    'X-XMU-WEEKDAY:1',
+    'X-XMU-PERIODS:1-2',
+    'X-XMU-TEACHER:陈老师',
+    'END:VEVENT'
+  ].join('\r\n')
+}
+
+test('ICS 扩展字段可还原课程并合并多周事件', () => {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//test//CN',
+    xmuEvent(1),
+    xmuEvent(2),
+    'BEGIN:VEVENT',
+    'UID:event-1@test',
+    `DTSTART:${icsStamp(2, '190000')}`,
+    `DTEND:${icsStamp(2, '203000')}`,
+    'SUMMARY:社团例会',
+    'LOCATION:德旺图书馆',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n')
+  const result = parseIcsImport(ics, ICS_SETTINGS)
+  assert.equal(result.errors.length, 0)
+  assert.equal(result.stats.courses, 1)
+  assert.equal(result.stats.activities, 1)
+  const course = result.entries.find((entry) => entry.kind === 'class')
+  assert.equal(course.title, '高等数学 A')
+  assert.equal(course.teacher, '陈老师')
+  assert.equal(course.locationText, '群贤二 404')
+  assert.equal(course.weekday, 1)
+  assert.equal(course.startPeriod, 1)
+  assert.equal(course.endPeriod, 2)
+  assert.deepEqual(course.weeks, [1, 2])
+  const activity = result.entries.find((entry) => entry.kind === 'event')
+  assert.equal(activity.title, '社团例会')
+  assert.equal(activity.date, '2026-09-09')
+  assert.equal(activity.startTime, '19:00')
+})
+
+test('通用 ICS 的每周重复事件会按周展开为活动', () => {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'BEGIN:VEVENT',
+    'UID:weekly@test',
+    'DTSTART:20260907T190000',
+    'DTEND:20260907T203000',
+    'RRULE:FREQ=WEEKLY;UNTIL=20261005',
+    'SUMMARY:每周训练',
+    'LOCATION:海韵教学楼',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n')
+  const result = parseIcsImport(ics, ICS_SETTINGS)
+  assert.equal(result.entries.length, 5)
+  assert.equal(result.entries.every((entry) => entry.kind === 'event'), true)
+  assert.deepEqual(
+    result.entries.map((entry) => entry.date),
+    ['2026-09-07', '2026-09-14', '2026-09-21', '2026-09-28', '2026-10-05']
+  )
+})
+
+test('ICS 可被主导入器自动识别，折叠行也能解析', () => {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'BEGIN:VEVENT',
+    'UID:fold@test',
+    'DTSTART:20260907T100000',
+    'DTEND:20260907T114000',
+    'SUMMARY:一门名字很长的课程用于测试折',
+    ' 行后的解析',
+    'LOCATION:群贤二 404',
+    'X-XMU-KIND:class',
+    'X-XMU-WEEKS:1-2',
+    'X-XMU-WEEKDAY:1',
+    'X-XMU-PERIODS:3-4',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n')
+  const result = parseScheduleImport(ics, { settings: ICS_SETTINGS })
+  assert.equal(result.errors.length, 0)
+  assert.equal(result.entries.length, 1)
+  assert.equal(result.entries[0].title, '一门名字很长的课程用于测试折行后的解析')
+  assert.deepEqual(result.entries[0].weeks, [1, 2])
+})
+
+test('混合导入合并会去重课程，并保留活动', () => {
+  const existing = [
+    {
+      id: 'c1',
+      kind: 'class',
+      title: '高等数学 A',
+      weekday: 1,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1],
+      locationText: '群贤二 404'
+    },
+    { id: 'v1', kind: 'event', title: '已有活动', date: '2026-09-09', startTime: '19:00', endTime: '20:30', locationText: '德旺图书馆' }
+  ]
+  const imported = [
+    {
+      kind: 'class',
+      title: '高等数学 A',
+      weekday: 1,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1],
+      locationText: '群贤二 404'
+    },
+    {
+      kind: 'event',
+      title: '社团例会',
+      date: '2026-09-09',
+      startTime: '19:00',
+      endTime: '20:30',
+      locationText: '德旺图书馆'
+    }
+  ]
+  const merged = mergeImportedEntries(existing, imported, 'merge')
+  assert.equal(merged.added, 1)
+  assert.equal(merged.duplicates, 1)
+  assert.equal(merged.entries.filter((entry) => entry.kind === 'event').length, 2)
 })

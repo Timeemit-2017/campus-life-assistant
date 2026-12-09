@@ -51,6 +51,26 @@ export function hasMapCoordinates(place) {
   )
 }
 
+/** 直线距离 + 步行时间粗估（75 米/分钟，路径系数 1.15）。 */
+export function walkingEstimate(from, to) {
+  const fromLat = Number(from?.lat ?? from?.latitude)
+  const fromLng = Number(from?.lng ?? from?.longitude)
+  const toLat = Number(to?.lat)
+  const toLng = Number(to?.lng)
+  if (![fromLat, fromLng, toLat, toLng].every(Number.isFinite)) return null
+  const rad = Math.PI / 180
+  const dLat = (toLat - fromLat) * rad
+  const dLng = (toLng - fromLng) * rad
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(fromLat * rad) * Math.cos(toLat * rad) * Math.sin(dLng / 2) ** 2
+  const meters = Math.round(6371000 * 2 * Math.asin(Math.sqrt(a)) * 1.15)
+  return {
+    meters,
+    minutes: Math.max(1, Math.round(meters / 75))
+  }
+}
+
 export function mapRouteUrl(place, origin = null) {
   if (!hasMapCoordinates(place))
     return `https://uri.amap.com/search?keyword=${encodeURIComponent(`厦门大学${place.campus === 'xiangan' ? '翔安校区' : '思明校区'} ${place.name}`)}&city=厦门&src=campus-life-assistant&callnative=0`

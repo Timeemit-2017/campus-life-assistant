@@ -83,6 +83,13 @@
         </button>
         <button
           class="next-card__btn"
+          :disabled="!nextItem.place || travelLoading"
+          @tap="estimateTravel"
+        >
+          {{ travelLoading ? '定位中…' : '出行建议' }}
+        </button>
+        <button
+          class="next-card__btn"
           :disabled="!nextItem.place"
           @tap="showOnMap(nextItem)"
         >
@@ -96,20 +103,40 @@
           去这里
         </button>
       </view>
+      <view
+        v-if="travelAdvice"
+        class="next-card__travel"
+      >
+        <text class="next-card__travel-main">距你约 {{ travelAdvice.meters }} 米 · 步行约 {{ travelAdvice.minutes }} 分钟</text>
+        <text
+          class="next-card__travel-status"
+          :class="{ 'is-urgent': travelAdvice.urgent }"
+        >
+          {{ travelAdvice.urgent ? '建议现在出发' : '时间较充足' }}
+        </text>
+        <text class="next-card__travel-note">按直线距离估算，实际以地图路线为准</text>
+      </view>
     </view>
 
     <view class="mode-tabs">
       <button
         class="mode-tabs__item"
         :class="{ 'is-active': viewMode === 'week' }"
-        @tap="viewMode = 'week'"
+        @tap="switchView('week')"
       >
         课表
       </button>
       <button
         class="mode-tabs__item"
+        :class="{ 'is-active': viewMode === 'month' }"
+        @tap="switchView('month')"
+      >
+        月历
+      </button>
+      <button
+        class="mode-tabs__item"
         :class="{ 'is-active': viewMode === 'list' }"
-        @tap="viewMode = 'list'"
+        @tap="switchView('list')"
       >
         清单
         <text v-if="entries.length">{{ entries.length }}</text>
@@ -190,6 +217,54 @@
         <text>有 {{ conflicts.length }} 处课程时间冲突</text>
         <text>查看清单 ›</text>
       </view>
+
+      <ScheduleAgenda
+        :label="dayLabel"
+        :items="dayOccurrences"
+        :now="now"
+        @add="chooseCreate"
+        @edit="openEdit"
+        @map="showOnMap"
+        @navigate="navigate"
+      />
+    </template>
+
+    <template v-else-if="viewMode === 'month'">
+      <view class="month-toolbar">
+        <button
+          class="month-toolbar__arrow"
+          aria-label="上个月"
+          @tap="shiftMonthView(-1)"
+        >
+          ‹
+        </button>
+        <view class="month-toolbar__label">
+          <text class="month-toolbar__month">{{ monthLabelText }}</text>
+          <text class="month-toolbar__hint">点日期查看当日日程</text>
+        </view>
+        <button
+          class="month-toolbar__arrow"
+          aria-label="下个月"
+          @tap="shiftMonthView(1)"
+        >
+          ›
+        </button>
+        <button
+          class="month-toolbar__today"
+          @tap="goCurrentMonth"
+        >
+          本月
+        </button>
+      </view>
+
+      <MonthCalendar
+        :dates="monthDates"
+        :month-key="monthAnchor"
+        :selected-date="selectedDate"
+        :counts="monthCounts"
+        :now="now"
+        @select-date="selectMonthDate"
+      />
 
       <ScheduleAgenda
         :label="dayLabel"
@@ -323,24 +398,34 @@
 </template>
 
 <script setup>
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import AppTabBar from '@/components/AppTabBar.vue'
 import WeekTimetable from '@/components/schedule/WeekTimetable.vue'
 import ScheduleAgenda from '@/components/schedule/ScheduleAgenda.vue'
+import MonthCalendar from '@/components/schedule/MonthCalendar.vue'
 import ScheduleEditor from '@/components/schedule/ScheduleEditor.vue'
 import ScheduleSettingsPanel from '@/components/schedule/ScheduleSettingsPanel.vue'
 import ScheduleImportPanel from '@/components/schedule/ScheduleImportPanel.vue'
 import { useSchedule } from '@/composables/useSchedule'
 import { findPlaceById } from '@/utils/xmuMapData'
-import { WEEKDAY_SHORT, formatCountdown, formatDateWithWeekday, periodWindow } from '@/utils/xmuSchedule'
+import {
+  WEEKDAY_SHORT,
+  formatCountdown,
+  formatDateWithWeekday,
+  monthLabel,
+  monthMatrixDates,
+  periodWindow,
+  shiftMonth
+} from '@/utils/xmuSchedule'
 import { consumeQuickAction, setStorage, STORAGE_KEYS } from '@/utils/storage'
-import { openPlaceNavigation } from '@/utils/map'
+import { openPlaceNavigation, walkingEstimate } from '@/utils/map'
 import {
   createEntry,
   kindMeta,
   normalizeEntry,
   occurrenceStatus,
+  occurrencesOn,
   weekdayLabel,
   weeksToText
 } from '@/utils/schedule'
@@ -375,6 +460,9 @@ const {
 } = useSchedule()
 
 const viewMode = ref('week')
+const monthAnchor = ref(selectedDate.value.slice(0, 7))
+const travelAdvice = ref(null)
+const travelLoading = ref(false)
 const editorOpen = ref(false)
 const editorMode = ref('create')
 const editorEntry = ref(null)
@@ -409,6 +497,21 @@ const weekExtras = computed(() =>
         (a.startMinutes || 0) - (b.startMinutes || 0)
     )
 )
+
+const monthDates = computed(() => monthMatrixDates(monthAnchor.value))
+const monthLabelText = computed(() => monthLabel(monthAnchor.value))
+const monthCounts = computed(() => {
+  const map = {}
+  for (const key of monthDates.value) {
+    const items = occurrencesOn(key, entries.value, settings.value)
+    map[key] = {
+      class: items.filter((item) => item.kind === 'class').length,
+      exam: items.filter((item) => item.kind === 'exam').length,
+      event: items.filter((item) => item.kind === 'event').length
+    }
+  }
+  return map
+})
 
 const sortedEntries = computed(() => {
   const order = { class: 0, exam: 1, event: 2 }
@@ -454,6 +557,66 @@ function openExtra(item) {
   selectDate(item.date)
   openEdit(item)
 }
+
+function switchView(mode) {
+  if (mode === 'month') monthAnchor.value = selectedDate.value.slice(0, 7)
+  travelAdvice.value = null
+  viewMode.value = mode
+}
+function shiftMonthView(amount) {
+  monthAnchor.value = shiftMonth(monthAnchor.value, amount)
+  selectDate(`${monthAnchor.value}-01`)
+  travelAdvice.value = null
+}
+function goCurrentMonth() {
+  const today = new Date()
+  const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+  monthAnchor.value = key
+  goToday()
+  travelAdvice.value = null
+}
+function selectMonthDate(key) {
+  if (key.slice(0, 7) !== monthAnchor.value) monthAnchor.value = key.slice(0, 7)
+  selectDate(key)
+  travelAdvice.value = null
+}
+
+function estimateTravel() {
+  const item = nextItem.value
+  if (!item?.place) {
+    uni.showToast({ title: '该日程未匹配到校园地点', icon: 'none' })
+    return
+  }
+  if (travelLoading.value) return
+  travelLoading.value = true
+  uni.getLocation({
+    type: 'gcj02',
+    success: (result) => {
+      const estimate = walkingEstimate(
+        { lat: result.latitude, lng: result.longitude },
+        item.place
+      )
+      if (!estimate) {
+        uni.showToast({ title: '距离估算失败', icon: 'none' })
+        return
+      }
+      const status = nextStatus.value
+      const urgent =
+        status?.state === 'upcoming' && status.minutesUntil <= estimate.minutes + 5
+      travelAdvice.value = { ...estimate, urgent, title: item.title }
+    },
+    fail: () => {
+      uni.showToast({ title: '定位失败，请检查定位权限', icon: 'none' })
+    },
+    complete: () => {
+      travelLoading.value = false
+    }
+  })
+}
+
+watch(nextItem, () => {
+  travelAdvice.value = null
+})
 
 function handleDelete({ id }) {
   if (!remove(id)) return

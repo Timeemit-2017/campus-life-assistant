@@ -159,6 +159,7 @@
 }
 .next-card__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12rpx;
   margin-top: 18rpx;
 }
@@ -180,6 +181,33 @@
     color: #fff;
     font-weight: 700;
   }
+}
+.next-card__travel {
+  margin-top: 14rpx;
+  padding: 14rpx 16rpx;
+  border-radius: $radius-sm;
+  background: $brand-color-light;
+}
+.next-card__travel-main {
+  display: block;
+  font-size: 21rpx;
+  color: $brand-deep;
+}
+.next-card__travel-status {
+  display: block;
+  margin-top: 3rpx;
+  font-size: 22rpx;
+  font-weight: 750;
+  color: $color-success;
+  &.is-urgent {
+    color: $color-error;
+  }
+}
+.next-card__travel-note {
+  display: block;
+  margin-top: 3rpx;
+  font-size: 18rpx;
+  color: $color-text-secondary;
 }
 .mode-tabs {
   display: flex;
@@ -207,6 +235,45 @@
     font-size: 20rpx;
     opacity: 0.8;
   }
+}
+.month-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: $space-sm;
+}
+.month-toolbar__arrow {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: $color-bg-card;
+  border: 1px solid $color-border;
+  color: $brand-color;
+  font-size: 30rpx;
+  line-height: 1;
+}
+.month-toolbar__label {
+  flex: 1;
+  text-align: center;
+}
+.month-toolbar__month {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 750;
+}
+.month-toolbar__hint {
+  display: block;
+  font-size: 19rpx;
+  color: $color-text-secondary;
+}
+.month-toolbar__today {
+  padding: 10rpx 16rpx;
+  border-radius: 999rpx;
+  border: 1px solid $color-border;
+  background: $color-bg-card;
+  color: $brand-color;
+  font-size: 20rpx;
+  font-weight: 700;
 }
 .week-toolbar {
   display: flex;

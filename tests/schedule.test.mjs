@@ -6,6 +6,10 @@ import {
   createDefaultSettings,
   datesOfWeek,
   isQuietTime,
+  monthKeyOf,
+  monthLabel,
+  monthMatrixDates,
+  shiftMonth,
   normalizePeriods,
   normalizeSettings,
   periodRangeLabel,
@@ -450,6 +454,7 @@ import {
   parseWeekday
 } from '../src/utils/scheduleImport.js'
 import { parseIcsImport } from '../src/utils/ics.js'
+import { walkingEstimate } from '../src/utils/map.js'
 
 test('教务课表 CSV 能按表头解析为课程条目', () => {
   const result = parseScheduleImport(IMPORT_SAMPLE)
@@ -861,4 +866,27 @@ test('考试无地点也允许导入或保存', () => {
     SETTINGS
   )
   assert.deepEqual(errors, [])
+})
+
+test('月历矩阵从周一开始并覆盖 42 天', () => {
+  const dates = monthMatrixDates('2026-12')
+  assert.equal(dates.length, 42)
+  assert.equal(dates[0], '2026-11-30')
+  assert.equal(dates[41], '2027-01-10')
+  assert.equal(dates[2], '2026-12-02')
+  assert.equal(monthKeyOf('2026-12-09'), '2026-12')
+  assert.equal(monthLabel('2026-12'), '2026年12月')
+  assert.equal(shiftMonth('2026-12', 1), '2027-01')
+  assert.equal(shiftMonth('2026-01', -1), '2025-12')
+})
+
+test('步行距离估算返回米数与分钟', () => {
+  const estimate = walkingEstimate(
+    { lat: 24.6042, lng: 118.2998 },
+    { lat: 24.6053, lng: 118.3002 }
+  )
+  assert.ok(estimate)
+  assert.ok(estimate.meters > 50)
+  assert.ok(estimate.minutes >= 1)
+  assert.equal(walkingEstimate(null, { lat: 1, lng: 1 }), null)
 })

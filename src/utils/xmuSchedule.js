@@ -142,6 +142,32 @@ export function formatWeekRange(weekStartKey) {
   return `${formatMonthDay(weekStartKey)} - ${formatMonthDay(addDays(weekStartKey, 6))}`
 }
 
+export function monthKeyOf(key) {
+  return String(key || '').slice(0, 7)
+}
+
+export function shiftMonth(monthKey, amount) {
+  const matched = /^(\d{4})-(\d{2})$/.exec(String(monthKey || ''))
+  if (!matched) return monthKeyOf(dateKey(new Date()))
+  const date = new Date(Number(matched[1]), Number(matched[2]) - 1 + Number(amount), 1)
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`
+}
+
+export function monthLabel(monthKey) {
+  const matched = /^(\d{4})-(\d{2})$/.exec(String(monthKey || ''))
+  if (!matched) return ''
+  return `${matched[1]}年${Number(matched[2])}月`
+}
+
+/** 返回覆盖该月的 6×7 日期矩阵，从周一开始，用于月历视图。 */
+export function monthMatrixDates(monthKey) {
+  const matched = /^(\d{4})-(\d{2})$/.exec(String(monthKey || ''))
+  if (!matched) return []
+  const first = `${matched[1]}-${matched[2]}-01`
+  const start = startOfWeek(first)
+  return Array.from({ length: 42 }, (_, index) => addDays(start, index))
+}
+
 export function createDefaultSettings(now = new Date()) {
   return {
     termStart: startOfWeek(dateKey(now)),

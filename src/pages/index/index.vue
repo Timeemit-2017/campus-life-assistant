@@ -41,6 +41,65 @@
       <text class="welcome__caption">思明 · 翔安</text>
     </view>
 
+    <view
+      v-if="nextSchedule"
+      class="next-class"
+    >
+      <view class="next-class__head">
+        <text class="next-class__eyebrow">NEXT UP · {{ kindMeta(nextSchedule.kind).label }}</text>
+        <text class="next-class__status">{{ nextScheduleStatusText }}</text>
+      </view>
+      <text class="next-class__title">{{ nextSchedule.title }}</text>
+      <text class="next-class__meta">
+        {{ formatDateWithWeekday(nextSchedule.date) }} · {{ nextSchedule.timeText }}
+      </text>
+      <text class="next-class__meta">
+        {{ nextSchedule.locationText || nextSchedule.place?.name || '未定位地点' }}
+      </text>
+      <view class="next-class__actions">
+        <button
+          class="plain-button next-class__btn"
+          @tap="openSchedulePage(nextSchedule)"
+        >
+          查看课表
+        </button>
+        <button
+          class="plain-button next-class__btn"
+          :disabled="!nextSchedule.place"
+          @tap="openSchedulePage(nextSchedule, true)"
+        >
+          地图查看
+        </button>
+        <button
+          class="plain-button next-class__btn is-primary"
+          :disabled="!nextSchedule.place"
+          @tap="navigateNext"
+        >
+          去这里
+        </button>
+      </view>
+    </view>
+    <view
+      v-else
+      class="next-class is-empty"
+    >
+      <view class="next-class__head">
+        <text class="next-class__eyebrow">NEXT UP</text>
+      </view>
+      <text class="next-class__title">还没有课程安排</text>
+      <text class="next-class__meta">
+        添加课表后，首页会显示下一节课，并可直接导航到教学楼。
+      </text>
+      <view class="next-class__actions">
+        <button
+          class="plain-button next-class__btn is-primary"
+          @tap="openSchedulePage(null)"
+        >
+          去添加课表
+        </button>
+      </view>
+    </view>
+
     <view class="section-head"><text class="section-head__title">常用工具</text></view>
     <view class="quick-grid">
       <button
@@ -219,8 +278,19 @@ import AppTabBar from '@/components/AppTabBar.vue'
 import { ICONS } from '@/utils/icons'
 import { STORAGE_KEYS, setStorage, removeStorage } from '@/utils/storage'
 import { getHomeOverview } from '@/utils/homeOverview'
+import { findPlaceById } from '@/utils/xmuMapData'
+import { openPlaceNavigation } from '@/utils/map'
+import { formatCountdown, formatDateWithWeekday } from '@/utils/xmuSchedule'
+import {
+  findNextOccurrence,
+  kindMeta,
+  loadScheduleEntries,
+  loadScheduleSettings,
+  loadScheduleShifts
+} from '@/utils/schedule'
 
 const overview = ref(getHomeOverview())
+const nextSchedule = ref(null)
 const now = ref(new Date())
 const weekNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
 const todayText = computed(
@@ -275,10 +345,54 @@ const campusHotSpots = computed(() =>
         { name: '芙蓉餐厅', desc: '校内日常就餐' }
       ]
 )
+const nextScheduleStatusText = computed(() => {
+  const item = nextSchedule.value
+  if (!item) return ''
+  const status = item.status
+  if (status?.state === 'ongoing') return `进行中 · 还剩 ${status.minutesLeft} 分钟`
+  if (status?.state === 'upcoming') return `将在 ${formatCountdown(status.minutesUntil)}开始`
+  return ''
+})
 onShow(() => {
   overview.value = getHomeOverview()
   now.value = new Date()
+  refreshNextSchedule()
 })
+function refreshNextSchedule() {
+  const item = findNextOccurrence(loadScheduleEntries(), loadScheduleSettings(), new Date(), 14, loadScheduleShifts())
+  nextSchedule.value = item
+    ? { ...item, place: item.placeId ? findPlaceById(item.placeId) : null }
+    : null
+}
+function openSchedulePage(item, toMap = false) {
+  if (toMap && item?.place) {
+    if (item.place.campus) setStorage(STORAGE_KEYS.MAP_CAMPUS, item.place.campus)
+    const saved =
+      setStorage(STORAGE_KEYS.QUICK_ACTION, 'nextclass') &&
+      setStorage(STORAGE_KEYS.SCHEDULE_FOCUS, item.id)
+    if (!saved) {
+      uni.showToast({ title: '打开地图失败，请重试', icon: 'none' })
+      return
+    }
+    uni.switchTab({
+      url: '/pages/map/index',
+      fail: () => uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })
+    })
+    return
+  }
+  if (!setStorage(STORAGE_KEYS.QUICK_ACTION, 'schedule')) {
+    uni.showToast({ title: '打开日程失败，请重试', icon: 'none' })
+    return
+  }
+  uni.switchTab({
+    url: '/pages/schedule/index',
+    fail: () => uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })
+  })
+}
+function navigateNext() {
+  if (nextSchedule.value?.place) openPlaceNavigation(nextSchedule.value.place)
+  else openSchedulePage(null)
+}
 function toggleCampus() {
   const next = overview.value.campusKey === 'siming' ? 'xiangan' : 'siming'
   if (!setStorage(STORAGE_KEYS.MAP_CAMPUS, next))

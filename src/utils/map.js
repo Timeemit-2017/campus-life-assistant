@@ -51,6 +51,26 @@ export function hasMapCoordinates(place) {
   )
 }
 
+/** 直线距离 + 步行时间粗估（75 米/分钟，路径系数 1.15）。 */
+export function walkingEstimate(from, to) {
+  const fromLat = Number(from?.lat ?? from?.latitude)
+  const fromLng = Number(from?.lng ?? from?.longitude)
+  const toLat = Number(to?.lat)
+  const toLng = Number(to?.lng)
+  if (![fromLat, fromLng, toLat, toLng].every(Number.isFinite)) return null
+  const rad = Math.PI / 180
+  const dLat = (toLat - fromLat) * rad
+  const dLng = (toLng - fromLng) * rad
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(fromLat * rad) * Math.cos(toLat * rad) * Math.sin(dLng / 2) ** 2
+  const meters = Math.round(6371000 * 2 * Math.asin(Math.sqrt(a)) * 1.15)
+  return {
+    meters,
+    minutes: Math.max(1, Math.round(meters / 75))
+  }
+}
+
 export function mapRouteUrl(place, origin = null) {
   if (!hasMapCoordinates(place))
     return `https://uri.amap.com/search?keyword=${encodeURIComponent(`厦门大学${place.campus === 'xiangan' ? '翔安校区' : '思明校区'} ${place.name}`)}&city=厦门&src=campus-life-assistant&callnative=0`
@@ -58,6 +78,35 @@ export function mapRouteUrl(place, origin = null) {
     ? `&from=${origin.lng},${origin.lat},${encodeURIComponent('我的位置')}`
     : ''
   return `https://uri.amap.com/navigation?to=${place.lng},${place.lat},${encodeURIComponent(`厦门大学·${place.name}`)}${from}&mode=walk&src=campus-life-assistant&callnative=0`
+}
+
+/**
+ * 统一的地点导航入口：H5 打开高德路线页，小程序/App 调系统地图。
+ * 日程卡、地点详情都可复用，避免两套导航行为不一致。
+ */
+export function openPlaceNavigation(place, origin = null) {
+  if (!place) return false
+  // #ifdef H5
+  if (typeof window !== 'undefined') {
+    window.open(mapRouteUrl(place, origin), '_blank', 'noopener')
+    return true
+  }
+  // #endif
+  if (!hasMapCoordinates(place)) {
+    uni.setClipboardData({
+      data: `厦门大学${place.campus === 'xiangan' ? '翔安校区' : '思明校区'} ${place.name}`,
+      fail: () => uni.showToast({ title: '复制地点失败，请重试', icon: 'none' })
+    })
+    return false
+  }
+  uni.openLocation({
+    latitude: place.lat,
+    longitude: place.lng,
+    name: `厦门大学·${place.name}`,
+    address: place.zone || '厦门大学',
+    fail: () => uni.showToast({ title: '地图打开失败，请检查定位权限', icon: 'none' })
+  })
+  return true
 }
 
 // Browser geolocation returns WGS84; the campus dataset and native map use GCJ02.

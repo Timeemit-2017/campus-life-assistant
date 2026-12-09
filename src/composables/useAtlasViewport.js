@@ -172,6 +172,12 @@ export function useAtlasViewport(props, emit) {
     if (!moved) emit('select', pin)
     moved = false
   }
+  /** 供日程图层等额外可点击元素复用“拖动后不触发点击”的判断。 */
+  function takeMoved() {
+    const value = moved
+    moved = false
+    return value
+  }
   function onWheel(e) {
     e.preventDefault()
     refreshBox(e)
@@ -278,6 +284,7 @@ export function useAtlasViewport(props, emit) {
     touchStart,
     touchMove,
     endDrag,
-    selectPin
+    selectPin,
+    takeMoved
   }
 }

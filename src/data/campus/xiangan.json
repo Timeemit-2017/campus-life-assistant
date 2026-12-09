@@ -67,7 +67,10 @@
       "aliases": [
         "国际中文教育学院",
         "海外教育学院",
-        "坤銮楼（国际学院/海外教育学院）"
+        "坤銮楼（国际学院/海外教育学院）",
+        "2号教学楼",
+        "主楼群2号楼",
+        "2号楼（坤銮楼）"
       ],
       "cat": "教学",
       "zone": "主楼群",
@@ -91,7 +94,10 @@
       "id": 2002,
       "name": "学武楼",
       "aliases": [
-        "教育技术办公室"
+        "教育技术办公室",
+        "1号教学楼",
+        "主楼群1号楼",
+        "1号楼（学武楼）"
       ],
       "cat": "教学",
       "zone": "主楼群",
@@ -116,7 +122,10 @@
       "id": 2003,
       "name": "文宣楼",
       "aliases": [
-        "国家集成电路产教融合创新平台"
+        "国家集成电路产教融合创新平台",
+        "4号教学楼",
+        "主楼群4号楼",
+        "4号楼（文宣楼）"
       ],
       "cat": "教学",
       "zone": "主楼群",
@@ -851,7 +860,14 @@
       "id": 2038,
       "name": "益海嘉里楼",
       "aliases": [
-        "信息学院（国家示范性软件学院）"
+        "信息学院（国家示范性软件学院）",
+        "西部片区3号楼",
+        "西部片区三号楼",
+        "信息学院3号楼",
+        "西部片区信息学院3号楼",
+        "西部片区益海嘉里楼",
+        "益海嘉里",
+        "嘉信楼"
       ],
       "cat": "教学",
       "zone": "信息学院园区",
@@ -868,7 +884,9 @@
       "coordinateSource": "official-map",
       "coordinateCrs": "GCJ-02",
       "additionalSourceUrls": [
-        "https://map.xmu.edu.cn/"
+        "https://map.xmu.edu.cn/",
+        "https://www.openstreetmap.org/way/1324616684",
+        "https://github.com/MidiAug/xmu-rollcall"
       ]
     },
     {
@@ -4600,6 +4618,139 @@
       "additionalSourceUrls": [
         "https://map.xmu.edu.cn/"
       ]
+    },
+    {
+      "id": 2063,
+      "name": "学信楼",
+      "aliases": [
+        "西部片区2号楼",
+        "西部片区二号楼",
+        "西部区2号楼",
+        "信息学院2号楼",
+        "西部片区信息学院2号楼",
+        "西二教学楼",
+        "西部片区学信楼"
+      ],
+      "cat": "教学",
+      "zone": "西部片区",
+      "x": 0.07448,
+      "y": 0.820225,
+      "sourceUrl": "https://metc.xmu.edu.cn/fwzn/ggjxfw.htm",
+      "notes": "西部片区（信息学院）公共教学楼；OSM WGS-84 转 GCJ-02，并与 xmu-rollcall 内置点交叉核对，建议以官方地图为准。",
+      "additionalSourceUrls": [
+        "https://www.openstreetmap.org/way/935752685",
+        "https://github.com/democard/xmu_assistant",
+        "https://github.com/MidiAug/xmu-rollcall"
+      ],
+      "lat": 24.604241,
+      "lng": 118.299949,
+      "coordinateSource": "osm-gcj-converted+cross-check",
+      "coordinateCrs": "GCJ-02"
+    },
+    {
+      "id": 2064,
+      "name": "启信楼",
+      "aliases": [
+        "西部片区4号楼",
+        "西部片区四号楼",
+        "西部区4号楼",
+        "信息学院4号楼",
+        "西部片区信息学院4号楼",
+        "西部片区启信楼"
+      ],
+      "cat": "教学",
+      "zone": "西部片区",
+      "x": 0.087004,
+      "y": 0.760538,
+      "sourceUrl": "https://metc.xmu.edu.cn/fwzn/ggjxfw.htm",
+      "notes": "西部片区（信息学院）公共教学楼；OSM WGS-84 转 GCJ-02，并与 xmu-rollcall 内置点交叉核对，建议以官方地图为准。",
+      "additionalSourceUrls": [
+        "https://www.openstreetmap.org/way/935752684",
+        "https://github.com/democard/xmu_assistant",
+        "https://github.com/MidiAug/xmu-rollcall"
+      ],
+      "lat": 24.605304,
+      "lng": 118.300254,
+      "coordinateSource": "osm-gcj-converted+cross-check",
+      "coordinateCrs": "GCJ-02"
+    },
+    {
+      "id": 2065,
+      "name": "正信楼",
+      "aliases": [
+        "西部片区1号楼",
+        "西部片区一号楼",
+        "西部区1号楼",
+        "信息学院1号楼",
+        "西部片区信息学院1号楼",
+        "西部片区正信楼"
+      ],
+      "cat": "教学",
+      "zone": "西部片区",
+      "x": 0.093308,
+      "y": 0.858473,
+      "sourceUrl": "https://metc.xmu.edu.cn/fwzn/ggjxfw.htm",
+      "notes": "西部片区（信息学院）公共教学楼；坐标与 xmu-rollcall/democard 交叉核对，建议以官方地图为准。",
+      "additionalSourceUrls": [
+        "https://github.com/democard/xmu_assistant",
+        "https://github.com/MidiAug/xmu-rollcall"
+      ],
+      "lat": 24.6035575,
+      "lng": 118.3004218,
+      "coordinateSource": "xmu-rollcall+democard",
+      "coordinateCrs": "GCJ-02"
+    },
+    {
+      "id": 2066,
+      "name": "智信楼",
+      "aliases": [
+        "西部片区5号楼",
+        "西部片区五号楼",
+        "西部区5号楼",
+        "信息学院5号楼",
+        "西部片区信息学院5号楼",
+        "西部片区智信楼"
+      ],
+      "cat": "教学",
+      "zone": "西部片区",
+      "x": 0.138064,
+      "y": 0.745185,
+      "sourceUrl": "https://metc.xmu.edu.cn/fwzn/ggjxfw.htm",
+      "notes": "西部片区（信息学院）公共教学楼；坐标与 xmu-rollcall/democard 交叉核对，建议以官方地图为准。",
+      "additionalSourceUrls": [
+        "https://github.com/democard/xmu_assistant",
+        "https://github.com/MidiAug/xmu-rollcall"
+      ],
+      "lat": 24.6055733,
+      "lng": 118.3015229,
+      "coordinateSource": "xmu-rollcall+democard",
+      "coordinateCrs": "GCJ-02"
+    },
+    {
+      "id": 2067,
+      "name": "睿信楼",
+      "aliases": [
+        "西部片区6号楼",
+        "西部片区六号楼",
+        "西部区6号楼",
+        "信息学院6号楼",
+        "西部片区信息学院6号楼",
+        "西部片区睿信楼"
+      ],
+      "cat": "教学",
+      "zone": "西部片区",
+      "x": 0.097698,
+      "y": 0.696984,
+      "sourceUrl": "https://metc.xmu.edu.cn/fwzn/ggjxfw.htm",
+      "notes": "西部片区（信息学院）公共教学楼；坐标与 xmu-rollcall/democard 交叉核对，建议以官方地图为准。",
+      "additionalSourceUrls": [
+        "https://github.com/democard/xmu_assistant",
+        "https://github.com/MidiAug/xmu-rollcall"
+      ],
+      "lat": 24.6064361,
+      "lng": 118.300513,
+      "coordinateSource": "xmu-rollcall+democard",
+      "coordinateCrs": "GCJ-02"
     }
   ]
 }

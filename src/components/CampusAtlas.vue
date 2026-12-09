@@ -51,6 +51,25 @@
             {{ pin.name }}
           </text>
         </button>
+        <button
+          v-for="pin in overlayPins"
+          :key="'schedule-' + pin.id"
+          class="plain-button atlas-overlay-pin"
+          :class="['is-' + pin.kind, { 'is-active': pin.id === selectedOverlayId, 'is-ongoing': pin.ongoing }]"
+          :style="{ left: pin.x * 100 + '%', top: pin.y * 100 + '%', color: pin.color }"
+          :aria-label="pin.title + ' ' + (pin.timeText || '')"
+          @tap.stop="onOverlayTap(pin)"
+        >
+          <view class="atlas-overlay-pin__body">
+            <text class="atlas-overlay-pin__short">{{ pin.short }}</text>
+          </view>
+          <text
+            v-if="pin.showLabel"
+            class="atlas-overlay-pin__label"
+          >
+            {{ pin.title }}
+          </text>
+        </button>
         <view
           v-if="geoPoint"
           class="user-location"
@@ -103,9 +122,11 @@ const props = defineProps({
   geoPoint: { type: Object, default: null },
   following: Boolean,
   initialPoint: { type: Object, default: null },
-  insets: { type: Object, default: () => ({ left: 0, right: 0, top: 0, bottom: 0 }) }
+  insets: { type: Object, default: () => ({ left: 0, right: 0, top: 0, bottom: 0 }) },
+  overlayPins: { type: Array, default: () => [] },
+  selectedOverlayId: { type: String, default: '' }
 })
-const emit = defineEmits(['select', 'interact', 'zoom-change'])
+const emit = defineEmits(['select', 'interact', 'zoom-change', 'select-overlay'])
 
 const {
   viewportId,
@@ -123,7 +144,8 @@ const {
   touchStart,
   touchMove,
   endDrag,
-  selectPin
+  selectPin,
+  takeMoved
 } = useAtlasViewport(props, emit)
 const imageError = ref(false)
 
@@ -181,6 +203,9 @@ watch(
     imageError.value = false
   }
 )
+function onOverlayTap(pin) {
+  if (!takeMoved()) emit('select-overlay', pin)
+}
 defineExpose({ focus, zoom, overview, fitPoints })
 </script>
 

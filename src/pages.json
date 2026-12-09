@@ -9,7 +9,13 @@
     {
       "path": "pages/ledger/index",
       "style": {
-        "navigationBarTitleText": "个人记账"
+        "navigationBarTitleText": "生活记账"
+      }
+    },
+    {
+      "path": "pages/schedule/index",
+      "style": {
+        "navigationBarTitleText": "日程课表"
       }
     },
     {
@@ -38,6 +44,10 @@
       {
         "pagePath": "pages/ledger/index",
         "text": "记账"
+      },
+      {
+        "pagePath": "pages/schedule/index",
+        "text": "日程"
       },
       {
         "pagePath": "pages/map/index",

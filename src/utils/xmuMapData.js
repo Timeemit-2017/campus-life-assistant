@@ -74,6 +74,13 @@ export const XMU_PLACES = [siming, xiangan]
     return rank(a) - rank(b) || a.name.localeCompare(b.name, 'zh-CN', { numeric: true })
   })
 
+const PLACE_INDEX = new Map(XMU_PLACES.map((place) => [place.id, place]))
+
+export function findPlaceById(id) {
+  if (id === null || id === undefined) return null
+  return PLACE_INDEX.get(Number(id)) || PLACE_INDEX.get(id) || null
+}
+
 // Expand the old grouped destinations once; individual favorites keep their meaning.
 export function migrateMapFavorites(ids) {
   if (!Array.isArray(ids)) return []

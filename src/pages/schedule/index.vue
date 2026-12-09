@@ -305,7 +305,7 @@ import ScheduleSettingsPanel from '@/components/schedule/ScheduleSettingsPanel.v
 import ScheduleImportPanel from '@/components/schedule/ScheduleImportPanel.vue'
 import { useSchedule } from '@/composables/useSchedule'
 import { findPlaceById } from '@/utils/xmuMapData'
-import { WEEKDAY_SHORT, formatCountdown, formatDateWithWeekday } from '@/utils/xmuSchedule'
+import { WEEKDAY_SHORT, formatCountdown, formatDateWithWeekday, periodWindow } from '@/utils/xmuSchedule'
 import { consumeQuickAction, setStorage, STORAGE_KEYS } from '@/utils/storage'
 import { openPlaceNavigation } from '@/utils/map'
 import {
@@ -447,9 +447,12 @@ function handleImport({ entries: imported, mode }) {
   uni.showToast({ title: parts.join('，'), icon: 'none', duration: 2600 })
 }
 function entrySummary(entry) {
-  const location = entry.placeName || entry.locationText || '未定位'
-  if (entry.kind === 'class')
-    return `${weekdayLabel(entry.weekday)} 第${entry.startPeriod}-${entry.endPeriod}节 · ${weeksToText(entry.weeks)} · ${location}`
+  const location = entry.locationText || entry.placeName || '未定位'
+  if (entry.kind === 'class') {
+    const window = periodWindow(entry.startPeriod, entry.endPeriod, settings.value)
+    const time = window ? ` ${window.startTime}-${window.endTime}` : ''
+    return `${weekdayLabel(entry.weekday)} 第${entry.startPeriod}-${entry.endPeriod}节${time} · ${weeksToText(entry.weeks)} · ${location}`
+  }
   const time = entry.allDay ? '全天' : `${entry.startTime}-${entry.endTime}`
   return `${entry.date} ${time} · ${location}`
 }

@@ -182,7 +182,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { WEEKDAY_SHORT, periodRangeLabel } from '@/utils/xmuSchedule'
+import { WEEKDAY_SHORT, periodAtOrDefault, periodRangeLabel } from '@/utils/xmuSchedule'
 import { kindMeta, weeksToText } from '@/utils/schedule'
 import {
   IMPORT_INSTRUCTIONS,
@@ -205,8 +205,12 @@ const preview = computed(() => parsed.value.entries.slice(0, 6))
 const canImport = computed(() => parsed.value.entries.length > 0)
 
 function previewMeta(entry) {
-  if (entry.kind === 'class')
-    return `周${weekdayShort[entry.weekday - 1]} · ${periodRangeLabel(entry.startPeriod, entry.endPeriod)} · ${weeksToText(entry.weeks)}`
+  if (entry.kind === 'class') {
+    const start = periodAtOrDefault(entry.startPeriod, props.settings)
+    const end = periodAtOrDefault(entry.endPeriod, props.settings) || start
+    const time = start && end ? ` ${start.start}-${end.end}` : ''
+    return `周${weekdayShort[entry.weekday - 1]} · ${periodRangeLabel(entry.startPeriod, entry.endPeriod)}${time} · ${weeksToText(entry.weeks)}`
+  }
   const time = entry.allDay ? '全天' : `${entry.startTime}-${entry.endTime}`
   return `${entry.date} ${time}`
 }

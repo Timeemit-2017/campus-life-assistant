@@ -308,7 +308,13 @@ const markers = computed(() =>
 const schedulePins = computed(() => {
   if (!showSchedule.value) return []
   return dayOccurrences.value
-    .filter((item) => item.place && item.place.campus === campus.value)
+    .filter(
+      (item) =>
+        item.place &&
+        item.place.campus === campus.value &&
+        Number.isFinite(item.place.x) &&
+        Number.isFinite(item.place.y)
+    )
     .map((item) => {
       const status = occurrenceStatus(item, scheduleNow.value)
       return {

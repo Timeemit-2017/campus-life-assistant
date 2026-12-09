@@ -135,7 +135,9 @@
         const index = Number(row.DM)
         const start = toClock(row.KSSJ)
         const end = toClock(row.JSSJ)
-        if (index >= 1 && start && end) map[index] = [start, end]
+        // 教务字典里可能包含 12:00-14:00 的午休时段，不是教学节次。
+        if (index >= 1 && start && end && toMinutes(end) - toMinutes(start) <= 90)
+          map[index] = [start, end]
       }
     } catch {}
     return Object.keys(map).length ? map : FALLBACK_PERIODS
@@ -303,6 +305,11 @@
     if (digits.length === 3) return `${digits.slice(0, 1).padStart(2, '0')}:${digits.slice(1)}`
     if (digits.length === 4) return `${digits.slice(0, 2)}:${digits.slice(2)}`
     return null
+  }
+
+  function toMinutes(clock) {
+    const [hours, minutes] = String(clock).split(':').map(Number)
+    return hours * 60 + minutes
   }
 
   function escapeText(value) {

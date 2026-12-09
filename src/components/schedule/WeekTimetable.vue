@@ -67,10 +67,10 @@
           v-if="block.rowSpan > 1"
           class="class-block__place"
         >
-          {{ block.place?.name || block.locationText }}
+          {{ block.locationText || block.place?.name || '未定位' }}
         </text>
         <text class="class-block__time">
-          {{ block.startTime }}<text v-if="block.status.state === 'ongoing'"> · 进行中</text>
+          {{ block.startTime }}-{{ block.endTime }}<text v-if="block.status.state === 'ongoing'"> · 进行中</text>
         </text>
       </button>
 
@@ -308,7 +308,15 @@ function selectBlock(block) {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.class-block__place,
+.class-block__place {
+  font-size: 9px;
+  opacity: 0.75;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.3;
+}
 .class-block__time {
   font-size: 9px;
   opacity: 0.75;

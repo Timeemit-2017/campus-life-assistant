@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import {
   XMU_PERIODS,
   createDefaultSettings,
@@ -56,6 +57,26 @@ const PLACES = [
     y: 0.5,
     lat: 24.6,
     lng: 118.3
+  },
+  {
+    id: 2063,
+    name: '学信楼',
+    aliases: ['西部片区2号楼', '西部片区二号楼', '信息学院2号楼', '西二教学楼'],
+    campus: 'xiangan',
+    x: 0.07,
+    y: 0.82,
+    lat: 24.604231,
+    lng: 118.299801
+  },
+  {
+    id: 2064,
+    name: '启信楼',
+    aliases: ['西部片区4号楼', '西部片区四号楼', '信息学院4号楼'],
+    campus: 'xiangan',
+    x: 0.09,
+    y: 0.76,
+    lat: 24.60533,
+    lng: 118.300236
   },
   {
     id: 382462,
@@ -143,8 +164,16 @@ test('地点匹配优先最长名称并可限定校区', () => {
 
   assert.equal(matchPlace('', PLACES), null)
   assert.equal(matchPlace('不存在的教室', PLACES), null)
-  // 模糊兜底不能把无关地点认成教学楼；但“图书馆”可以补全为“德旺图书馆”
-  assert.equal(matchPlace('西部片区2号楼108', PLACES), null)
+  // 无收录楼栋宁可为空，不能误认成无关地点
+  assert.equal(matchPlace('西部片区3号楼101', PLACES), null)
+  // 西部片区 2/4 号楼分别对应学信楼 / 启信楼
+  assert.equal(matchPlace('西部片区2号楼108', PLACES)?.placeName, '学信楼')
+  assert.equal(matchPlace('学信楼108', PLACES)?.placeName, '学信楼')
+  assert.equal(
+    matchPlace('西部片区4号楼205 / 西部片区4号楼102', PLACES)?.placeName,
+    '启信楼'
+  )
+  // 模糊兜底可以补全“图书馆”，但不会把多地点整串认错
   assert.equal(matchPlace('图书馆', PLACES)?.placeName, '德旺图书馆')
 })
 
@@ -313,7 +342,21 @@ test('表单校验覆盖必填项与时间顺序', () => {
   )
   assert.ok(classErrors.includes('请填写名称'))
   assert.ok(classErrors.includes('请填写上课周次，例如「1-16周」'))
-  assert.ok(classErrors.includes('请填写上课地点'))
+  assert.equal(classErrors.includes('请填写上课地点'), false)
+
+  const onlineClass = validateEntry(
+    {
+      kind: 'class',
+      title: '线上课程',
+      weekday: 1,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1],
+      locationText: ''
+    },
+    SETTINGS
+  )
+  assert.deepEqual(onlineClass, [])
 
   const eventErrors = validateEntry(
     {
@@ -604,4 +647,28 @@ test('混合导入合并会去重课程，并保留活动', () => {
   assert.equal(merged.added, 1)
   assert.equal(merged.duplicates, 1)
   assert.equal(merged.entries.filter((entry) => entry.kind === 'event').length, 2)
+})
+
+test('翔安西部片区楼栋与别名已补全', () => {
+  const data = JSON.parse(
+    fs.readFileSync(new URL('../src/data/campus/xiangan.json', import.meta.url), 'utf8')
+  )
+  const ids = data.places.map((place) => place.id)
+  assert.equal(new Set(ids).size, ids.length)
+
+  const xinxin = data.places.find((place) => place.name === '学信楼')
+  assert.ok(xinxin)
+  assert.ok(xinxin.aliases.includes('西部片区2号楼'))
+  assert.ok(xinxin.aliases.includes('西二教学楼'))
+  assert.ok(Number.isFinite(xinxin.x) && Number.isFinite(xinxin.y))
+
+  const qixin = data.places.find((place) => place.name === '启信楼')
+  assert.ok(qixin)
+  assert.ok(qixin.aliases.includes('西部片区4号楼'))
+  assert.ok(Number.isFinite(qixin.x) && Number.isFinite(qixin.y))
+
+  const xuewu = data.places.find((place) => place.name === '学武楼')
+  assert.ok(xuewu.aliases.includes('1号教学楼'))
+  const kunluan = data.places.find((place) => place.name === '坤銮楼')
+  assert.ok(kunluan.aliases.includes('2号教学楼'))
 })

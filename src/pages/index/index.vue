@@ -54,7 +54,7 @@
         {{ formatDateWithWeekday(nextSchedule.date) }} · {{ nextSchedule.timeText }}
       </text>
       <text class="next-class__meta">
-        {{ nextSchedule.place?.name || nextSchedule.locationText || '未定位地点' }}
+        {{ nextSchedule.locationText || nextSchedule.place?.name || '未定位地点' }}
       </text>
       <view class="next-class__actions">
         <button

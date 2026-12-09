@@ -292,55 +292,79 @@ function placeNameVariants(place) {
   return [place.name, ...(place.aliases || []), ...parentheticals].filter(Boolean)
 }
 
+function locationSegments(text) {
+  const source = String(text || '').trim()
+  if (!source) return []
+  const parts = source
+    .split(/[\/、;；,，|\n]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+  return [source, ...parts]
+}
+
+function campusHintFor(text) {
+  const source = String(text || '')
+  if (/翔安|西部片区|西部区|学武楼|坤銮楼|文宣楼|学信楼|启信楼|益海嘉里|主楼群/.test(source))
+    return 'xiangan'
+  if (/思明|群贤|南强|芙蓉|海韵|嘉庚|囊萤|集美|联兴|庄汉水楼/.test(source)) return 'siming'
+  return ''
+}
+
 /**
  * 把一段地点文本匹配到校园 POI。
- * 优先取最长的完整包含匹配，因此“群贤二 404”会命中“群贤二”，
- * 而不会被更短的“群贤校门”抢走。
  *
- * 模糊搜索只作为兜底，并且要求命中名称确实与输入互为子串，
- * 避免“西部片区2号楼108”被错误匹配到“学生事务大厅（一楼）”这类无关 POI。
+ * - 优先取最长的完整包含匹配，因此“群贤二 404”会命中“群贤二”；
+ * - 多地点（A / B / C）会逐段尝试，取第一个命中的主地点，原始文本仍完整保留；
+ * - 模糊搜索只作为兜底，并且要求名称互为子串且长度 ≥2，避免把
+ *   “西部片区2号楼108”误认成“学生事务大厅（一楼）”。
  */
 export function matchPlace(text, places = []) {
   const source = String(text || '').trim()
   if (!source || !Array.isArray(places) || !places.length) return null
-  const hintedCampus = source.includes('翔安')
-    ? 'xiangan'
-    : source.includes('思明')
-      ? 'siming'
-      : ''
-  const query = normalizePlaceQuery(source)
-  if (!query) return null
+  const hintedCampus = campusHintFor(source)
+  const queries = locationSegments(source)
+    .map((segment) => normalizePlaceQuery(segment))
+    .filter(Boolean)
+  if (!queries.length) return null
+
   let best = null
   let bestScore = 0
-  for (const place of places) {
-    if (hintedCampus && place.campus !== hintedCampus) continue
-    for (const rawName of placeNameVariants(place)) {
-      const name = normalizePlaceQuery(rawName)
-      if (!name || name.length < 2) continue
-      let score = 0
-      if (query === name) score = 1000 + name.length
-      else if (query.startsWith(name)) score = 500 + name.length
-      else if (query.includes(name)) score = 300 + name.length
-      if (score > bestScore) {
-        bestScore = score
-        best = place
+  for (const query of queries) {
+    for (const place of places) {
+      if (hintedCampus && place.campus !== hintedCampus) continue
+      for (const rawName of placeNameVariants(place)) {
+        const name = normalizePlaceQuery(rawName)
+        if (!name || name.length < 2) continue
+        let score = 0
+        if (query === name) score = 1000 + name.length
+        else if (query.startsWith(name)) score = 500 + name.length
+        else if (query.includes(name)) score = 300 + name.length
+        if (score > bestScore) {
+          bestScore = score
+          best = place
+        }
       }
     }
   }
+
   if (!best) {
-    const [candidate] = searchPlaces(
-      hintedCampus ? places.filter((place) => place.campus === hintedCampus) : places,
-      source
-    )
-    if (candidate) {
+    const pool = hintedCampus ? places.filter((place) => place.campus === hintedCampus) : places
+    for (const segment of locationSegments(source)) {
+      const [candidate] = searchPlaces(pool, segment)
+      if (!candidate) continue
       const acceptable = placeNameVariants(candidate).some((rawName) => {
         const name = normalizePlaceQuery(rawName)
         if (!name || name.length < 2) return false
-        return query.includes(name) || name.includes(query)
+        const query = normalizePlaceQuery(segment)
+        return Boolean(query) && (query.includes(name) || name.includes(query))
       })
-      if (acceptable) best = candidate
+      if (acceptable) {
+        best = candidate
+        break
+      }
     }
   }
+
   if (!best) return null
   return {
     placeId: best.id,
@@ -536,7 +560,6 @@ export function validateEntry(entry, settings) {
       errors.push('请填写上课周次，例如「1-16周」')
     if (!periodWindow(entry.startPeriod, entry.endPeriod, settings))
       errors.push('节次时间无效，请检查节次表')
-    if (!String(entry.locationText || '').trim()) errors.push('请填写上课地点')
   }
   if (entry.kind === 'exam' || entry.kind === 'event') {
     if (!isValidDateKey(entry.date)) errors.push('请选择有效日期')

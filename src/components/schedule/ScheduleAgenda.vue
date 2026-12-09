@@ -45,7 +45,7 @@
         </view>
         <text class="agenda-item__title">{{ item.title }}</text>
         <text class="agenda-item__meta">
-          {{ item.timeText }} · {{ item.place?.name || item.locationText || '未定位地点' }}
+          {{ item.timeText }} · {{ item.locationText || item.place?.name || '未定位地点' }}
         </text>
         <text
           v-if="item.teacher"

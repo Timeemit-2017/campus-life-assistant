@@ -32,8 +32,14 @@
         name="pin"
         :size="14"
       />
-      <text>{{ item.place?.name || item.locationText || '未匹配校园地点' }}</text>
+      <text>{{ item.locationText || item.place?.name || '未匹配校园地点' }}</text>
     </view>
+    <text
+      v-if="item.place && item.locationText && item.place.name !== item.locationText"
+      class="schedule-card__meta is-plain"
+    >
+      地图定位：{{ item.place.name }}
+    </text>
     <text
       v-if="item.teacher"
       class="schedule-card__meta is-plain"

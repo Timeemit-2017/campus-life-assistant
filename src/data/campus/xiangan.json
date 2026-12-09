@@ -67,7 +67,10 @@
       "aliases": [
         "国际中文教育学院",
         "海外教育学院",
-        "坤銮楼（国际学院/海外教育学院）"
+        "坤銮楼（国际学院/海外教育学院）",
+        "2号教学楼",
+        "主楼群2号楼",
+        "2号楼（坤銮楼）"
       ],
       "cat": "教学",
       "zone": "主楼群",
@@ -91,7 +94,10 @@
       "id": 2002,
       "name": "学武楼",
       "aliases": [
-        "教育技术办公室"
+        "教育技术办公室",
+        "1号教学楼",
+        "主楼群1号楼",
+        "1号楼（学武楼）"
       ],
       "cat": "教学",
       "zone": "主楼群",
@@ -116,7 +122,10 @@
       "id": 2003,
       "name": "文宣楼",
       "aliases": [
-        "国家集成电路产教融合创新平台"
+        "国家集成电路产教融合创新平台",
+        "4号教学楼",
+        "主楼群4号楼",
+        "4号楼（文宣楼）"
       ],
       "cat": "教学",
       "zone": "主楼群",
@@ -4600,6 +4609,59 @@
       "additionalSourceUrls": [
         "https://map.xmu.edu.cn/"
       ]
+    },
+    {
+      "id": 2063,
+      "name": "学信楼",
+      "aliases": [
+        "西部片区2号楼",
+        "西部片区二号楼",
+        "西部区2号楼",
+        "信息学院2号楼",
+        "西部片区信息学院2号楼",
+        "西二教学楼",
+        "西部片区学信楼"
+      ],
+      "cat": "教学",
+      "zone": "西部片区",
+      "x": 0.06853,
+      "y": 0.820815,
+      "sourceUrl": "https://metc.xmu.edu.cn/fwzn/ggjxfw.htm",
+      "notes": "西部片区（信息学院）公共教学楼；坐标由校区已知 POI 拟合，建议以官方地图校准。",
+      "additionalSourceUrls": [
+        "https://github.com/democard/xmu_assistant",
+        "https://github.com/MidiAug/xmu-rollcall"
+      ],
+      "lat": 24.604231,
+      "lng": 118.299801,
+      "coordinateSource": "derived-affine-from-official-map",
+      "coordinateCrs": "GCJ-02"
+    },
+    {
+      "id": 2064,
+      "name": "启信楼",
+      "aliases": [
+        "西部片区4号楼",
+        "西部片区四号楼",
+        "西部区4号楼",
+        "信息学院4号楼",
+        "西部片区信息学院4号楼",
+        "西部片区启信楼"
+      ],
+      "cat": "教学",
+      "zone": "西部片区",
+      "x": 0.086288,
+      "y": 0.759083,
+      "sourceUrl": "https://metc.xmu.edu.cn/fwzn/ggjxfw.htm",
+      "notes": "西部片区（信息学院）公共教学楼；坐标由校区已知 POI 拟合，建议以官方地图校准。",
+      "additionalSourceUrls": [
+        "https://github.com/democard/xmu_assistant",
+        "https://github.com/MidiAug/xmu-rollcall"
+      ],
+      "lat": 24.60533,
+      "lng": 118.300236,
+      "coordinateSource": "derived-affine-from-official-map",
+      "coordinateCrs": "GCJ-02"
     }
   ]
 }

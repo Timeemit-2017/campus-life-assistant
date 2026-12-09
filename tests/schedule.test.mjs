@@ -143,6 +143,9 @@ test('地点匹配优先最长名称并可限定校区', () => {
 
   assert.equal(matchPlace('', PLACES), null)
   assert.equal(matchPlace('不存在的教室', PLACES), null)
+  // 模糊兜底不能把无关地点认成教学楼；但“图书馆”可以补全为“德旺图书馆”
+  assert.equal(matchPlace('西部片区2号楼108', PLACES), null)
+  assert.equal(matchPlace('图书馆', PLACES)?.placeName, '德旺图书馆')
 })
 
 test('课程按周次/星期展开，考试与活动按日期展开', () => {

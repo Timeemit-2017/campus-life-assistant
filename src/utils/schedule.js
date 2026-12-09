@@ -284,10 +284,21 @@ function minutesToClock(minutes) {
   return `${String(Math.floor(normalized / 60)).padStart(2, '0')}:${String(normalized % 60).padStart(2, '0')}`
 }
 
+function placeNameVariants(place) {
+  const parentheticals = String(place.name || '')
+    .match(/[（(]([^）)]+)[）)]/g)
+    ?.map((item) => item.slice(1, -1))
+    .filter(Boolean) || []
+  return [place.name, ...(place.aliases || []), ...parentheticals].filter(Boolean)
+}
+
 /**
  * 把一段地点文本匹配到校园 POI。
  * 优先取最长的完整包含匹配，因此“群贤二 404”会命中“群贤二”，
- * 而不会被更短的“群贤校门”抢走；匹配不到时再退回模糊搜索。
+ * 而不会被更短的“群贤校门”抢走。
+ *
+ * 模糊搜索只作为兜底，并且要求命中名称确实与输入互为子串，
+ * 避免“西部片区2号楼108”被错误匹配到“学生事务大厅（一楼）”这类无关 POI。
  */
 export function matchPlace(text, places = []) {
   const source = String(text || '').trim()
@@ -303,14 +314,9 @@ export function matchPlace(text, places = []) {
   let bestScore = 0
   for (const place of places) {
     if (hintedCampus && place.campus !== hintedCampus) continue
-    const parentheticals = String(place.name || '')
-      .match(/[（(]([^）)]+)[）)]/g)
-      ?.map((item) => item.slice(1, -1))
-      .filter(Boolean) || []
-    const names = [place.name, ...(place.aliases || []), ...parentheticals]
-    for (const rawName of names) {
+    for (const rawName of placeNameVariants(place)) {
       const name = normalizePlaceQuery(rawName)
-      if (!name) continue
+      if (!name || name.length < 2) continue
       let score = 0
       if (query === name) score = 1000 + name.length
       else if (query.startsWith(name)) score = 500 + name.length
@@ -326,7 +332,14 @@ export function matchPlace(text, places = []) {
       hintedCampus ? places.filter((place) => place.campus === hintedCampus) : places,
       source
     )
-    best = candidate || null
+    if (candidate) {
+      const acceptable = placeNameVariants(candidate).some((rawName) => {
+        const name = normalizePlaceQuery(rawName)
+        if (!name || name.length < 2) return false
+        return query.includes(name) || name.includes(query)
+      })
+      if (acceptable) best = candidate
+    }
   }
   if (!best) return null
   return {

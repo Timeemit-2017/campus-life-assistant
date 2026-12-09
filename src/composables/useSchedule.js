@@ -1,0 +1,172 @@
+import { computed, ref } from 'vue'
+import { XMU_PLACES, findPlaceById } from '@/utils/xmuMapData'
+import {
+  addDays,
+  dateKey,
+  datesOfWeek,
+  formatDateWithWeekday,
+  formatWeekRange,
+  startOfWeek,
+  weekNumberFor
+} from '@/utils/xmuSchedule'
+import {
+  attachPlaces,
+  conflictsFor,
+  createSampleEntries,
+  findConflicts,
+  findNextOccurrence,
+  loadScheduleEntries,
+  loadScheduleSettings,
+  occurrencesOn,
+  reminderFor,
+  saveScheduleEntries,
+  saveScheduleSettings,
+  validateEntry
+} from '@/utils/schedule'
+
+function withPlace(item) {
+  if (!item) return null
+  return { ...item, place: item.placeId ? findPlaceById(item.placeId) : null }
+}
+
+/**
+ * 日程页与地图页共享的响应式状态。
+ * 数据源始终是本地存储，页面进入时调用 reload() 即可拿到其他页面的改动。
+ */
+export function useSchedule() {
+  const settings = ref(loadScheduleSettings())
+  const entries = ref(loadScheduleEntries())
+  const selectedDate = ref(dateKey(new Date()))
+  const now = ref(new Date())
+  let timer = null
+
+  const weekStart = computed(() => startOfWeek(selectedDate.value))
+  const dates = computed(() => datesOfWeek(weekStart.value))
+  const weekNumber = computed(() => weekNumberFor(selectedDate.value, settings.value.termStart))
+  const weekRangeLabel = computed(() => formatWeekRange(weekStart.value))
+  const dayLabel = computed(() => formatDateWithWeekday(selectedDate.value))
+  const termStartLabel = computed(() => formatDateWithWeekday(settings.value.termStart))
+
+  const weekOccurrences = computed(() =>
+    dates.value.flatMap((key) =>
+      occurrencesOn(key, entries.value, settings.value).map((item) => withPlace(item))
+    )
+  )
+  const dayOccurrences = computed(() =>
+    occurrencesOn(selectedDate.value, entries.value, settings.value).map((item) => withPlace(item))
+  )
+  const nextItem = computed(() => {
+    const item = findNextOccurrence(entries.value, settings.value, now.value)
+    return withPlace(item)
+  })
+  const reminder = computed(() => reminderFor(nextItem.value, settings.value, now.value))
+  const conflicts = computed(() => findConflicts(entries.value))
+
+  function reload() {
+    settings.value = loadScheduleSettings()
+    entries.value = loadScheduleEntries()
+  }
+
+  function persist(next) {
+    if (!saveScheduleEntries(next)) {
+      uni.showToast({ title: '保存失败，请检查设备存储后重试', icon: 'none' })
+      return false
+    }
+    entries.value = next
+    return true
+  }
+
+  function upsert(raw) {
+    const [entry] = attachPlaces([{ ...raw, updatedAt: Date.now() }], XMU_PLACES)
+    if (!entry) return { ok: false, errors: ['数据格式有误，请重新填写'] }
+    const errors = validateEntry(entry, settings.value)
+    if (errors.length) return { ok: false, errors }
+    const exists = entries.value.some((item) => item.id === entry.id)
+    const next = exists
+      ? entries.value.map((item) => (item.id === entry.id ? entry : item))
+      : [...entries.value, entry]
+    if (!persist(next)) return { ok: false, errors: ['保存失败，请检查设备存储'] }
+    return { ok: true, entry }
+  }
+
+  function remove(id) {
+    return persist(entries.value.filter((entry) => entry.id !== id))
+  }
+
+  function conflictsForDraft(raw) {
+    const [entry] = attachPlaces([raw], XMU_PLACES)
+    return entry ? conflictsFor(entry, entries.value) : []
+  }
+
+  function fillSample() {
+    const sample = attachPlaces(createSampleEntries(new Date()), XMU_PLACES)
+    const existing = new Set(entries.value.map((entry) => entry.id))
+    const fresh = sample.filter((entry) => !existing.has(entry.id))
+    return persist([...entries.value, ...fresh])
+  }
+
+  function updateSettings(patch) {
+    const saved = saveScheduleSettings({ ...settings.value, ...patch })
+    if (!saved) {
+      uni.showToast({ title: '设置保存失败，请重试', icon: 'none' })
+      return false
+    }
+    settings.value = loadScheduleSettings()
+    return true
+  }
+
+  function selectDate(key) {
+    if (key) selectedDate.value = key
+  }
+  function shiftWeek(amount) {
+    selectedDate.value = addDays(selectedDate.value, amount * 7)
+  }
+  function goToday() {
+    selectedDate.value = dateKey(new Date())
+  }
+  function startClock() {
+    if (timer) return
+    now.value = new Date()
+    timer = setInterval(() => {
+      now.value = new Date()
+    }, 30000)
+  }
+  function stopClock() {
+    if (!timer) return
+    clearInterval(timer)
+    timer = null
+  }
+  function findEntry(id) {
+    return entries.value.find((entry) => entry.id === id) || null
+  }
+
+  return {
+    settings,
+    entries,
+    selectedDate,
+    now,
+    weekStart,
+    dates,
+    weekNumber,
+    weekRangeLabel,
+    dayLabel,
+    termStartLabel,
+    weekOccurrences,
+    dayOccurrences,
+    nextItem,
+    reminder,
+    conflicts,
+    reload,
+    upsert,
+    remove,
+    conflictsForDraft,
+    fillSample,
+    updateSettings,
+    selectDate,
+    shiftWeek,
+    goToday,
+    startClock,
+    stopClock,
+    findEntry
+  }
+}

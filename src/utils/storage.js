@@ -6,6 +6,9 @@ export const STORAGE_KEYS = {
   MAP_SEARCH: 'cla_map_search',
   RESUME_PROFILE: 'cla_resume_profile',
   JOB_APPLICATIONS: 'cla_job_applications',
+  SCHEDULE_ENTRIES: 'cla_schedule_entries',
+  SCHEDULE_SETTINGS: 'cla_schedule_settings',
+  SCHEDULE_FOCUS: 'cla_schedule_focus',
   QUICK_ACTION: 'cla_quick_action'
 }
 
@@ -45,7 +48,10 @@ export function consumeQuickAction(target) {
     builder: 'resume',
     optimize: 'resume',
     tracker: 'resume',
-    applications: 'resume'
+    applications: 'resume',
+    schedule: 'schedule',
+    nextclass: 'map',
+    classmap: 'map'
   }
   if (target && destinations[action] !== target) return ''
   if (action) removeStorage(STORAGE_KEYS.QUICK_ACTION)

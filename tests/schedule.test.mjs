@@ -1,0 +1,338 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  XMU_PERIODS,
+  createDefaultSettings,
+  datesOfWeek,
+  isQuietTime,
+  normalizePeriods,
+  normalizeSettings,
+  periodRangeLabel,
+  periodWindow,
+  startOfWeek,
+  weekNumberFor
+} from '../src/utils/xmuSchedule.js'
+import {
+  attachPlaces,
+  createSampleEntries,
+  findConflicts,
+  findNextOccurrence,
+  matchPlace,
+  normalizePeriodRange,
+  normalizeWeeks,
+  occurrenceStatus,
+  occurrencesOn,
+  reminderFor,
+  validateEntry
+} from '../src/utils/schedule.js'
+
+const PLACES = [
+  {
+    id: 6,
+    name: '群贤一',
+    aliases: [],
+    campus: 'siming',
+    x: 0.3,
+    y: 0.4,
+    lat: 24.43,
+    lng: 118.09
+  },
+  {
+    id: 382382,
+    name: '群贤二',
+    aliases: ['群二'],
+    campus: 'siming',
+    x: 0.31,
+    y: 0.41,
+    lat: 24.431,
+    lng: 118.091
+  },
+  {
+    id: 2000,
+    name: '德旺图书馆',
+    aliases: ['德旺'],
+    campus: 'xiangan',
+    x: 0.5,
+    y: 0.5,
+    lat: 24.6,
+    lng: 118.3
+  },
+  {
+    id: 390021,
+    name: '海韵教学楼',
+    aliases: [],
+    campus: 'siming',
+    x: 0.2,
+    y: 0.8,
+    lat: 24.42,
+    lng: 118.08
+  }
+]
+
+const SETTINGS = createDefaultSettings(new Date('2026-12-09T10:00:00'))
+
+test('节次表与官方来源保持 11 节', () => {
+  assert.equal(XMU_PERIODS.length, 11)
+  assert.equal(XMU_PERIODS[0].start, '08:00')
+  assert.equal(XMU_PERIODS[10].end, '21:45')
+  assert.deepEqual(periodRangeLabel(1, 2), '第1-2节')
+  assert.deepEqual(periodRangeLabel(3, 3), '第3节')
+  assert.deepEqual(periodWindow(1, 2, SETTINGS), {
+    startTime: '08:00',
+    endTime: '09:40',
+    startMinutes: 480,
+    endMinutes: 580
+  })
+})
+
+test('周次与日期计算以周一为起点', () => {
+  assert.equal(startOfWeek('2026-12-09'), '2026-12-07')
+  assert.deepEqual(datesOfWeek('2026-12-07'), [
+    '2026-12-07',
+    '2026-12-08',
+    '2026-12-09',
+    '2026-12-10',
+    '2026-12-11',
+    '2026-12-12',
+    '2026-12-13'
+  ])
+  assert.equal(weekNumberFor('2026-12-09', '2026-12-07'), 1)
+  assert.equal(weekNumberFor('2026-12-14', '2026-12-07'), 2)
+  assert.equal(weekNumberFor('2026-12-02', '2026-12-07'), 0)
+})
+
+test('周次文本支持区间、列表与单双周', () => {
+  assert.deepEqual(normalizeWeeks('1-3'), [1, 2, 3])
+  assert.deepEqual(normalizeWeeks('1-6单'), [1, 3, 5])
+  assert.deepEqual(normalizeWeeks('1-6双周'), [2, 4, 6])
+  assert.deepEqual(normalizeWeeks('1-2, 4, 6-7'), [1, 2, 4, 6, 7])
+  assert.deepEqual(normalizeWeeks([2, 1, 2]), [1, 2])
+  assert.deepEqual(normalizeWeeks(''), [])
+})
+
+test('节次范围支持字符串、数组与对象', () => {
+  assert.deepEqual(normalizePeriodRange('1-2节'), { startPeriod: 1, endPeriod: 2 })
+  assert.deepEqual(normalizePeriodRange([3, 4]), { startPeriod: 3, endPeriod: 4 })
+  assert.deepEqual(normalizePeriodRange({ start: 5, end: 6 }), { startPeriod: 5, endPeriod: 6 })
+  assert.deepEqual(normalizePeriodRange('4-2'), { startPeriod: 2, endPeriod: 4 })
+})
+
+test('地点匹配优先最长名称并可限定校区', () => {
+  const matched = matchPlace('群贤二 404', PLACES)
+  assert.equal(matched.placeId, 382382)
+  assert.equal(matched.placeName, '群贤二')
+  assert.equal(matched.campus, 'siming')
+
+  const xiangan = matchPlace('翔安 德旺图书馆 305', PLACES)
+  assert.equal(xiangan.placeId, 2000)
+  assert.equal(xiangan.campus, 'xiangan')
+
+  assert.equal(matchPlace('', PLACES), null)
+  assert.equal(matchPlace('不存在的教室', PLACES), null)
+})
+
+test('课程按周次/星期展开，考试与活动按日期展开', () => {
+  const entries = [
+    {
+      id: 'c1',
+      kind: 'class',
+      title: '高等数学',
+      locationText: '群贤二 404',
+      weekday: 3,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1, 2, 3]
+    },
+    {
+      id: 'e1',
+      kind: 'exam',
+      title: '期末考试',
+      locationText: '群贤二 404',
+      date: '2026-12-09',
+      startTime: '09:00',
+      endTime: '11:00'
+    },
+    {
+      id: 'v1',
+      kind: 'event',
+      title: '社团例会',
+      locationText: '德旺图书馆',
+      date: '2026-12-09',
+      startTime: '19:00',
+      endTime: '20:30',
+      repeatWeekly: false
+    }
+  ]
+  const items = occurrencesOn('2026-12-09', entries, SETTINGS)
+  assert.equal(items.length, 3)
+  assert.equal(items[0].id, 'c1')
+  assert.equal(items[0].timeText, '第1-2节 08:00-09:40')
+  assert.equal(items[1].startMinutes, 540)
+  assert.equal(items[2].kind, 'event')
+
+  const nextWeek = occurrencesOn('2026-12-16', entries, SETTINGS)
+  assert.equal(nextWeek.some((item) => item.id === 'c1'), true)
+  assert.equal(nextWeek.some((item) => item.id === 'e1'), false)
+})
+
+test('每周重复活动会在后续同一天出现', () => {
+  const event = {
+    id: 'r1',
+    kind: 'event',
+    title: '每周训练',
+    locationText: '海韵教学楼',
+    date: '2026-12-02',
+    startTime: '18:00',
+    endTime: '19:00',
+    repeatWeekly: true
+  }
+  assert.equal(occurrencesOn('2026-12-09', [event], SETTINGS).length, 1)
+  assert.equal(occurrencesOn('2026-12-10', [event], SETTINGS).length, 0)
+})
+
+test('状态与倒计时覆盖未开始/进行中/已结束', () => {
+  const occurrence = {
+    date: '2026-12-09',
+    startMinutes: 600,
+    endMinutes: 660
+  }
+  const before = occurrenceStatus(occurrence, new Date('2026-12-09T09:40:00'))
+  assert.equal(before.state, 'upcoming')
+  assert.equal(before.minutesUntil, 20)
+  const ongoing = occurrenceStatus(occurrence, new Date('2026-12-09T10:30:00'))
+  assert.equal(ongoing.state, 'ongoing')
+  assert.equal(ongoing.minutesLeft, 30)
+  const ended = occurrenceStatus(occurrence, new Date('2026-12-09T11:00:00'))
+  assert.equal(ended.state, 'ended')
+})
+
+test('下一项日程跳过已结束条目', () => {
+  const entries = [
+    {
+      id: 'c1',
+      kind: 'class',
+      title: '早课',
+      locationText: '群贤二',
+      weekday: 3,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1]
+    }
+  ]
+  const next = findNextOccurrence(entries, SETTINGS, new Date('2026-12-09T10:00:00'))
+  assert.equal(next, null)
+
+  const later = findNextOccurrence(entries, SETTINGS, new Date('2026-12-09T07:00:00'))
+  assert.equal(later.id, 'c1')
+  assert.equal(later.status.state, 'upcoming')
+})
+
+test('提醒按课程/活动阈值触发，并尊重静默时段', () => {
+  const item = {
+    id: 'c1',
+    kind: 'class',
+    title: '早课',
+    date: '2026-12-09',
+    startMinutes: 600,
+    endMinutes: 660,
+    timeText: '第1-2节'
+  }
+  const due = reminderFor(item, SETTINGS, new Date('2026-12-09T09:40:00'))
+  assert.equal(due.kind, 'class')
+  assert.equal(due.minutes, 20)
+
+  const tooEarly = reminderFor(item, SETTINGS, new Date('2026-12-09T09:00:00'))
+  assert.equal(tooEarly, null)
+
+  const quiet = {
+    ...SETTINGS,
+    quietHours: { enabled: true, start: '09:00', end: '12:00' }
+  }
+  assert.equal(reminderFor(item, quiet, new Date('2026-12-09T09:40:00')), null)
+  assert.equal(isQuietTime(9 * 60 + 30, quiet.quietHours), true)
+  assert.equal(isQuietTime(12 * 60, quiet.quietHours), false)
+})
+
+test('课表冲突检测只在同星期、同周次、节次重叠时触发', () => {
+  const entries = [
+    {
+      id: 'a',
+      kind: 'class',
+      title: 'A',
+      weekday: 1,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1, 2]
+    },
+    {
+      id: 'b',
+      kind: 'class',
+      title: 'B',
+      weekday: 1,
+      startPeriod: 2,
+      endPeriod: 3,
+      weeks: [2, 3]
+    },
+    {
+      id: 'c',
+      kind: 'class',
+      title: 'C',
+      weekday: 2,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1, 2]
+    }
+  ]
+  const conflicts = findConflicts(entries)
+  assert.equal(conflicts.length, 1)
+  assert.equal(conflicts[0].aId, 'a')
+  assert.equal(conflicts[0].bId, 'b')
+})
+
+test('表单校验覆盖必填项与时间顺序', () => {
+  const classErrors = validateEntry(
+    { kind: 'class', title: '', weekday: 1, startPeriod: 1, endPeriod: 2, weeks: [] },
+    SETTINGS
+  )
+  assert.ok(classErrors.includes('请填写名称'))
+  assert.ok(classErrors.includes('请填写上课周次，例如「1-16周」'))
+  assert.ok(classErrors.includes('请填写上课地点'))
+
+  const eventErrors = validateEntry(
+    {
+      kind: 'event',
+      title: '活动',
+      date: '2026-12-09',
+      startTime: '20:00',
+      endTime: '19:00',
+      allDay: false
+    },
+    SETTINGS
+  )
+  assert.ok(eventErrors.includes('结束时间需要晚于开始时间'))
+})
+
+test('示例数据能匹配校园地点并落库', () => {
+  const sample = createSampleEntries(new Date('2026-12-09T10:00:00'))
+  const attached = attachPlaces(sample, PLACES)
+  assert.equal(attached.length, 5)
+  const math = attached.find((entry) => entry.title === '高等数学 A')
+  assert.equal(math.placeId, 382382)
+  assert.equal(math.campus, 'siming')
+})
+
+test('设置归一化会修复非法节次并保留合法自定义项', () => {
+  const settings = normalizeSettings({
+    termStart: '2026-12-07',
+    periods: [
+      { index: 1, start: '08:00', end: '08:45' },
+      { index: 2, start: '09:00', end: '08:00' }
+    ],
+    reminderMinutes: { class: 10, exam: 20, event: 5 },
+    quietHours: { enabled: true, start: '23:00', end: '07:00' }
+  })
+  assert.equal(settings.periods.length, 1)
+  assert.equal(settings.reminderMinutes.class, 10)
+  assert.equal(settings.quietHours.enabled, true)
+  assert.equal(normalizePeriods([]).length, 11)
+})

@@ -155,6 +155,34 @@
       />
 
       <view
+        v-if="weekExtras.length"
+        class="week-extra"
+      >
+        <view class="week-extra__head">
+          <text class="week-extra__title">本周考试与活动</text>
+          <button
+            class="week-extra__more"
+            @tap="viewMode = 'list'"
+          >
+            全部 ›
+          </button>
+        </view>
+        <button
+          v-for="item in weekExtras.slice(0, 6)"
+          :key="'extra-' + item.id + item.date"
+          class="week-extra__item"
+          :class="'is-' + item.kind"
+          @tap="openExtra(item)"
+        >
+          <text class="week-extra__kind">{{ kindMeta(item.kind).label }}</text>
+          <text class="week-extra__name">{{ item.title }}</text>
+          <text class="week-extra__meta">
+            {{ formatDateWithWeekday(item.date) }} {{ item.allDay ? '全天' : item.startTime + '-' + item.endTime }}
+          </text>
+        </button>
+      </view>
+
+      <view
         v-if="conflicts.length"
         class="conflict-tip"
         @tap="viewMode = 'list'"
@@ -372,6 +400,16 @@ const showReminder = computed(
   () => Boolean(reminder.value) && reminderKey.value !== dismissedReminder.value
 )
 
+const weekExtras = computed(() =>
+  weekOccurrences.value
+    .filter((item) => item.kind !== 'class')
+    .sort(
+      (a, b) =>
+        String(a.date).localeCompare(String(b.date)) ||
+        (a.startMinutes || 0) - (b.startMinutes || 0)
+    )
+)
+
 const sortedEntries = computed(() => {
   const order = { class: 0, exam: 1, event: 2 }
   return [...entries.value].sort((a, b) => {
@@ -412,6 +450,11 @@ function handleSave(entry) {
   if (result.entry.date) selectDate(result.entry.date)
   uni.showToast({ title: '已保存', icon: 'success' })
 }
+function openExtra(item) {
+  selectDate(item.date)
+  openEdit(item)
+}
+
 function handleDelete({ id }) {
   if (!remove(id)) return
   editorOpen.value = false

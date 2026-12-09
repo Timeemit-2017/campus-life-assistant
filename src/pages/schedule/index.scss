@@ -248,6 +248,67 @@
   font-size: 20rpx;
   font-weight: 700;
 }
+.week-extra {
+  margin-top: $space-sm;
+  padding: 18rpx 20rpx;
+  border-radius: $radius-base;
+  background: $color-bg-card;
+  box-shadow: $shadow-card;
+}
+.week-extra__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6rpx;
+}
+.week-extra__title {
+  font-size: 24rpx;
+  font-weight: 750;
+}
+.week-extra__more {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: $brand-color;
+}
+.week-extra__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 12rpx 0;
+  border-top: 1rpx solid $color-bg-soft;
+  text-align: left;
+  &:first-of-type {
+    border-top: 0;
+  }
+}
+.week-extra__kind {
+  flex-shrink: 0;
+  padding: 2rpx 8rpx;
+  border-radius: 999rpx;
+  background: $color-error-bg;
+  color: $color-error;
+  font-size: 18rpx;
+  font-weight: 700;
+  &.is-event {
+    background: $color-indigo-bg;
+    color: $color-indigo;
+  }
+}
+.week-extra__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+.week-extra__meta {
+  flex-shrink: 0;
+  font-size: 19rpx;
+  color: $color-text-secondary;
+}
 .conflict-tip {
   display: flex;
   align-items: center;

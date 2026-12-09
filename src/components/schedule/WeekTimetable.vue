@@ -29,6 +29,7 @@
         <text
           v-if="day.count"
           class="day-head__count"
+          :class="{ 'has-exam': day.examCount > 0 }"
         >
           {{ day.count }}
         </text>
@@ -79,7 +80,7 @@
         class="week-empty"
       >
         <text>本周暂无课程</text>
-        <text>点右下角 + 添加，或到页面底部填入示例课表</text>
+        <text>考试与活动见下方「本周考试与活动」</text>
       </view>
     </view>
   </scroll-view>
@@ -127,7 +128,8 @@ const days = computed(() =>
       monthDay: formatMonthDay(key),
       isToday: key === todayKey.value,
       isSelected: key === props.selectedDate,
-      count: props.occurrences.filter((item) => item.date === key).length
+      count: props.occurrences.filter((item) => item.date === key).length,
+      examCount: props.occurrences.filter((item) => item.date === key && item.kind === 'exam').length
     }
   })
 )
@@ -162,6 +164,7 @@ const blocks = computed(() =>
       }
     })
 )
+
 
 const cells = computed(() =>
   periodRows.value.flatMap((period) =>
@@ -253,6 +256,9 @@ function selectBlock(block) {
   line-height: 14px;
   text-align: center;
   box-sizing: border-box;
+  &.has-exam {
+    background: -error;
+  }
 }
 .period-head {
   display: flex;

@@ -79,6 +79,46 @@ const PLACES = [
     lng: 118.300236
   },
   {
+    id: 2038,
+    name: '益海嘉里楼',
+    aliases: ['西部片区3号楼', '西部片区三号楼', '信息学院3号楼', '嘉信楼'],
+    campus: 'xiangan',
+    x: 0.11,
+    y: 0.79,
+    lat: 24.604708,
+    lng: 118.300927
+  },
+  {
+    id: 2065,
+    name: '正信楼',
+    aliases: ['西部片区1号楼', '西部片区一号楼', '信息学院1号楼'],
+    campus: 'xiangan',
+    x: 0.09,
+    y: 0.86,
+    lat: 24.6035575,
+    lng: 118.3004218
+  },
+  {
+    id: 2066,
+    name: '智信楼',
+    aliases: ['西部片区5号楼', '西部片区五号楼', '信息学院5号楼'],
+    campus: 'xiangan',
+    x: 0.14,
+    y: 0.75,
+    lat: 24.6055733,
+    lng: 118.3015229
+  },
+  {
+    id: 2067,
+    name: '睿信楼',
+    aliases: ['西部片区6号楼', '西部片区六号楼', '信息学院6号楼'],
+    campus: 'xiangan',
+    x: 0.1,
+    y: 0.7,
+    lat: 24.6064361,
+    lng: 118.300513
+  },
+  {
     id: 382462,
     name: '庄汉水楼（南强二）',
     aliases: [],
@@ -164,15 +204,18 @@ test('地点匹配优先最长名称并可限定校区', () => {
 
   assert.equal(matchPlace('', PLACES), null)
   assert.equal(matchPlace('不存在的教室', PLACES), null)
-  // 无收录楼栋宁可为空，不能误认成无关地点
-  assert.equal(matchPlace('西部片区3号楼101', PLACES), null)
-  // 西部片区 2/4 号楼分别对应学信楼 / 启信楼
+  // 西部片区 1-6 号楼都有明确别名；未收录的 9 号楼宁可为空
+  assert.equal(matchPlace('西部片区9号楼101', PLACES), null)
+  assert.equal(matchPlace('西部片区1号楼101', PLACES)?.placeName, '正信楼')
   assert.equal(matchPlace('西部片区2号楼108', PLACES)?.placeName, '学信楼')
-  assert.equal(matchPlace('学信楼108', PLACES)?.placeName, '学信楼')
+  assert.equal(matchPlace('西部片区3号楼101', PLACES)?.placeName, '益海嘉里楼')
   assert.equal(
     matchPlace('西部片区4号楼205 / 西部片区4号楼102', PLACES)?.placeName,
     '启信楼'
   )
+  assert.equal(matchPlace('西部片区5号楼101', PLACES)?.placeName, '智信楼')
+  assert.equal(matchPlace('西部片区6号楼101', PLACES)?.placeName, '睿信楼')
+  assert.equal(matchPlace('学信楼108', PLACES)?.placeName, '学信楼')
   // 模糊兜底可以补全“图书馆”，但不会把多地点整串认错
   assert.equal(matchPlace('图书馆', PLACES)?.placeName, '德旺图书馆')
 })
@@ -671,4 +714,25 @@ test('翔安西部片区楼栋与别名已补全', () => {
   assert.ok(xuewu.aliases.includes('1号教学楼'))
   const kunluan = data.places.find((place) => place.name === '坤銮楼')
   assert.ok(kunluan.aliases.includes('2号教学楼'))
+
+  const yihai = data.places.find((place) => place.name === '益海嘉里楼')
+  assert.ok(yihai)
+  assert.ok(yihai.aliases.includes('西部片区3号楼'))
+  assert.ok(yihai.aliases.includes('嘉信楼'))
+  assert.equal(yihai.officialId, 391273)
+  assert.ok(Number.isFinite(yihai.x) && Number.isFinite(yihai.y))
+
+  for (const [name, alias] of [
+    ['正信楼', '西部片区1号楼'],
+    ['学信楼', '西部片区2号楼'],
+    ['益海嘉里楼', '西部片区3号楼'],
+    ['启信楼', '西部片区4号楼'],
+    ['智信楼', '西部片区5号楼'],
+    ['睿信楼', '西部片区6号楼']
+  ]) {
+    const place = data.places.find((item) => item.name === name)
+    assert.ok(place, `${name} missing`)
+    assert.ok(place.aliases.includes(alias), `${name} alias missing`)
+    assert.ok(Number.isFinite(place.x) && Number.isFinite(place.y), `${name} xy missing`)
+  }
 })

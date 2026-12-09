@@ -2,6 +2,7 @@
 node_modules/
 miniprogram_npm/
 cloudfunctions/*/node_modules/
+uniCloud-aliyun/**/node_modules/
 .pnpm-store/
 .npm-cache/
 

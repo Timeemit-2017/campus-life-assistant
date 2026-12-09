@@ -336,3 +336,104 @@ test('设置归一化会修复非法节次并保留合法自定义项', () => {
   assert.equal(settings.quietHours.enabled, true)
   assert.equal(normalizePeriods([]).length, 11)
 })
+
+import {
+  IMPORT_SAMPLE,
+  mergeClassEntries,
+  parsePeriods,
+  parseScheduleImport,
+  parseWeekday
+} from '../src/utils/scheduleImport.js'
+
+test('教务课表 CSV 能按表头解析为课程条目', () => {
+  const result = parseScheduleImport(IMPORT_SAMPLE)
+  assert.equal(result.errors.length, 0)
+  assert.equal(result.entries.length, 3)
+  const math = result.entries.find((entry) => entry.title === '高等数学 A')
+  assert.equal(math.weekday, 1)
+  assert.equal(math.startPeriod, 1)
+  assert.equal(math.endPeriod, 2)
+  assert.equal(math.locationText, '群贤二 404')
+  assert.deepEqual(math.weeks, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
+})
+
+test('无表头的制表符课表能按内容识别列', () => {
+  const text = [
+    '高等数学 A\t陈老师\t1-16周\t周一\t1-2节\t群贤二 404',
+    '大学英语\t林老师\t1-16周\t星期三\t3-4节\t庄汉水楼（南强二）301'
+  ].join('\n')
+  const result = parseScheduleImport(text)
+  assert.equal(result.errors.length, 0)
+  assert.equal(result.entries.length, 2)
+  assert.equal(result.entries[0].weekday, 1)
+  assert.equal(result.entries[1].weekday, 3)
+  assert.equal(result.entries[1].locationText, '庄汉水楼（南强二）301')
+})
+
+test('HTML 表格导入在无 DOMParser 时也有兜底解析', () => {
+  const html = `<table><tr><th>课程名称</th><th>周次</th><th>星期</th><th>节次</th><th>地点</th></tr>
+    <tr><td>数据结构</td><td>1-16周</td><td>周五</td><td>5-6节</td><td>海韵教学楼 201</td></tr></table>`
+  const result = parseScheduleImport(html)
+  assert.equal(result.entries.length, 1)
+  assert.equal(result.entries[0].title, '数据结构')
+  assert.equal(result.entries[0].weekday, 5)
+})
+
+test('多段节次会拆成多条课程，星期写法可归一化', () => {
+  const ranges = parsePeriods('第1-2节,5-6节')
+  assert.deepEqual(ranges, [
+    { startPeriod: 1, endPeriod: 2 },
+    { startPeriod: 5, endPeriod: 6 }
+  ])
+  assert.equal(parseWeekday('星期一'), 1)
+  assert.equal(parseWeekday('周三'), 3)
+  assert.equal(parseWeekday('Sunday'), 7)
+  assert.equal(parseWeekday('7'), 7)
+})
+
+test('导入合并会去重，替换模式保留考试与活动', () => {
+  const existing = [
+    {
+      id: 'c1',
+      kind: 'class',
+      title: '高等数学 A',
+      weekday: 1,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1, 2],
+      locationText: '群贤二 404'
+    },
+    { id: 'e1', kind: 'exam', title: '期中考试', date: '2026-12-20' },
+    { id: 'v1', kind: 'event', title: '社团例会', date: '2026-12-09' }
+  ]
+  const imported = [
+    {
+      kind: 'class',
+      title: '高等数学 A',
+      weekday: 1,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1, 2],
+      locationText: '群贤二 404'
+    },
+    {
+      kind: 'class',
+      title: '大学英语',
+      weekday: 3,
+      startPeriod: 3,
+      endPeriod: 4,
+      weeks: [1, 2],
+      locationText: '南强二 301'
+    }
+  ]
+  const merged = mergeClassEntries(existing, imported, 'merge')
+  assert.equal(merged.added, 1)
+  assert.equal(merged.duplicates, 1)
+  assert.equal(merged.entries.length, 4)
+
+  const replaced = mergeClassEntries(existing, imported, 'replace')
+  assert.equal(replaced.entries.some((entry) => entry.id === 'c1'), false)
+  assert.equal(replaced.entries.some((entry) => entry.id === 'e1'), true)
+  assert.equal(replaced.entries.some((entry) => entry.id === 'v1'), true)
+  assert.equal(replaced.entries.filter((entry) => entry.kind === 'class').length, 2)
+})

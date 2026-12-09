@@ -1,0 +1,7 @@
+{
+  "name": "schedule-backup",
+  "version": "1.0.0",
+  "description": "校园生活助手 · 日程课表云端备份与恢复（uniCloud）",
+  "main": "index.js",
+  "dependencies": {}
+}

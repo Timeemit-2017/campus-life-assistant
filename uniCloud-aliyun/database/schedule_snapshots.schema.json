@@ -1,0 +1,36 @@
+{
+  "bsonType": "object",
+  "required": ["clientKey", "entries", "updatedAt"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "文档 ID，由云函数写入"
+    },
+    "clientKey": {
+      "bsonType": "string",
+      "description": "设备标识；正式版应替换为 uni-id 的 uid，并开启登录校验",
+      "maxLength": 80
+    },
+    "entries": {
+      "bsonType": "array",
+      "description": "课程、考试与活动快照；不包含账号密码或账单数据"
+    },
+    "settings": {
+      "bsonType": "object",
+      "description": "学期起始、节次时间、提醒与免打扰设置"
+    },
+    "count": {
+      "bsonType": "int",
+      "description": "快照中的日程条数"
+    },
+    "updatedAt": {
+      "bsonType": "number",
+      "description": "更新时间（毫秒时间戳），用于取最近一次备份"
+    }
+  }
+}

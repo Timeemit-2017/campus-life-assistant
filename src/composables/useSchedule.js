@@ -6,6 +6,7 @@ import {
   datesOfWeek,
   formatDateWithWeekday,
   formatWeekRange,
+  normalizeSettings,
   startOfWeek,
   weekNumberFor
 } from '@/utils/xmuSchedule'
@@ -17,12 +18,15 @@ import {
   findNextOccurrence,
   loadScheduleEntries,
   loadScheduleSettings,
+  makeId,
+  normalizeEntry,
   occurrencesOn,
   reminderFor,
   saveScheduleEntries,
   saveScheduleSettings,
   validateEntry
 } from '@/utils/schedule'
+import { mergeClassEntries } from '@/utils/scheduleImport'
 
 function withPlace(item) {
   if (!item) return null
@@ -105,6 +109,50 @@ export function useSchedule() {
     return persist([...entries.value, ...fresh])
   }
 
+  /**
+   * 导入教务课表：补齐地点匹配、过滤非法行，再按 merge/replace 合并。
+   * 返回 null 表示完全失败；否则返回新增/重复/无效计数，供页面提示。
+   */
+  function importClasses(imported, mode = 'merge') {
+    if (!Array.isArray(imported) || !imported.length) return null
+    const prepared = attachPlaces(
+      imported.map((entry) => ({
+        ...entry,
+        kind: 'class',
+        id: entry.id || makeId('class')
+      })),
+      XMU_PLACES
+    )
+    const valid = []
+    let invalid = 0
+    for (const entry of prepared) {
+      if (validateEntry(entry, settings.value).length) invalid += 1
+      else valid.push(entry)
+    }
+    if (!valid.length) return { added: 0, duplicates: 0, invalid }
+    const merged = mergeClassEntries(entries.value, valid, mode)
+    if (!persist(merged.entries)) return null
+    return { added: merged.added, duplicates: merged.duplicates, invalid }
+  }
+
+  function restoreBackup(payload) {
+    const entriesNext = Array.isArray(payload?.entries)
+      ? payload.entries.map(normalizeEntry).filter(Boolean).slice(0, 500)
+      : []
+    const settingsNext = normalizeSettings(payload?.settings)
+    if (!saveScheduleEntries(entriesNext)) {
+      uni.showToast({ title: '恢复失败：本地存储写入失败', icon: 'none' })
+      return false
+    }
+    if (!saveScheduleSettings(settingsNext)) {
+      uni.showToast({ title: '恢复失败：设置写入失败', icon: 'none' })
+      return false
+    }
+    settings.value = loadScheduleSettings()
+    entries.value = loadScheduleEntries()
+    return true
+  }
+
   function updateSettings(patch) {
     const saved = saveScheduleSettings({ ...settings.value, ...patch })
     if (!saved) {
@@ -161,6 +209,8 @@ export function useSchedule() {
     remove,
     conflictsForDraft,
     fillSample,
+    importClasses,
+    restoreBackup,
     updateSettings,
     selectDate,
     shiftWeek,

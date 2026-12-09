@@ -63,6 +63,36 @@ export function saveScheduleEntries(entries) {
   return setStorage(STORAGE_KEYS.SCHEDULE_ENTRIES, entries.map(normalizeEntry).filter(Boolean))
 }
 
+export function normalizeShift(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  const mode = raw.mode === 'move' ? 'move' : 'copy'
+  if (!isValidDateKey(raw.sourceDate) || !isValidDateKey(raw.targetDate)) return null
+  if (raw.sourceDate === raw.targetDate) return null
+  const classIds = Array.isArray(raw.classIds)
+    ? [...new Set(raw.classIds.filter((id) => typeof id === 'string' && id))]
+    : []
+  if (!classIds.length) return null
+  return {
+    id: typeof raw.id === 'string' && raw.id ? raw.id : makeId('shift'),
+    mode,
+    sourceDate: raw.sourceDate,
+    targetDate: raw.targetDate,
+    classIds,
+    createdAt: Number(raw.createdAt) || Date.now()
+  }
+}
+
+export function loadScheduleShifts() {
+  const list = getStorage(STORAGE_KEYS.SCHEDULE_SHIFTS, [])
+  if (!Array.isArray(list)) return []
+  return list.map(normalizeShift).filter(Boolean)
+}
+
+export function saveScheduleShifts(shifts) {
+  if (!Array.isArray(shifts)) return false
+  return setStorage(STORAGE_KEYS.SCHEDULE_SHIFTS, shifts.map(normalizeShift).filter(Boolean))
+}
+
 /** 把 "1-16周" / "1,3,5" / "1-16单" / 数组统一为周次数组。 */
 export function normalizeWeeks(value) {
   const tokens = Array.isArray(value)
@@ -474,18 +504,56 @@ function occurrenceFor(entry, key, settings) {
   return null
 }
 
-/** 某一天的全部日程（课程按周次展开，考试/活动按日期展开）。 */
-export function occurrencesOn(key, entries = [], settings) {
+/** 某一天的全部日程（课程按周次展开，考试/活动按日期展开，叠加调课记录）。 */
+export function occurrencesOn(key, entries = [], settings, shifts = []) {
   if (!isValidDateKey(key)) return []
-  return entries
+  let items = entries
     .map((entry) => occurrenceFor(entry, key, settings))
     .filter(Boolean)
-    .sort(
-      (a, b) =>
-        a.startMinutes - b.startMinutes ||
-        kindMeta(a.kind).label.localeCompare(kindMeta(b.kind).label, 'zh-CN') ||
-        a.title.localeCompare(b.title, 'zh-CN')
-    )
+
+  for (const shift of shifts) {
+    if (shift.mode === 'move' && shift.sourceDate === key) {
+      items = items.filter(
+        (item) => item.kind !== 'class' || !shift.classIds.includes(item.id)
+      )
+    }
+  }
+
+  for (const shift of shifts) {
+    if (shift.targetDate !== key) continue
+    for (const id of shift.classIds) {
+      const entry = entries.find((item) => item.id === id && item.kind === 'class')
+      if (!entry) continue
+      const source = occurrenceFor(entry, shift.sourceDate, settings)
+      if (!source) continue
+      const duplicated = items.some(
+        (item) =>
+          item.kind === 'class' &&
+          item.id === id &&
+          item.date === key &&
+          item.shifted &&
+          item.shiftId === shift.id
+      )
+      if (duplicated) continue
+      items.push({
+        ...source,
+        date: key,
+        weekday: isoWeekday(key),
+        week: weekNumberFor(key, settings.termStart),
+        shifted: true,
+        shiftMode: shift.mode,
+        shiftId: shift.id,
+        shiftSourceDate: shift.sourceDate
+      })
+    }
+  }
+
+  return items.sort(
+    (a, b) =>
+      a.startMinutes - b.startMinutes ||
+      kindMeta(a.kind).label.localeCompare(kindMeta(b.kind).label, 'zh-CN') ||
+      a.title.localeCompare(b.title, 'zh-CN')
+  )
 }
 
 function occurrenceWindow(occurrence) {
@@ -513,12 +581,12 @@ export function occurrenceStatus(occurrence, now = new Date()) {
 }
 
 /** 从当前时刻向后查找最近一项尚未结束的日程。 */
-export function findNextOccurrence(entries, settings, now = new Date(), days = 14) {
+export function findNextOccurrence(entries, settings, now = new Date(), days = 14, shifts = []) {
   const today = dateKey(now)
   const nowMs = now.getTime()
   for (let offset = 0; offset < days; offset += 1) {
     const key = addDays(today, offset)
-    const upcoming = occurrencesOn(key, entries, settings).filter(
+    const upcoming = occurrencesOn(key, entries, settings, shifts).filter(
       (occurrence) => occurrenceWindow(occurrence).end > nowMs
     )
     if (upcoming.length) {

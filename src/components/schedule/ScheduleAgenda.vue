@@ -5,12 +5,20 @@
         <text class="agenda-head__eyebrow">DAY PLAN</text>
         <text class="agenda-head__title">{{ label }}</text>
       </view>
-      <button
-        class="plain-button agenda-head__add"
-        @tap="$emit('add')"
-      >
-        + 新增
-      </button>
+      <view class="agenda-head__actions">
+        <button
+          class="plain-button agenda-head__shift"
+          @tap="$emit('shift-day')"
+        >
+          调课
+        </button>
+        <button
+          class="plain-button agenda-head__add"
+          @tap="$emit('add')"
+        >
+          + 新增
+        </button>
+      </view>
     </view>
 
     <view
@@ -41,6 +49,7 @@
       <view class="agenda-item__body">
         <view class="agenda-item__head">
           <text class="agenda-item__kind">{{ kindMeta(item.kind).label }}</text>
+          <text v-if="item.shifted" class="agenda-item__shifted">调课</text>
           <text class="agenda-item__status">{{ statusText(item) }}</text>
         </view>
         <text class="agenda-item__title">{{ item.title }}</text>
@@ -60,6 +69,13 @@
           {{ item.note }}
         </text>
         <view class="agenda-item__actions">
+          <button
+            v-if="item.kind === 'class'"
+            class="agenda-action"
+            @tap.stop="$emit('shift', item)"
+          >
+            调课
+          </button>
           <button
             class="agenda-action"
             @tap.stop="$emit('edit', item)"
@@ -95,7 +111,7 @@ const props = defineProps({
   items: { type: Array, default: () => [] },
   now: { type: Date, default: () => new Date() }
 })
-defineEmits(['add', 'edit', 'map', 'navigate'])
+defineEmits(['add', 'edit', 'map', 'navigate', 'shift', 'shift-day'])
 
 function statusOf(item) {
   return item.status || occurrenceStatus(item, props.now)
@@ -131,6 +147,20 @@ function statusText(item) {
   margin-top: 3px;
   font-size: 18px;
   font-weight: 750;
+}
+.agenda-head__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agenda-head__shift {
+  padding: 7px 12px;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  background: $color-bg-card;
+  color: $color-text-regular;
+  font-size: 12px;
+  font-weight: 700;
 }
 .agenda-head__add {
   padding: 7px 13px;
@@ -227,6 +257,14 @@ function statusText(item) {
   background: $brand-color-light;
   color: $brand-deep;
   font-size: 10px;
+  font-weight: 700;
+}
+.agenda-item__shifted {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: $color-warning-bg;
+  color: $color-warning;
+  font-size: 9px;
   font-weight: 700;
 }
 .is-exam .agenda-item__kind {

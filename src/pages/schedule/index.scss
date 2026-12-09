@@ -70,31 +70,31 @@
   line-height: 1.5;
 }
 .holiday-bar {
-  margin-bottom: -base;
+  margin-bottom: $space-base;
   padding: 18rpx 20rpx;
-  border-radius: -base;
-  background: -error-bg;
-  border-left: 6rpx solid -error;
+  border-radius: $radius-base;
+  background: $color-error-bg;
+  border-left: 6rpx solid $color-error;
   &.is-workday {
-    background: -warning-bg;
-    border-left-color: -warning;
+    background: $color-warning-bg;
+    border-left-color: $color-warning;
   }
 }
 .holiday-bar__title {
   display: block;
   font-size: 24rpx;
   font-weight: 750;
-  color: -error;
+  color: $color-error;
 }
 .holiday-bar.is-workday .holiday-bar__title {
-  color: -warning;
+  color: $color-warning;
 }
 .holiday-bar__desc {
   display: block;
   margin-top: 3rpx;
   font-size: 20rpx;
   line-height: 1.6;
-  color: -text-regular;
+  color: $color-text-regular;
 }
 .reminder-bar {
   display: flex;

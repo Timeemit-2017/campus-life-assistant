@@ -285,7 +285,8 @@ import {
   findNextOccurrence,
   kindMeta,
   loadScheduleEntries,
-  loadScheduleSettings
+  loadScheduleSettings,
+  loadScheduleShifts
 } from '@/utils/schedule'
 
 const overview = ref(getHomeOverview())
@@ -358,7 +359,7 @@ onShow(() => {
   refreshNextSchedule()
 })
 function refreshNextSchedule() {
-  const item = findNextOccurrence(loadScheduleEntries(), loadScheduleSettings(), new Date())
+  const item = findNextOccurrence(loadScheduleEntries(), loadScheduleSettings(), new Date(), 14, loadScheduleShifts())
   nextSchedule.value = item
     ? { ...item, place: item.placeId ? findPlaceById(item.placeId) : null }
     : null

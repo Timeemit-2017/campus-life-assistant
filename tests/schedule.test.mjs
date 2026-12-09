@@ -26,6 +26,7 @@ import {
   matchPlace,
   normalizePeriodRange,
   normalizeWeeks,
+  normalizeShift,
   occurrenceStatus,
   occurrencesOn,
   reminderFor,
@@ -949,4 +950,66 @@ test('法定节假日与调休标记可查询', () => {
   assert.equal(isMakeupWorkday('2026-10-10'), true)
   assert.equal(isHoliday('2026-09-25'), true)
   assert.equal(holidayFor('2026-12-09'), null)
+})
+
+test('调课支持复制/移动单门课程与整天课程', () => {
+  const entries = [
+    {
+      id: 'c1',
+      kind: 'class',
+      title: '高等数学',
+      weekday: 1,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1],
+      locationText: '群贤二 404'
+    },
+    {
+      id: 'c2',
+      kind: 'class',
+      title: '大学英语',
+      weekday: 1,
+      startPeriod: 3,
+      endPeriod: 4,
+      weeks: [1],
+      locationText: '南强二 301'
+    }
+  ]
+  const copyOne = normalizeShift({
+    mode: 'copy',
+    sourceDate: '2026-12-07',
+    targetDate: '2026-12-08',
+    classIds: ['c1']
+  })
+  assert.ok(copyOne)
+  const sourceCopy = occurrencesOn('2026-12-07', entries, SETTINGS, [copyOne])
+  assert.equal(sourceCopy.filter((item) => item.kind === 'class').length, 2)
+  const targetCopy = occurrencesOn('2026-12-08', entries, SETTINGS, [copyOne])
+  assert.equal(targetCopy.length, 1)
+  assert.equal(targetCopy[0].id, 'c1')
+  assert.equal(targetCopy[0].shifted, true)
+  assert.equal(targetCopy[0].weekday, 2)
+  assert.equal(targetCopy[0].date, '2026-12-08')
+
+  const moveAll = normalizeShift({
+    mode: 'move',
+    sourceDate: '2026-12-07',
+    targetDate: '2026-12-09',
+    classIds: ['c1', 'c2']
+  })
+  const sourceMove = occurrencesOn('2026-12-07', entries, SETTINGS, [moveAll])
+  assert.equal(sourceMove.filter((item) => item.kind === 'class').length, 0)
+  const targetMove = occurrencesOn('2026-12-09', entries, SETTINGS, [moveAll])
+  assert.equal(targetMove.filter((item) => item.kind === 'class').length, 2)
+  assert.equal(targetMove[0].shiftMode, 'move')
+
+  assert.equal(
+    normalizeShift({
+      mode: 'move',
+      sourceDate: '2026-12-07',
+      targetDate: '2026-12-07',
+      classIds: ['c1']
+    }),
+    null
+  )
 })

@@ -144,6 +144,20 @@ const days = computed(() =>
 .is-today .month-day__num {
   color: $brand-deep;
 }
+.month-day__holiday {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: $color-error;
+  color: #fff;
+  font-size: 8px;
+  line-height: 1.45;
+  &.is-work {
+    background: $color-warning;
+  }
+}
 .month-day__dots {
   display: flex;
   align-items: center;

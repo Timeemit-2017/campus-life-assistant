@@ -18,12 +18,15 @@ import {
   findNextOccurrence,
   loadScheduleEntries,
   loadScheduleSettings,
+  loadScheduleShifts,
   makeId,
   normalizeEntry,
+  normalizeShift,
   occurrencesOn,
   reminderFor,
   saveScheduleEntries,
   saveScheduleSettings,
+  saveScheduleShifts,
   validateEntry
 } from '@/utils/schedule'
 import { mergeImportedEntries } from '@/utils/scheduleImport'
@@ -40,6 +43,7 @@ function withPlace(item) {
 export function useSchedule() {
   const settings = ref(loadScheduleSettings())
   const entries = ref(loadScheduleEntries())
+  const shifts = ref(loadScheduleShifts())
   const selectedDate = ref(dateKey(new Date()))
   const now = ref(new Date())
   let timer = null
@@ -53,14 +57,14 @@ export function useSchedule() {
 
   const weekOccurrences = computed(() =>
     dates.value.flatMap((key) =>
-      occurrencesOn(key, entries.value, settings.value).map((item) => withPlace(item))
+      occurrencesOn(key, entries.value, settings.value, shifts.value).map((item) => withPlace(item))
     )
   )
   const dayOccurrences = computed(() =>
-    occurrencesOn(selectedDate.value, entries.value, settings.value).map((item) => withPlace(item))
+    occurrencesOn(selectedDate.value, entries.value, settings.value, shifts.value).map((item) => withPlace(item))
   )
   const nextItem = computed(() => {
-    const item = findNextOccurrence(entries.value, settings.value, now.value)
+    const item = findNextOccurrence(entries.value, settings.value, now.value, 14, shifts.value)
     return withPlace(item)
   })
   const reminder = computed(() => reminderFor(nextItem.value, settings.value, now.value))
@@ -69,6 +73,7 @@ export function useSchedule() {
   function reload() {
     settings.value = loadScheduleSettings()
     entries.value = loadScheduleEntries()
+    shifts.value = loadScheduleShifts()
   }
 
   function persist(next) {
@@ -107,6 +112,47 @@ export function useSchedule() {
     const existing = new Set(entries.value.map((entry) => entry.id))
     const fresh = sample.filter((entry) => !existing.has(entry.id))
     return persist([...entries.value, ...fresh])
+  }
+
+  function addShift(payload) {
+    const shift = normalizeShift({
+      ...payload,
+      id: payload?.id || makeId('shift'),
+      createdAt: Date.now()
+    })
+    if (!shift) {
+      uni.showToast({ title: '调课信息不完整', icon: 'none' })
+      return false
+    }
+    const duplicate = shifts.value.some(
+      (item) =>
+        item.mode === shift.mode &&
+        item.sourceDate === shift.sourceDate &&
+        item.targetDate === shift.targetDate &&
+        item.classIds.length === shift.classIds.length &&
+        item.classIds.every((id) => shift.classIds.includes(id))
+    )
+    if (duplicate) {
+      uni.showToast({ title: '相同的调课记录已存在', icon: 'none' })
+      return false
+    }
+    const next = [...shifts.value, shift]
+    if (!saveScheduleShifts(next)) {
+      uni.showToast({ title: '调课保存失败，请重试', icon: 'none' })
+      return false
+    }
+    shifts.value = next
+    return true
+  }
+
+  function removeShift(id) {
+    const next = shifts.value.filter((item) => item.id !== id)
+    if (!saveScheduleShifts(next)) {
+      uni.showToast({ title: '撤销失败，请重试', icon: 'none' })
+      return false
+    }
+    shifts.value = next
+    return true
   }
 
   /**
@@ -149,6 +195,7 @@ export function useSchedule() {
     }
     settings.value = loadScheduleSettings()
     entries.value = loadScheduleEntries()
+    shifts.value = loadScheduleShifts()
     return true
   }
 
@@ -190,6 +237,7 @@ export function useSchedule() {
   return {
     settings,
     entries,
+    shifts,
     selectedDate,
     now,
     weekStart,
@@ -208,6 +256,8 @@ export function useSchedule() {
     remove,
     conflictsForDraft,
     fillSample,
+    addShift,
+    removeShift,
     importEntries,
     restoreBackup,
     updateSettings,

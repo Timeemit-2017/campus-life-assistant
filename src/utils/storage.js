@@ -9,6 +9,7 @@ export const STORAGE_KEYS = {
   SCHEDULE_ENTRIES: 'cla_schedule_entries',
   SCHEDULE_SETTINGS: 'cla_schedule_settings',
   SCHEDULE_FOCUS: 'cla_schedule_focus',
+  SCHEDULE_SHIFTS: 'cla_schedule_shifts',
   CLOUD_CLIENT_KEY: 'cla_cloud_client_key',
   QUICK_ACTION: 'cla_quick_action'
 }

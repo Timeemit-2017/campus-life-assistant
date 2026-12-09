@@ -65,7 +65,7 @@
         v-for="block in blocks"
         :key="block.id + block.date"
         class="plain-button class-block"
-        :class="{ 'is-ongoing': block.status.state === 'ongoing', 'is-ended': block.status.state === 'ended' }"
+        :class="{ 'is-ongoing': block.status.state === 'ongoing', 'is-ended': block.status.state === 'ended', 'is-shifted': block.shifted }"
         :style="block.style"
         :aria-label="block.title + ' ' + block.timeText"
         @tap.stop="selectBlock(block)"
@@ -257,12 +257,12 @@ function selectBlock(block) {
   bottom: 2px;
   padding: 0 2px;
   border-radius: 3px;
-  background: -error;
+  background: $color-error;
   color: #fff;
   font-size: 8px;
   line-height: 1.4;
   &.is-work {
-    background: -warning;
+    background: $color-warning;
   }
 }
 .day-head__count {
@@ -280,7 +280,7 @@ function selectBlock(block) {
   text-align: center;
   box-sizing: border-box;
   &.has-exam {
-    background: -error;
+    background: $color-error;
   }
 }
 .period-head {
@@ -352,6 +352,9 @@ function selectBlock(block) {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.class-block.is-shifted {
+  border-left-style: dashed;
 }
 .class-block.is-ended {
   opacity: 0.55;

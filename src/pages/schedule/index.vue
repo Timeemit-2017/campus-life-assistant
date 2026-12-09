@@ -239,6 +239,8 @@
         @edit="openEdit"
         @map="showOnMap"
         @navigate="navigate"
+        @shift-day="openShift(dayClassIds)"
+        @shift="openShiftForItem"
       />
     </template>
 
@@ -287,6 +289,8 @@
         @edit="openEdit"
         @map="showOnMap"
         @navigate="navigate"
+        @shift-day="openShift(dayClassIds)"
+        @shift="openShiftForItem"
       />
     </template>
 
@@ -406,6 +410,19 @@
       @close="importOpen = false"
     />
 
+    <ScheduleShiftPanel
+      v-if="shiftOpen"
+      :source-date="selectedDate"
+      :items="dayOccurrences"
+      :shifts="shifts"
+      :entries="entries"
+      :preset-ids="shiftPresetIds"
+      :now="now"
+      @apply="handleShift"
+      @remove="removeShift"
+      @close="shiftOpen = false"
+    />
+
     <AppTabBar current="schedule" />
   </view>
 </template>
@@ -420,6 +437,7 @@ import MonthCalendar from '@/components/schedule/MonthCalendar.vue'
 import ScheduleEditor from '@/components/schedule/ScheduleEditor.vue'
 import ScheduleSettingsPanel from '@/components/schedule/ScheduleSettingsPanel.vue'
 import ScheduleImportPanel from '@/components/schedule/ScheduleImportPanel.vue'
+import ScheduleShiftPanel from '@/components/schedule/ScheduleShiftPanel.vue'
 import { useSchedule } from '@/composables/useSchedule'
 import { findPlaceById } from '@/utils/xmuMapData'
 import {
@@ -447,6 +465,7 @@ import {
 const {
   settings,
   entries,
+  shifts,
   selectedDate,
   now,
   dates,
@@ -463,6 +482,8 @@ const {
   upsert,
   remove,
   fillSample,
+  addShift,
+  removeShift,
   importEntries,
   restoreBackup,
   updateSettings,
@@ -482,6 +503,8 @@ const editorMode = ref('create')
 const editorEntry = ref(null)
 const settingsOpen = ref(false)
 const importOpen = ref(false)
+const shiftOpen = ref(false)
+const shiftPresetIds = ref([])
 const dismissedReminder = ref('')
 const weekdayShort = WEEKDAY_SHORT
 
@@ -518,7 +541,7 @@ const monthLabelText = computed(() => monthLabel(monthAnchor.value))
 const monthCounts = computed(() => {
   const map = {}
   for (const key of monthDates.value) {
-    const items = occurrencesOn(key, entries.value, settings.value)
+    const items = occurrencesOn(key, entries.value, settings.value, shifts.value)
     map[key] = {
       class: items.filter((item) => item.kind === 'class').length,
       exam: items.filter((item) => item.kind === 'exam').length,
@@ -568,6 +591,33 @@ function handleSave(entry) {
   if (result.entry.date) selectDate(result.entry.date)
   uni.showToast({ title: '已保存', icon: 'success' })
 }
+const dayClassIds = computed(() =>
+  dayOccurrences.value.filter((item) => item.kind === 'class').map((item) => item.id)
+)
+
+function openShift(presetIds = []) {
+  const ids = presetIds.length ? presetIds : dayClassIds.value
+  if (!ids.length) {
+    uni.showToast({ title: '当前日期没有可调课程', icon: 'none' })
+    return
+  }
+  shiftPresetIds.value = ids
+  shiftOpen.value = true
+}
+function openShiftForItem(item) {
+  openShift([item.id])
+}
+function handleShift({ mode, sourceDate, targetDate, classIds }) {
+  if (!addShift({ mode, sourceDate, targetDate, classIds })) return
+  shiftOpen.value = false
+  selectDate(targetDate)
+  viewMode.value = 'week'
+  uni.showToast({
+    title: `${mode === 'move' ? '移动' : '复制'} ${classIds.length} 门课程`,
+    icon: 'success'
+  })
+}
+
 function openExtra(item) {
   selectDate(item.date)
   openEdit(item)

@@ -236,6 +236,18 @@
         </template>
 
         <view class="field">
+          <text class="field__label">提前提醒（分钟）</text>
+          <input
+            v-model.number="draft.reminderMinutes"
+            class="field__input"
+            name="schedule-reminder"
+            type="number"
+            placeholder="留空使用默认：课程/考试 30，活动 15"
+          />
+          <text class="field__hint">填 0 表示不提醒；考试仍会额外提前一天提醒。</text>
+        </view>
+
+        <view class="field">
           <text class="field__label">备注（可选）</text>
           <textarea
             v-model="draft.note"

@@ -7,6 +7,7 @@
  * - 只备份课表与设置，不包含教务账号密码或账单等敏感数据。
  */
 import { STORAGE_KEYS, getStorage, setStorage } from './storage.js'
+import { loadAccount } from './account.js'
 
 const FUNCTION_NAME = 'schedule-backup'
 
@@ -15,6 +16,8 @@ export function cloudAvailable() {
 }
 
 export function getCloudClientKey() {
+  const account = loadAccount()
+  if (account?.userId) return account.userId
   const saved = getStorage(STORAGE_KEYS.CLOUD_CLIENT_KEY, '')
   if (saved) return saved
   const key = `device_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`

@@ -9,7 +9,7 @@
 - **首页概览**：汇总本月支出/结余、月度预算进度、进行中投递与简历评分，提供记一笔、跨校区校车、简历美化、新增投递等快捷入口。
 - **生活记账**：支持分类收支录入、按月切换账单、月度预算设置、支出分类占比与文本账单导出。
 - **校园导航**：内置厦门大学思明（446 处）与翔安（211 处）双校区 SVG 矢量底图与楼栋清单，支持片区/分类筛选、别名搜索（如“国光11”）、收藏、实时定位投影、校车通知与高德/系统地图步行导航。
-- **日程课表**：支持周课表格、当日清单、课程/考试/活动录入、冲突检测、到点提醒、学期周次与节次时间校正；可从教务系统复制/导入 CSV、TSV、HTML、JSON、ICS 课表；考试安排支持 CSV/ICS/JSON 单独导入或脚本导出，并自动匹配校园 POI。日程会同步到地图图层，首页展示「下一节课」并直达导航；支持周课表、月历、法定节假日/调休标记、单门/整天调课与出行时间建议；开学时间可按校历自动读取或手动覆盖。
+- **日程课表**：支持周课表格、当日清单、课程/考试/活动录入、冲突检测、到点提醒、学期周次与节次时间校正；可从教务系统复制/导入 CSV、TSV、HTML、JSON、ICS 课表；考试安排支持 CSV/ICS/JSON 单独导入或脚本导出，并自动匹配校园 POI。日程会同步到地图图层，首页展示「下一节课」并直达导航；支持周课表、月历、法定节假日/调休标记、单门/整天调课与出行时间建议；开学时间可按校历自动读取或手动覆盖；每个日程可单独设提醒时间，H5 支持浏览器通知；微信小程序可登录并云备份。
 - **简历与投递**：支持 3 套 A4 排版模板、实时分页预览与 PDF 导出（H5 端浏览器打印另存为 PDF，小程序端生成图片版 PDF）、内容规则诊断与求职投递状态看板。
 
 ## 技术栈
@@ -20,7 +20,7 @@
 | Vue | `3.4.21` |
 | Vite | `5.2.8`（uni-app 插件锁定的 peer 版本，不要自行升级） |
 | CLI | `@dcloudio/vite-plugin-uni` |
-| uniCloud | 可选：`uniCloud-aliyun` 云函数 `schedule-backup`，用于课表云备份/恢复 |
+| uniCloud | 可选：`uniCloud-aliyun` 云函数 `schedule-backup`（课表云备份）与 `user-login`（微信小程序登录） |
 
 > 所有 `@dcloudio/*` 包必须保持**同一构建号**，混用不同版本会编译报错。
 
@@ -83,9 +83,9 @@ npm run dev:mp-weixin
 │   ├── composables/             # 页面状态与定位/地图/日程交互逻辑
 │   ├── data/campus/             # 思明/翔安校区地点与矢量映射数据
 │   ├── static/                  # 图标、插画、校区底图与开源署名许可
-│   └── utils/                   # 本地存储、统计、日程/导入解析、排版导出与地图计算
+│   └── utils/                   # 本地存储、账号、提醒、统计、日程/导入解析、排版导出与地图计算
 ├── tests/                       # node:test 单元测试（节次、周次、导入、冲突、提醒）
-├── uniCloud-aliyun/             # 可选云函数与数据库 schema（课表备份）
+├── uniCloud-aliyun/             # 可选云函数与数据库 schema（课表备份、微信登录）
 └── dist/                        # 构建产物，已忽略不入库
 ```
 
@@ -94,7 +94,7 @@ npm run dev:mp-weixin
 - `src/manifest.json` 的 `appid`：DCloud AppID，留空也能跑 H5 与小程序，申请后填入。
 - `src/manifest.json` 的 `mp-weixin.appid`：填微信小程序 AppID；本地调试可留空并用开发者工具的测试号。
 - **AppSecret 等密钥不要写进任何前端文件**，小程序包可被反编译，只放云函数环境变量或服务端。
-- **uniCloud（可选）**：在 HBuilderX 中关联云空间，上传 `uniCloud-aliyun/cloudfunctions/schedule-backup` 并创建 `schedule_snapshots` 集合；未配置时日程页会给出提示，不影响本地使用。详见 [日程与导入说明](docs/SCHEDULE.md)。
+- **uniCloud（可选）**：在 HBuilderX 中关联云空间，上传 `uniCloud-aliyun/cloudfunctions/schedule-backup` 与 `user-login`，创建 `schedule_snapshots`、`users` 集合；`user-login` 需配置环境变量 `WX_APPID`、`WX_SECRET`。未配置时日程页会提示，不影响本地使用。详见 [日程与导入说明](docs/SCHEDULE.md)。
 
 ## 开发规范
 

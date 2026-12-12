@@ -208,6 +208,51 @@
         </view>
 
         <view class="settings-block">
+          <text class="settings-block__title">账号</text>
+          <view class="account-row">
+            <view class="account-avatar">{{ accountInitial }}</view>
+            <view class="account-main">
+              <text class="account-name">{{ account.nickname }}</text>
+              <text class="account-meta">{{ account.provider === 'wechat' ? '微信账号 · 可跨设备云恢复' : '本地账号 · 云备份使用此 ID' }}</text>
+            </view>
+            <button
+              class="settings-link"
+              @tap="editNickname"
+            >
+              改名
+            </button>
+          </view>
+          <!-- #ifdef MP-WEIXIN -->
+          <button
+            v-if="account.provider !== 'wechat'"
+            class="settings-cloud__btn"
+            @tap="wechatLogin"
+          >
+            微信登录
+          </button>
+          <!-- #endif -->
+          <!-- #ifndef MP-WEIXIN -->
+          <text class="settings-note">当前端使用本地账号；微信小程序端可微信登录并跨设备恢复。</text>
+          <!-- #endif -->
+        </view>
+
+        <view class="settings-block">
+          <text class="settings-block__title">提醒权限</text>
+          <text class="settings-note">
+            每个日程可在编辑器中单独设置提前分钟。H5 开启浏览器通知后，日程页或标签页在后台时也可提示。
+          </text>
+          <button
+            class="settings-cloud__btn"
+            @tap="enableNotifications"
+          >
+            {{ notificationState === 'granted' ? '浏览器通知已开启' : notificationState === 'denied' ? '通知被拒绝，点击重试' : notificationState === 'unsupported' ? '当前端不支持浏览器通知' : '开启浏览器通知' }}
+          </button>
+          <text class="settings-note">
+            微信小程序关闭后需要订阅消息模板与 uniCloud 定时云函数；当前版本为前台/标签页提醒，不会假装后台推送。
+          </text>
+        </view>
+
+        <view class="settings-block">
           <text class="settings-block__title">云端备份（uniCloud）</text>
           <text class="settings-note">
             备份课表与学期设置到 uniCloud；未关联云空间时会提示失败，不影响本地数据。
@@ -271,6 +316,8 @@ import {
   timeToMinutes
 } from '@/utils/xmuSchedule'
 import { backupSchedule, cloudAvailable, restoreSchedule } from '@/utils/scheduleCloud'
+import { notificationPermission, requestNotificationPermission } from '@/utils/reminders'
+import { ensureAccount, loadAccount, loginWithWechat, updateNickname } from '@/utils/account'
 
 const props = defineProps({
   settings: { type: Object, default: () => createDefaultSettings() },
@@ -313,6 +360,9 @@ const manualWeekHint = computed(() => {
   return key ? formatDateWithWeekday(startOfWeek(key)) : '未设置'
 })
 
+const account = ref(ensureAccount())
+const accountInitial = computed(() => (account.value.nickname || '本').slice(0, 1))
+const notificationState = ref(notificationPermission())
 const cloudReady = cloudAvailable()
 const cloudBusy = ref(false)
 const cloudMessage = ref('')
@@ -331,6 +381,36 @@ function settingsPayload() {
     quietHours: { ...draft.quietHours }
   }
 }
+async function editNickname() {
+  uni.showModal({
+    title: '修改昵称',
+    editable: true,
+    placeholderText: account.value.nickname,
+    success: (result) => {
+      if (!result.confirm) return
+      account.value = updateNickname(result.content)
+    }
+  })
+}
+
+async function wechatLogin() {
+  try {
+    await loginWithWechat()
+    account.value = loadAccount() || ensureAccount()
+    uni.showToast({ title: '微信登录成功', icon: 'success' })
+  } catch (error) {
+    uni.showToast({ title: error.message, icon: 'none', duration: 3000 })
+  }
+}
+
+async function enableNotifications() {
+  const result = await requestNotificationPermission()
+  notificationState.value = result === 'granted' ? 'granted' : result === 'denied' ? 'denied' : 'unsupported'
+  if (result === 'granted') uni.showToast({ title: '浏览器通知已开启', icon: 'success' })
+  else if (result === 'denied') uni.showToast({ title: '通知被拒绝，请在浏览器设置中开启', icon: 'none' })
+  else uni.showToast({ title: '当前端不支持浏览器通知', icon: 'none' })
+}
+
 async function backupToCloud() {
   if (cloudBusy.value) return
   cloudBusy.value = true
@@ -495,6 +575,39 @@ function save() {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
+}
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.account-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: $brand-color;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.account-main {
+  flex: 1;
+  min-width: 0;
+}
+.account-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 750;
+}
+.account-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: $color-text-secondary;
 }
 .term-mode {
   display: flex;

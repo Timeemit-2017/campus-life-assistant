@@ -1,4 +1,13 @@
 <script>
+import { runReminderCheck } from '@/utils/reminders'
+
+let reminderTimer = null
+function checkReminders() {
+  try {
+    runReminderCheck()
+  } catch {}
+}
+
 function hideNativeTabBar() {
   uni.hideTabBar({ animation: false, fail() {} })
 }
@@ -21,8 +30,13 @@ export default {
   onLaunch() {
     hideNativeTabBar()
     bindH5ButtonKeys()
+    checkReminders()
+    if (!reminderTimer) reminderTimer = setInterval(checkReminders, 30000)
   },
-  onShow: hideNativeTabBar
+  onShow() {
+    hideNativeTabBar()
+    checkReminders()
+  }
 }
 </script>
 

@@ -69,6 +69,9 @@ function sanitizeEntries(input) {
         placeName: text(entry.placeName, 120),
         campus: ['siming', 'xiangan'].includes(entry.campus) ? entry.campus : '',
         note: text(entry.note, 200),
+        reminderMinutes: Number.isFinite(Number(entry.reminderMinutes))
+          ? Math.min(240, Math.max(0, Math.round(Number(entry.reminderMinutes))))
+          : null,
         color: text(entry.color, 16)
       }
       if (item.kind === 'class') {

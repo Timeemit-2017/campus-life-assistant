@@ -462,6 +462,7 @@ import {
 import { parseIcsImport } from '../src/utils/ics.js'
 import { walkingEstimate } from '../src/utils/map.js'
 import { holidayFor, isHoliday, isMakeupWorkday } from '../src/utils/holidays.js'
+import { collectDueReminders, reminderOffsets } from '../src/utils/reminders.js'
 
 test('教务课表 CSV 能按表头解析为课程条目', () => {
   const result = parseScheduleImport(IMPORT_SAMPLE)
@@ -1012,4 +1013,24 @@ test('调课支持复制/移动单门课程与整天课程', () => {
     }),
     null
   )
+})
+
+test('日程提醒支持单项提前时间与考试一天提醒', () => {
+  const event = {
+    id: 'v1',
+    kind: 'event',
+    title: '社团例会',
+    date: '2026-12-09',
+    startTime: '10:00',
+    endTime: '11:00',
+    reminderMinutes: 15,
+    locationText: '德旺图书馆'
+  }
+  const due = collectDueReminders([event], SETTINGS, [], new Date('2026-12-09T09:45:00'))
+  assert.equal(due.length, 1)
+  assert.equal(due[0].title, '活动提醒')
+  assert.equal(due[0].minutes, 15)
+
+  assert.deepEqual(reminderOffsets({ kind: 'exam', reminderMinutes: null }, SETTINGS), [30, 1440])
+  assert.deepEqual(reminderOffsets({ kind: 'event', reminderMinutes: 0 }, SETTINGS), [])
 })

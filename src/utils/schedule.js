@@ -175,6 +175,9 @@ export function normalizeEntry(raw) {
     placeName: String(raw.placeName || ''),
     campus: raw.campus === 'xiangan' ? 'xiangan' : raw.campus === 'siming' ? 'siming' : '',
     note: String(raw.note || '').trim(),
+    reminderMinutes: Number.isFinite(Number(raw.reminderMinutes))
+      ? Math.min(240, Math.max(0, Math.round(Number(raw.reminderMinutes))))
+      : null,
     color: EVENT_COLORS.includes(raw.color) ? raw.color : '',
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Date.now()
@@ -603,8 +606,16 @@ export function reminderFor(item, settings, now = new Date()) {
   const status = item.status || occurrenceStatus(item, now)
   if (status.state !== 'upcoming') return null
   const minutes = settings?.reminderMinutes || {}
-  const threshold =
-    item.kind === 'exam' ? Math.max(1440, Number(minutes.exam) || 0) : Number(minutes[item.kind]) || 0
+  const custom = Number(item.reminderMinutes)
+  const hasCustom =
+    item.reminderMinutes !== null &&
+    item.reminderMinutes !== undefined &&
+    Number.isFinite(custom)
+  const threshold = hasCustom && custom >= 0
+    ? custom
+    : item.kind === 'exam'
+      ? Math.max(1440, Number(minutes.exam) || 0)
+      : Number(minutes[item.kind]) || 0
   if (!threshold || status.minutesUntil > threshold) return null
   const nowMinutes = now.getHours() * 60 + now.getMinutes()
   if (isQuietTime(nowMinutes, settings?.quietHours)) return null

@@ -179,6 +179,9 @@ export function normalizeEntry(raw) {
       ? Math.min(240, Math.max(0, Math.round(Number(raw.reminderMinutes))))
       : null,
     color: EVENT_COLORS.includes(raw.color) ? raw.color : '',
+    completedDates: Array.isArray(raw.completedDates)
+      ? [...new Set(raw.completedDates.filter((key) => isValidDateKey(key)))]
+      : [],
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Date.now()
   }

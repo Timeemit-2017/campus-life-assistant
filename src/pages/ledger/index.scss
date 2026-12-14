@@ -385,3 +385,43 @@ button {
     font-weight: 700;
   }
 }
+
+/* 地图选点带入的地点标签 */
+.place-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 12rpx 18rpx;
+  border-radius: $radius-sm;
+  background: $brand-color-light;
+
+  &__body {
+    display: flex;
+    align-items: center;
+    gap: 10rpx;
+    min-width: 0;
+  }
+  &__label {
+    padding: 2rpx 10rpx;
+    border-radius: 999rpx;
+    background: $brand-color;
+    color: #ffffff;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  &__name {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $brand-deep;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__clear {
+    flex-shrink: 0;
+    font-size: $font-size-xs;
+    color: $color-text-secondary;
+  }
+}

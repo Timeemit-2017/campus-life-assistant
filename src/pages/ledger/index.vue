@@ -131,6 +131,21 @@
             @confirm="submitRecord"
           />
         </view>
+        <view
+          v-if="form.place"
+          class="place-chip"
+        >
+          <view class="place-chip__body">
+            <text class="place-chip__label">地图选点</text>
+            <text class="place-chip__name">{{ form.place.name || '未命名地点' }}</text>
+          </view>
+          <button
+            class="plain-button place-chip__clear"
+            @tap="clearPlace"
+          >
+            清除
+          </button>
+        </view>
         <button
           class="submit-btn"
           @tap="submitRecord"
@@ -233,7 +248,8 @@
             <view class="bill-item__text">
               <text class="bill-item__cat">{{ item.category }}</text>
               <text class="bill-item__meta">
-                {{ item.date }}{{ item.note ? ' · ' + item.note : '' }}
+                {{ item.date }}{{ item.note ? ' · ' + item.note : ''
+                }}{{ item.place?.name ? ' · 📍' + item.place.name : '' }}
               </text>
             </view>
           </view>
@@ -277,6 +293,8 @@ const {
   summary,
   filteredList,
   budgetStatusClass,
+  applyLedgerDraft,
+  clearPlace,
   reloadLedger,
   switchType,
   shiftMonth,
@@ -291,10 +309,13 @@ const amountFocus = ref(false)
 let lastSeenToday = getTodayStr()
 onShow(async () => {
   const today = getTodayStr()
+  const hasDraft = applyLedgerDraft()
+  // 必须无条件消费一次，否则短路求值会把跳转意图留在存储里，下次进页重复滚动
+  const quickAction = consumeQuickAction('ledger')
   if (form.date === lastSeenToday && !form.amount && !form.note) form.date = today
   lastSeenToday = today
   reloadLedger()
-  if (consumeQuickAction('ledger') === 'record') {
+  if (hasDraft || quickAction === 'record') {
     amountFocus.value = false
     await nextTick()
     uni.pageScrollTo({ selector: '#record-form', duration: 200 })

@@ -1,7 +1,7 @@
 <template>
   <view
     class="navigation-screen"
-    :class="{ 'sheet-expanded': expanded }"
+    :class="{ 'has-schedule-rail': showSchedule && scheduleCards.length > 0 }"
   >
     <view class="map-stage">
       <CampusAtlas
@@ -18,8 +18,9 @@
         :initial-point="overviewPoint"
         :overlay-pins="schedulePins"
         :selected-overlay-id="activeScheduleId"
-        @select="selectPlace"
+        @select="onPlacePinTap"
         @select-overlay="openSchedulePin"
+        @tap-blank="onBlankTap"
         @interact="following = false"
         @zoom-change="zoomLevel = $event"
       />
@@ -61,15 +62,20 @@
       @toggle-schedule="toggleSchedule"
     />
     <view
-      v-if="activeSchedule"
-      class="map-schedule-slot"
+      v-if="showSchedule && scheduleCards.length"
+      class="map-schedule-rail"
     >
       <MapScheduleCard
-        :item="activeSchedule"
+        v-for="item in scheduleCards"
+        :key="item.id"
+        :item="item"
         :now="scheduleNow"
+        :collapsed="item.id !== activeScheduleId"
+        @expand="openSchedulePin(item)"
         @close="activeScheduleId = ''"
-        @navigate="navigateScheduleItem(activeSchedule)"
-        @show-place="showSchedulePlace(activeSchedule)"
+        @navigate="navigateScheduleItem(item)"
+        @show-place="showSchedulePlace(item)"
+        @complete="completeScheduleItem(item)"
       />
     </view>
     <view
@@ -111,53 +117,15 @@
         重新定位
       </MapButton>
     </view>
-    <view
-      class="destination-sheet"
-      :class="{ 'is-detail': panel === 'detail', 'is-route': panel === 'route' }"
-    >
-      <MapButton
-        class="sheet-grip"
-        :label="expanded ? '收起地点面板' : '展开地点面板'"
-        @activate="expanded = !expanded"
-      >
-        <view />
-      </MapButton>
-      <MapRoutePanel
-        v-if="panel === 'route' && activePlace"
-        :place="activePlace"
-        :position="position"
-        :distance="distanceTo(activePlace)"
-        @back="panel = 'detail'"
-        @locate="locate"
-        @navigate="navigateTo"
-      />
-      <MapPlaceDetails
-        v-else-if="panel === 'detail' && activePlace"
-        v-model:aliases="aliases"
-        :place="activePlace"
-        :position="position"
-        :distance="distanceTo(activePlace)"
-        :favorite="favorites.includes(activePlace.id)"
-        @close="closeDetail"
-        @favorite="toggleFavorite"
-        @route="openRoute"
-      />
+    <!-- <view class="destination-sheet">
       <MapPlaceBrowser
-        v-else
-        v-model:expanded="expanded"
-        v-model:zone="zone"
-        :places="filteredPlaces"
-        :title="resultTitle"
-        :selected-id="selectedId"
-        :category="category"
-        :keyword="keyword"
-        :zones="zones"
-        :favorites="favorites"
-        :position="position"
-        @select="selectPlace"
-        @reset="resetFilters"
+        :items="dayOccurrences"
+        :now="scheduleNow"
+        :selected-id="activeScheduleId"
+        :day-label="scheduleDayLabel"
+        @select="openSchedulePin"
       />
-    </view>
+    </view> -->
     <view class="map-attribution">
       <text>厦大校园矢量图</text>
       <!-- #ifdef H5 -->
@@ -180,6 +148,38 @@
       <text>© OpenStreetMap contributors</text>
       <!-- #endif -->
     </view>
+    <MapPlaceActionSheet
+      :open="Boolean(pinAction)"
+      :place="pinAction?.place || null"
+      :coords="pinAction?.coords || null"
+      :campus-name="meta.name"
+      :position="position"
+      :distance="pinDistance"
+      :favorited="pinFavorited"
+      :anchor="pinAction"
+      @close="closePinAction"
+      @toggle-favorite="togglePinFavorite"
+      @locate="locate"
+      @quick-save-ledger="saveQuickLedger"
+      @detail-ledger="openLedgerDetail"
+      @quick-save-schedule="saveQuickSchedule"
+      @detail-schedule="openScheduleDetail"
+      @navigate="navigateFromPin"
+    />
+    <view
+      v-if="editorOpen && editorEntry"
+      class="pin-editor-layer"
+    >
+      <ScheduleEditor
+        :entry="editorEntry"
+        :settings="scheduleSettings"
+        :entries="scheduleEntries"
+        :mode="editorMode"
+        @save="handleScheduleSave"
+        @close="editorOpen = false"
+        @delete="editorOpen = false"
+      />
+    </view>
     <AppTabBar current="map" />
   </view>
 </template>
@@ -192,9 +192,9 @@ import CampusAtlas from '@/components/CampusAtlas.vue'
 import MapButton from '@/components/MapButton.vue'
 import MapOverlayControls from '@/components/map/MapOverlayControls.vue'
 import MapPlaceBrowser from '@/components/map/MapPlaceBrowser.vue'
-import MapPlaceDetails from '@/components/map/MapPlaceDetails.vue'
-import MapRoutePanel from '@/components/map/MapRoutePanel.vue'
 import MapScheduleCard from '@/components/map/MapScheduleCard.vue'
+import MapPlaceActionSheet from '@/components/map/MapPlaceActionSheet.vue'
+import ScheduleEditor from '@/components/schedule/ScheduleEditor.vue'
 import {
   STORAGE_KEYS,
   consumeQuickAction,
@@ -203,12 +203,22 @@ import {
   removeStorage
 } from '@/utils/storage'
 import { CAMPUS_META, calcDistanceText } from '@/utils/xmuMapData'
-import { hasMapCoordinates, locationOnVectorMap, openPlaceNavigation } from '@/utils/map'
+import { hasMapCoordinates, locationOnVectorMap, openPlaceNavigation, nearestPlace, vectorMapToLatLng } from '@/utils/map'
+import {
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
+  getTodayStr,
+  isValidDate,
+  loadLedgerRecords,
+  parseAmount,
+  saveLedgerRecords
+} from '@/utils/ledger'
 import { SHUTTLE_URL } from '@/utils/mapPresentation'
 import { useCampusLocation } from '@/composables/useCampusLocation'
 import { readStoredCampus, useMapPlaces } from '@/composables/useMapPlaces'
 import { useSchedule } from '@/composables/useSchedule'
-import { findNextOccurrence, kindMeta, occurrenceStatus, occurrencesOn } from '@/utils/schedule'
+import { createEntry, findNextOccurrence, kindMeta, occurrenceStatus, occurrencesOn } from '@/utils/schedule'
+import { dateKey } from '@/utils/xmuSchedule'
 
 const {
   position,
@@ -224,11 +234,8 @@ const {
   campusPlaces,
   keyword,
   category,
-  zone,
-  zones,
   favorites,
   filteredPlaces,
-  resultTitle,
   clearFilters,
   toggleFavorite
 } = useMapPlaces()
@@ -236,12 +243,14 @@ const {
   entries: scheduleEntries,
   settings: scheduleSettings,
   now: scheduleNow,
+  dayLabel: scheduleDayLabel,
   dayOccurrences,
   nextItem: nextScheduleItem,
   reload: reloadSchedule,
   selectDate: selectScheduleDate,
   startClock: startScheduleClock,
-  stopClock: stopScheduleClock
+  stopClock: stopScheduleClock,
+  upsert: upsertSchedule
 } = useSchedule()
 const atlas = ref(null)
 const selectedId = ref(null)
@@ -249,10 +258,11 @@ const overlay = ref('')
 const labels = ref(true)
 const nativeMap = ref(false)
 const showSchedule = ref(true)
+const pinAction = ref(null)
+const editorOpen = ref(false)
+const editorEntry = ref(null)
+const editorMode = ref('create')
 const activeScheduleId = ref('')
-const aliases = ref(false)
-const expanded = ref(false)
-const panel = ref('browser')
 const following = ref(false)
 const zoomLevel = ref(1.65)
 const desktop = ref(uni.getSystemInfoSync().windowWidth >= 900)
@@ -334,14 +344,58 @@ const schedulePins = computed(() => {
 const activeSchedule = computed(
   () => dayOccurrences.value.find((item) => item.id === activeScheduleId.value) || null
 )
+const SCHEDULE_CARD_LIMIT = 3
+const isScheduleCompleted = (item) =>
+  Boolean(item?.completed) ||
+  (Array.isArray(item?.completedDates) && item.completedDates.includes(item.date))
+const byScheduleTime = (a, b) =>
+  (a.startMinutes ?? 0) - (b.startMinutes ?? 0) ||
+  (a.endMinutes ?? 0) - (b.endMinutes ?? 0)
+/** 常态展示距离当前时间最近的几项未完成、未过期日程，再按时间从早到晚排列。 */
+const nearbySchedules = computed(() => {
+  if (!showSchedule.value) return []
+  const now = scheduleNow.value instanceof Date ? scheduleNow.value : new Date(scheduleNow.value)
+  return dayOccurrences.value
+    .filter((item) => {
+      if (isScheduleCompleted(item)) return false
+      return occurrenceStatus(item, now).state !== 'ended'
+    })
+    .map((item) => {
+      const status = occurrenceStatus(item, now)
+      return {
+        item,
+        group: status.state === 'ongoing' ? 0 : 1,
+        distance: status.state === 'ongoing' ? 0 : status.minutesUntil
+      }
+    })
+    .sort((a, b) => a.group - b.group || a.distance - b.distance)
+    .slice(0, SCHEDULE_CARD_LIMIT)
+    .map((entry) => entry.item)
+    .sort(byScheduleTime)
+})
+const scheduleCards = computed(() => {
+  if (!showSchedule.value) return []
+  const list = [...nearbySchedules.value]
+  const active = activeSchedule.value
+  if (
+    active &&
+    !isScheduleCompleted(active) &&
+    occurrenceStatus(active, scheduleNow.value).state !== 'ended' &&
+    !list.some((item) => item.id === active.id)
+  ) {
+    if (list.length >= SCHEDULE_CARD_LIMIT) list.pop()
+    list.push(active)
+  }
+  return list.sort(byScheduleTime)
+})
 const distanceTo = (place) =>
   position.value && hasMapCoordinates(place)
     ? calcDistanceText(position.value.lat, position.value.lng, place.lat, place.lng)
     : ''
 
 function openSearch() {
-  panel.value = 'browser'
-  expanded.value = true
+  overlay.value = ''
+  pinAction.value = null
 }
 
 function toggleOverlay(name) {
@@ -370,9 +424,7 @@ function measureSheet() {
         sheetInset.value = bottom
         topInset.value = top
         nextTick(() => {
-          if (panel.value === 'route')
-            atlas.value?.fitPoints([activePlace.value, mapLocation.value])
-          else if (following.value && mapLocation.value) atlas.value?.focus(mapLocation.value)
+          if (following.value && mapLocation.value) atlas.value?.focus(mapLocation.value)
           else if (activePlace.value) atlas.value?.focus(activePlace.value)
         })
       })
@@ -380,22 +432,19 @@ function measureSheet() {
 }
 watch(
   [
-    panel,
-    expanded,
     activePlace,
-    aliases,
     desktop,
     locationHeadline,
     locationDetail,
-    () => filteredPlaces.value.length
+    () => filteredPlaces.value.length,
+    () => dayOccurrences.value.length
   ],
   measureSheet
 )
 
-watch([keyword, category, zone], () => {
+watch([keyword, category], () => {
   clearSelection()
   if (keyword.value) {
-    expanded.value = true
     nextTick(() => {
       const place = filteredPlaces.value[0]
       if (place) {
@@ -433,13 +482,13 @@ onShow(() => {
   const savedCampus = readStoredCampus()
   if (savedCampus !== campus.value) applyCampus(savedCampus)
   reloadSchedule()
+  selectScheduleDate(dateKey(new Date()))
   startScheduleClock()
   const action = consumeQuickAction('map')
   if (action === 'shuttle') overlay.value = 'shuttle'
   if (action === 'schedule') showSchedule.value = true
   if (action === 'places') {
     category.value = '全部'
-    zone.value = '全部片区'
     keyword.value = String(getStorage(STORAGE_KEYS.MAP_SEARCH, ''))
     removeStorage(STORAGE_KEYS.MAP_SEARCH)
     nextTick(() => {
@@ -496,7 +545,6 @@ function applyCampus(key) {
   Object.assign(mapCenter, CAMPUS_META[key])
   clearFilters()
   clearSelection()
-  expanded.value = false
   following.value = false
   activeScheduleId.value = ''
 }
@@ -520,37 +568,42 @@ function switchToLocationCampus() {
 function setCategory(cat) {
   category.value = category.value === cat ? '全部' : cat
   overlay.value = ''
-  expanded.value = true
   following.value = false
-}
-function resetFilters() {
-  clearFilters()
-  clearSelection()
-  showOverview()
 }
 function clearSelection() {
   selectedId.value = null
-  panel.value = 'browser'
-  aliases.value = false
+  pinAction.value = null
+}
+/** 用给定锚点（或地点在当前地图上的位置）打开对应地点的操作气泡。 */
+function openPlaceBubble(place, anchor = null) {
+  if (!place) return
+  const point =
+    Number.isFinite(place.x) && Number.isFinite(place.y)
+      ? { nx: place.x, ny: place.y }
+      : null
+  pinAction.value = {
+    ...(anchor || {}),
+    place,
+    coords: hasMapCoordinates(place)
+      ? { lat: place.lat, lng: place.lng }
+      : point
+        ? vectorMapToLatLng(point, meta.value.bounds)
+        : null
+  }
 }
 function selectPlace(place) {
+  if (!place) return
   selectedId.value = place.id
-  panel.value = 'detail'
-  expanded.value = false
-  aliases.value = false
   overlay.value = ''
   following.value = false
-  nextTick(() => atlas.value?.focus(place))
-}
-function closeDetail() {
-  clearSelection()
-  expanded.value = Boolean(keyword.value)
-}
-function openRoute() {
-  panel.value = 'route'
-  expanded.value = false
-  following.value = false
-  nextTick(() => atlas.value?.fitPoints([activePlace.value, mapLocation.value]))
+  nextTick(() => {
+    if (!nativeMap.value) atlas.value?.focus(place)
+    const anchor =
+      !nativeMap.value && Number.isFinite(place.x) && Number.isFinite(place.y)
+        ? atlas.value?.anchorForPoint(place)
+        : null
+    openPlaceBubble(place, anchor)
+  })
 }
 function showOverview() {
   following.value = false
@@ -588,6 +641,22 @@ function showSchedulePlace(item) {
   if (item.place.campus && item.place.campus !== campus.value) switchCampus(item.place.campus)
   nextTick(() => selectPlace(item.place))
 }
+function completeScheduleItem(item) {
+  if (!item) return
+  const entry = scheduleEntries.value.find((row) => row.id === item.id)
+  if (!entry) return
+  const date = item.date || entry.date
+  if (!date) return
+  const completedDates = [...new Set([...(entry.completedDates || []), date])]
+  const result = upsertSchedule({ ...entry, completedDates, updatedAt: Date.now() })
+  if (!result.ok) {
+    uni.showToast({ title: result.errors?.[0] || '标记失败', icon: 'none' })
+    return
+  }
+  activeScheduleId.value = ''
+  uni.showToast({ title: '已标记完成', icon: 'success' })
+  reloadSchedule()
+}
 function navigateScheduleItem(item) {
   if (!item?.place) {
     uni.showToast({ title: '该日程未匹配到校园地点', icon: 'none' })
@@ -619,17 +688,230 @@ function stopLocation() {
   following.value = false
   stopTracking()
 }
-function navigateTo(place) {
-  if (!hasMapCoordinates(place))
-    return uni.setClipboardData({ data: `厦门大学${meta.value.name} ${place.name}` })
-  uni.openLocation({
-    latitude: place.lat,
-    longitude: place.lng,
-    name: `厦门大学·${place.name}`,
-    address: meta.value.name,
-    fail: () => uni.showToast({ title: '地图打开失败，请检查地图权限', icon: 'none' })
+function closePinAction() {
+  pinAction.value = null
+  selectedId.value = null
+  activeScheduleId.value = ''
+}
+/** 点击地图空白处：匹配最近地点，弹出"收藏 / 记账 / 日程 / 导航"操作层。 */
+function onBlankTap(payload) {
+  // 打开日程卡时点击空白处只关闭日程卡，不弹出气泡
+  if (activeScheduleId.value) {
+    activeScheduleId.value = ''
+    selectedId.value = null
+    pinAction.value = null
+    return
+  }
+  // 点击空白处时取消地点/日程圆点的高亮
+  selectedId.value = null
+  activeScheduleId.value = ''
+  const match = nearestPlace(campusPlaces.value, payload.nx, payload.ny)
+  pinAction.value = {
+    ...payload,
+    place: match?.place || null,
+    coords: vectorMapToLatLng(payload, meta.value.bounds)
+  }
+}
+
+/** 点击地点圆点：同样弹出操作气泡，而不是打开底部地点详情。 */
+function onPlacePinTap(place, anchor) {
+  if (!place) return
+  selectedId.value = place.id
+  following.value = false
+  pinAction.value = {
+    ...anchor,
+    place,
+    coords: hasMapCoordinates(place)
+      ? { lat: place.lat, lng: place.lng }
+      : vectorMapToLatLng({ nx: place.x, ny: place.y }, meta.value.bounds)
+  }
+}
+
+const pinFavorited = computed(() =>
+  pinAction.value?.place ? favorites.value.includes(pinAction.value.place.id) : false
+)
+
+const pinDistance = computed(() => {
+  const action = pinAction.value
+  if (!action || !position.value) return ''
+  if (action.place && hasMapCoordinates(action.place)) return distanceTo(action.place)
+  if (
+    Number.isFinite(action.coords?.lat) &&
+    Number.isFinite(action.coords?.lng)
+  ) {
+    return calcDistanceText(
+      position.value.lat,
+      position.value.lng,
+      action.coords.lat,
+      action.coords.lng
+    )
+  }
+  return ''
+})
+
+function togglePinFavorite() {
+  const place = pinAction.value?.place
+  if (!place) return
+  toggleFavorite(place.id)
+}
+
+function navigateFromPin(target) {
+  const action = pinAction.value
+  if (!action && !target) return
+  // 没匹配到地点时也能导航到纯坐标点，标题回落为“此处”
+  const destination =
+    target ||
+    action?.place ||
+    (action?.coords && {
+      name: '此处',
+      zone: meta.value.name,
+      campus: campus.value,
+      lat: action.coords.lat,
+      lng: action.coords.lng
+    })
+  if (!hasMapCoordinates(destination)) {
+    if (destination?.name && destination.name !== '此处') {
+      uni.setClipboardData({
+        data: `厦门大学${meta.value.name} ${destination.name}`,
+        fail: () => uni.showToast({ title: '复制地点失败，请重试', icon: 'none' })
+      })
+    } else {
+      uni.showToast({ title: '该位置缺少坐标，无法导航', icon: 'none' })
+    }
+    return
+  }
+  pinAction.value = null
+  openPlaceNavigation(destination, position.value)
+}
+
+function pinPlaceSnapshot(action) {
+  const place = action.place
+  return {
+    placeId: place?.id ?? null,
+    name: place?.name || '此处',
+    campus: campus.value,
+    lat: Number.isFinite(action.coords?.lat) ? action.coords.lat : (place?.lat ?? null),
+    lng: Number.isFinite(action.coords?.lng) ? action.coords.lng : (place?.lng ?? null)
+  }
+}
+
+function normalizeLedgerDraft(payload = {}) {
+  const type = payload.type === 'income' ? 'income' : 'expense'
+  const categories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
+  return {
+    type,
+    category: categories.includes(payload.category) ? payload.category : categories[0],
+    amount: String(payload.amount ?? '').trim(),
+    date: isValidDate(payload.date) ? payload.date : getTodayStr(),
+    note: String(payload.note || '').trim()
+  }
+}
+
+function saveQuickLedger(payload) {
+  const action = pinAction.value
+  if (!action) return
+  const amount = parseAmount(payload?.amount)
+  if (amount === null) {
+    uni.showToast({ title: '金额须大于 0，最多两位小数', icon: 'none' })
+    return
+  }
+  const draft = normalizeLedgerDraft(payload)
+  const place = pinPlaceSnapshot(action)
+  const record = {
+    id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    ...draft,
+    amount,
+    place,
+    createdAt: Date.now()
+  }
+  if (!saveLedgerRecords([record, ...loadLedgerRecords()])) {
+    uni.showToast({ title: '保存失败，请检查设备存储后重试', icon: 'none' })
+    return
+  }
+  pinAction.value = null
+  uni.showToast({ title: '已记账', icon: 'success' })
+}
+
+function openLedgerDetail(payload) {
+  const action = pinAction.value
+  if (!action) return
+  const draftForm = normalizeLedgerDraft(payload)
+  const place = pinPlaceSnapshot(action)
+  const draft = {
+    ...draftForm,
+    placeId: place.placeId,
+    placeName: place.name,
+    campus: place.campus,
+    lat: place.lat,
+    lng: place.lng,
+    createdAt: Date.now()
+  }
+  if (!setStorage(STORAGE_KEYS.LEDGER_DRAFT, draft)) {
+    uni.showToast({ title: '暂存失败，请重试', icon: 'none' })
+    return
+  }
+  pinAction.value = null
+  if (!setStorage(STORAGE_KEYS.QUICK_ACTION, 'record')) {
+    removeStorage(STORAGE_KEYS.LEDGER_DRAFT)
+    uni.showToast({ title: '跳转失败，请重试', icon: 'none' })
+    return
+  }
+  uni.switchTab({
+    url: '/pages/ledger/index',
+    fail: () => {
+      removeStorage(STORAGE_KEYS.QUICK_ACTION)
+      uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })
+    }
   })
 }
+
+function quickScheduleEntry(action, payload = {}) {
+  const place = action.place
+  return createEntry('event', {
+    title: String(payload.title ?? '').trim() || place?.name || '',
+    locationText: place?.name || '',
+    date: isValidDate(payload.date) ? payload.date : getTodayStr(),
+    startTime: payload.startTime || '09:00',
+    endTime: payload.endTime || '10:00',
+    note: place ? `地图选点：${place.name}` : '地图选点'
+  })
+}
+
+function saveQuickSchedule(payload) {
+  const action = pinAction.value
+  if (!action) return
+  const result = upsertSchedule(quickScheduleEntry(action, payload))
+  if (!result.ok) {
+    uni.showToast({ title: result.errors?.[0] || '保存失败', icon: 'none' })
+    return
+  }
+  pinAction.value = null
+  uni.showToast({ title: '已添加日程', icon: 'success' })
+  if (result.entry?.date) selectScheduleDate(result.entry.date)
+  reloadSchedule()
+}
+
+function openScheduleDetail(payload) {
+  const action = pinAction.value
+  if (!action) return
+  editorEntry.value = quickScheduleEntry(action, payload)
+  editorMode.value = 'create'
+  editorOpen.value = true
+  pinAction.value = null
+}
+
+function handleScheduleSave(entry) {
+  const result = upsertSchedule(entry)
+  if (!result.ok) {
+    uni.showToast({ title: result.errors?.[0] || '保存失败', icon: 'none' })
+    return
+  }
+  editorOpen.value = false
+  uni.showToast({ title: '已添加日程', icon: 'success' })
+  if (result.entry?.date) selectScheduleDate(result.entry.date)
+  reloadSchedule()
+}
+
 function copyShuttleLink() {
   uni.setClipboardData({
     data: SHUTTLE_URL,

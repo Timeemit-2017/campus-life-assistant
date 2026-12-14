@@ -164,12 +164,60 @@ export function useAtlasViewport(props, emit) {
       moved = true
     } else if (e.touches.length === 1) mouseMove(e.touches[0])
   }
-  function endDrag() {
+  /** 把一次松手的触摸点换算成视口内坐标与底图归一化坐标。 */
+  function blankTapPayload(e) {
+    const touch = e?.changedTouches?.[0] || e
+    const clientX = touch?.clientX
+    const clientY = touch?.clientY
+    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null
+    const sheetWidth = baseWidth.value * scale.value
+    const sheetHeight = baseHeight.value * scale.value
+    if (sheetWidth <= 0 || sheetHeight <= 0) return null
+    const x = clientX - viewportBox.left
+    const y = clientY - viewportBox.top
+    const nx = (x - offset.value.x) / sheetWidth
+    const ny = (y - offset.value.y) / sheetHeight
+    // 落在底图覆盖范围之外（图外的留白）不算一次有效选点
+    if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null
+    // clientX/clientY 供固定定位的操作层锚定到点击位置
+    return { x, y, clientX, clientY, nx, ny }
+  }
+  function endDrag(e) {
+    const wasMoved = moved
     drag = null
     pinch = null
+    moved = false
+    if (wasMoved) return
+    // 只认"真的松手"：触摸结束与鼠标抬起；touchcancel / mouseleave 不当作选点
+    if (e?.type && e.type !== 'touchend' && e.type !== 'mouseup') return
+    // 点在可点击标记（地点 pin、日程 pin）上时由标记自己处理，避免重复弹层
+    const dataset = e?.target?.dataset || e?.currentTarget?.dataset || {}
+    if (dataset?.pin || dataset?.overlayPin) return
+    const payload = blankTapPayload(e)
+    if (payload) emit('tap-blank', payload)
+  }
+  /** 把归一化底图坐标换算成屏幕坐标，供操作气泡定位并画出尖角。 */
+  function anchorForPoint(point) {
+    if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return null
+    if (viewportElement) refreshBox()
+    const sheetWidth = baseWidth.value * scale.value
+    const sheetHeight = baseHeight.value * scale.value
+    const x = offset.value.x + point.x * sheetWidth
+    const y = offset.value.y + point.y * sheetHeight
+    return {
+      x,
+      y,
+      nx: point.x,
+      ny: point.y,
+      clientX: viewportBox.left + x,
+      clientY: viewportBox.top + y
+    }
+  }
+  function pinAnchor(pin) {
+    return anchorForPoint(pin)
   }
   function selectPin(pin) {
-    if (!moved) emit('select', pin)
+    if (!moved) emit('select', pin, pinAnchor(pin))
     moved = false
   }
   /** 供日程图层等额外可点击元素复用“拖动后不触发点击”的判断。 */
@@ -281,6 +329,7 @@ export function useAtlasViewport(props, emit) {
     zoom,
     overview,
     fitPoints,
+    anchorForPoint,
     touchStart,
     touchMove,
     endDrag,

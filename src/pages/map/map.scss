@@ -27,13 +27,25 @@
   border-radius: 12px;
   box-shadow: 0 3px 16px rgba(42, 60, 78, 0.14);
 }
-.map-schedule-slot {
+.map-schedule-rail {
+  --schedule-card-height: 84px;
+  --schedule-card-collapsed-min-width: 88px;
+  --schedule-card-collapsed-max-width: 160px;
   position: absolute;
   left: 12px;
   right: 70px;
   top: 128px;
   z-index: 17;
   max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  /* 容器本身不拦截触摸，只有卡片区域可交互，空白处仍可拖动地图 */
+  pointer-events: none;
+}
+.has-schedule-rail .location-status {
+  left: 136px;
 }
 .location-status__line {
   display: flex;
@@ -79,24 +91,12 @@
   left: 10px;
   right: 10px;
   bottom: 22px;
-  max-height: calc(100% - 185px);
   background: #fff;
-  border-radius: 23px;
+  border-radius: 20px;
   box-shadow: 0 5px 30px rgba(42, 60, 78, 0.14);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-}
-.sheet-grip {
-  height: 20px;
-  flex-shrink: 0;
-  width: 100%;
-  view {
-    height: 4px;
-    width: 34px;
-    border-radius: 5px;
-    background: $color-border;
-  }
 }
 .map-attribution {
   position: absolute;
@@ -121,21 +121,12 @@
     bottom: 0;
   }
   .destination-sheet {
-    top: 205px;
+    top: auto;
     left: 24px;
     bottom: 24px;
     right: auto;
     width: 340px;
-    max-height: calc(100% - 230px);
     border-radius: 18px;
-  }
-  .sheet-grip {
-    display: none;
-  }
-  .destination-sheet.is-detail,
-  .destination-sheet.is-route {
-    bottom: auto;
-    max-height: calc(100% - 235px);
   }
   .location-status {
     left: auto;
@@ -145,12 +136,15 @@
     min-width: 220px;
     max-width: 360px;
   }
-  .map-schedule-slot {
-    left: auto;
-    right: 86px;
-    top: 24px;
+  .map-schedule-rail {
+    left: 24px;
+    right: auto;
+    top: 205px;
     width: 340px;
     max-width: 340px;
+  }
+  .has-schedule-rail .location-status {
+    left: auto;
   }
   .location-status__detail {
     font-size: 11px;
@@ -175,4 +169,11 @@
     top: 124px;
     padding: 7px 10px;
   }
+}
+
+/* 地图选点弹出的日程编辑器：需要盖住自绘 tabBar（z-index: 99）与所有浮层 */
+.pin-editor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
 }

@@ -13,6 +13,7 @@ export const STORAGE_KEYS = {
   REMINDER_LOG: 'cla_reminder_log',
   CLOUD_CLIENT_KEY: 'cla_cloud_client_key',
   ACCOUNT_PROFILE: 'cla_account_profile',
+  LEDGER_DRAFT: 'cla_ledger_draft',
   QUICK_ACTION: 'cla_quick_action'
 }
 

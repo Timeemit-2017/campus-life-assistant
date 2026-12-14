@@ -27,7 +27,7 @@
   },
   "quickapp": {},
   "mp-weixin": {
-    "appid": "",
+    "appid": "touristappid",
     "permission": {
       "scope.userLocation": {
         "desc": "用于在校园图显示当前位置、更新距离并从当前位置出发导航"

@@ -1,314 +1,299 @@
 <template>
-  <view
-    class="place-browser"
-    :class="{ 'is-expanded': expanded }"
-  >
-    <view class="sheet-heading">
-      <view>
-        <text>{{ title }}</text>
-        <text class="result-count">{{ places.length }}</text>
+  <view class="day-browser">
+    <view class="day-browser__head">
+      <view class="day-browser__title">
+        <text class="day-browser__eyebrow">今日日程</text>
+        <text class="day-browser__date">{{ dateLabel }}</text>
       </view>
-      <MapButton
-        class="list-toggle"
-        :icon="expanded ? 'chevron' : 'up'"
-        :size="15"
-        @activate="$emit('update:expanded', !expanded)"
-      >
-        {{ expanded ? '收起' : '查看列表' }}
-      </MapButton>
+      <text class="day-browser__clock">{{ clockLabel }}</text>
     </view>
-    <view class="browser-filter">
-      <text>{{ filterHint }}</text>
-      <!-- #ifdef H5 -->
-      <select
-        :value="zone"
-        @change="$emit('update:zone', $event.target.value)"
-        aria-label="按片区筛选"
-      >
-        <option
-          v-for="item in zones"
-          :key="item"
-          :value="item"
-        >
-          {{ item }}
-        </option>
-      </select>
-      <!-- #endif -->
-      <!-- #ifndef H5 -->
-      <picker
-        :range="zones"
-        :value="zones.indexOf(zone)"
-        @change="$emit('update:zone', zones[Number($event.detail.value)])"
-      >
-        <text>{{ zone }} ▾</text>
-      </picker>
-      <!-- #endif -->
-    </view>
-    <scroll-view
-      class="results-list"
-      scroll-y
-    >
-      <view
-        v-if="!places.length"
-        class="empty-state"
-      >
-        <MapIcon
-          name="search"
-          :size="34"
-          color="#75838e"
-        />
-        <text>
-          {{ emptyFavorites ? '还没有收藏地点' : '没有找到这个地点' }}
-        </text>
-        <text>
-          {{ emptyFavorites ? '打开地点详情，点一下收藏。' : '换个楼名，或试试其他分类。' }}
-        </text>
-        <MapButton
-          class="reset-button"
-          @activate="$emit('reset')"
-        >
-          查看全部地点
-        </MapButton>
-      </view>
-      <MapButton
-        v-for="place in places"
-        :key="place.id"
-        class="place-row"
-        :active="place.id === selectedId"
-        @activate="$emit('select', place)"
-      >
+    <view class="day-browser__bar-wrap">
+      <view class="day-browser__bar">
         <view
-          class="row-symbol"
-          :style="{ background: colors[place.cat] + '12' }"
+          v-for="mark in hourMarks"
+          :key="mark"
+          class="day-browser__grid-line"
+          :style="{ left: (mark / 24) * 100 + '%' }"
+        />
+        <button
+          v-for="item in laneItems"
+          :key="item.id"
+          class="plain-button day-browser__event"
+          :class="['is-' + item.kind, { 'is-active': item.id === selectedId }]"
+          :style="blockStyle(item)"
+          :aria-label="item.title + ' ' + (item.timeText || '')"
+          @tap.stop="$emit('select', item)"
         >
-          <MapIcon
-            :name="icons[place.cat]"
-            :color="colors[place.cat]"
-            :size="19"
-          />
-        </view>
-        <view class="place-row__body">
-          <text class="place-row__name">{{ place.name }}</text>
-          <text class="place-row__meta">
-            {{ place.cat }} · {{ place.zone }}
-            <text v-if="favorites.includes(place.id)">· ★</text>
-          </text>
-        </view>
-        <text class="place-row__distance">
-          {{ position && hasMapCoordinates(place) ? distanceTo(place) : '›' }}
+          <text class="day-browser__event-text">{{ item.title }}</text>
+        </button>
+        <view
+          class="day-browser__now"
+          :style="{ left: nowPercent + '%' }"
+        />
+      </view>
+      <view class="day-browser__ticks">
+        <text
+          v-for="mark in hourMarks"
+          :key="'tick-' + mark"
+          :style="{ left: (mark / 24) * 100 + '%' }"
+        >
+          {{ mark }}:00
         </text>
-      </MapButton>
-    </scroll-view>
-    <view class="collapsed-preview">
-      <MapButton
-        v-for="place in places.slice(0, 3)"
-        :key="place.id"
-        class="quick-place"
-        :icon="icons[place.cat]"
-        :size="18"
-        :color="colors[place.cat]"
-        @activate="$emit('select', place)"
+      </view>
+    </view>
+    <view class="day-browser__foot">
+      <view class="day-browser__status">
+        <view
+          class="day-browser__status-dot"
+          :style="{ background: statusColor }"
+        />
+        <text class="day-browser__status-text">{{ statusText }}</text>
+      </view>
+      <text
+        v-if="items.length"
+        class="day-browser__count"
       >
-        <text>{{ place.name }}</text>
-      </MapButton>
+        {{ items.length }} 项
+      </text>
     </view>
   </view>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import MapIcon from '../MapIcon.vue'
-import MapButton from '../MapButton.vue'
-import { hasMapCoordinates } from '@/utils/map'
-import { calcDistanceText } from '@/utils/xmuMapData'
-import { PLACE_COLORS as colors, PLACE_ICONS as icons } from '@/utils/mapPresentation'
+import { kindMeta, occurrenceStatus } from '@/utils/schedule'
+import { dateKey, formatDateWithWeekday } from '@/utils/xmuSchedule'
 
-// 让面板的 scoped 样式在小程序中也能作用于 MapButton 及其插槽。
 defineOptions({ options: { styleIsolation: 'shared' } })
 
 const props = defineProps({
-  places: { type: Array, required: true },
-  title: { type: String, required: true },
-  selectedId: { type: Number, default: null },
-  category: { type: String, required: true },
-  keyword: { type: String, default: '' },
-  zone: { type: String, required: true },
-  zones: { type: Array, required: true },
-  favorites: { type: Array, required: true },
-  position: { type: Object, default: null },
-  expanded: Boolean
+  items: { type: Array, default: () => [] },
+  now: { type: Date, default: () => new Date() },
+  selectedId: { type: String, default: '' },
+  dayLabel: { type: String, default: '' }
 })
-defineEmits(['select', 'reset', 'update:zone', 'update:expanded'])
+defineEmits(['select'])
 
-const emptyFavorites = computed(() => props.category === '收藏' && !props.keyword)
-const filterHint = computed(() => {
-  if (props.category === '全部' && !props.keyword) return '按片区筛选，或点击地点查看位置'
-  if (props.category === '收藏') return '收藏的地点都在这里'
-  return '点击地点，在地图上查看'
+const hourMarks = [0, 6, 12, 18, 24]
+const LANES = 2
+
+const clockLabel = computed(() => {
+  const date = props.now instanceof Date ? props.now : new Date(props.now)
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+})
+const dateLabel = computed(
+  () => props.dayLabel || formatDateWithWeekday(dateKey(props.now))
+)
+const nowPercent = computed(() => {
+  const date = props.now instanceof Date ? props.now : new Date(props.now)
+  const minutes = date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60
+  return Math.max(0, Math.min(100, (minutes / 1440) * 100))
 })
 
-function distanceTo(place) {
-  return calcDistanceText(props.position.lat, props.position.lng, place.lat, place.lng)
+/** 同一时段的日程不超过两条轨道，超出时复用结束最早的那条。 */
+const laneItems = computed(() => {
+  const laneEnds = Array(LANES).fill(-1)
+  return props.items.map((item) => {
+    const start = Number.isFinite(item.startMinutes) ? item.startMinutes : 0
+    const end = Math.max(
+      Number.isFinite(item.endMinutes) ? item.endMinutes : start + 1,
+      start + 1
+    )
+    let lane = laneEnds.findIndex((value) => value <= start)
+    if (lane < 0) lane = laneEnds.indexOf(Math.min(...laneEnds))
+    laneEnds[lane] = end
+    return { ...item, lane }
+  })
+})
+
+function blockStyle(item) {
+  const start = Number.isFinite(item.startMinutes) ? item.startMinutes : 0
+  const end = Math.max(
+    Number.isFinite(item.endMinutes) ? item.endMinutes : start + 1,
+    start + 1
+  )
+  return {
+    left: `${(start / 1440) * 100}%`,
+    width: `max(${((end - start) / 1440) * 100}%, 6px)`,
+    top: `${3 + item.lane * 17}px`
+  }
 }
+
+const currentItem = computed(() => {
+  const ongoing = props.items.find((item) => occurrenceStatus(item, props.now).state === 'ongoing')
+  if (ongoing) return { item: ongoing, state: 'ongoing' }
+  const upcoming = props.items.find((item) => occurrenceStatus(item, props.now).state === 'upcoming')
+  if (upcoming) return { item: upcoming, state: 'upcoming' }
+  return null
+})
+const statusText = computed(() => {
+  if (!currentItem.value) return props.items.length ? '今日日程已结束' : '今日暂无日程'
+  const { item, state } = currentItem.value
+  if (state === 'ongoing') return `进行中 · ${item.title}`
+  const time = item.startTime || (item.allDay ? '全天' : item.timeText || '')
+  return `下一项 ${time ? time + ' · ' : ''}${item.title}`
+})
+const statusColor = computed(() => {
+  const item = currentItem.value?.item
+  return item ? kindMeta(item.kind).color : '#9aa8b2'
+})
 </script>
 
 <style scoped lang="scss">
 @use './mapPanel.scss';
 
-.result-count {
-  display: inline-block;
+.day-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 16px 14px;
+}
+.day-browser__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.day-browser__title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.day-browser__eyebrow {
+  font-size: 14px;
+  font-weight: 700;
+  color: $color-text-primary;
+  flex-shrink: 0;
+}
+.day-browser__date {
   font-size: 11px;
-  font-weight: 500;
-  margin-left: 8px;
-  color: $color-text-regular;
+  color: $color-text-secondary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.day-browser__clock {
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1;
+  color: $brand-color;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.day-browser__bar-wrap {
+  padding-top: 2px;
+}
+.day-browser__bar {
+  position: relative;
+  height: 37px;
+  border-radius: 9px;
   background: $color-bg-soft;
-  padding: 1px 7px;
-  border-radius: 6px;
+  overflow: hidden;
 }
-.list-toggle {
-  font-size: 11px;
-  color: $color-text-regular;
-  font-weight: 400;
+.day-browser__grid-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(79, 109, 133, 0.12);
 }
-.browser-filter {
+.day-browser__event {
+  position: absolute;
+  box-sizing: border-box;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: $brand-color;
+  overflow: hidden;
+  z-index: 1;
+  &.is-class {
+    background: #4f6d85;
+  }
+  &.is-exam {
+    background: #9e5b5b;
+  }
+  &.is-event {
+    background: #6e6a86;
+  }
+  &.is-active {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px rgba(79, 109, 133, 0.35);
+    z-index: 3;
+  }
+}
+.day-browser__event-text {
+  display: block;
+  font-size: 9px;
+  line-height: 14px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.day-browser__now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: $color-warning;
+  z-index: 2;
+}
+.day-browser__ticks {
+  position: relative;
+  height: 15px;
+  margin-top: 2px;
+  text {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: $color-text-secondary;
+    white-space: nowrap;
+    &:first-child {
+      transform: none;
+    }
+    &:last-child {
+      transform: translateX(-100%);
+    }
+  }
+}
+.day-browser__foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 8px 18px 12px;
-  color: $color-text-secondary;
-  font-size: 11px;
-  select {
-    background: $color-bg-soft;
-    border: 0;
-    color: $color-text-regular;
-    font-size: 11px;
-    border-radius: 6px;
-    padding: 5px;
-    max-width: 100px;
-  }
 }
-.place-browser {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.results-list {
-  display: none;
-  min-height: 0;
-  flex: 1;
-}
-.place-browser.is-expanded .results-list {
-  display: block;
-  flex: 0 1 auto;
-  height: 36vh;
-  max-height: 36vh;
-}
-.place-row {
-  justify-content: flex-start;
-  gap: 12px;
-  padding: 13px 18px;
-  width: 100%;
-  border-top: 1px solid $color-border;
-}
-.place-row.is-active {
-  background: $brand-color-light;
-}
-.row-symbol {
+.day-browser__status {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 37px;
-  height: 37px;
-  border-radius: 11px;
+  gap: 6px;
+  min-width: 0;
+}
+.day-browser__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   flex-shrink: 0;
 }
-.place-row__body {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-}
-.place-row__name {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-}
-.place-row__meta {
-  display: block;
+.day-browser__status-text {
   font-size: 11px;
-  color: $color-text-secondary;
-  margin-top: 3px;
-}
-.place-row__distance {
-  font-size: 12px;
   color: $color-text-regular;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.collapsed-preview {
-  display: flex;
-  gap: 8px;
-  padding: 2px 16px 17px;
-}
-.quick-place {
-  padding: 9px 10px;
-  background: $color-bg-soft;
-  border-radius: 10px;
-  font-size: 11px;
-  min-width: 0;
-  flex: 1;
-  text {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-.place-browser.is-expanded .collapsed-preview {
-  display: none;
-}
-.empty-state {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 8px;
-  padding: 30px 20px;
-  font-size: 14px;
-  > text:nth-of-type(2) {
-    font-size: 12px;
-    color: $color-text-secondary;
-  }
-}
-.reset-button {
-  padding: 8px 15px;
-  color: $brand-color;
-  border: 1px solid $color-border;
-  border-radius: 9px;
-  font-size: 12px;
-  margin-top: 7px;
+.day-browser__count {
+  font-size: 10px;
+  color: $color-text-secondary;
+  flex-shrink: 0;
 }
 @media (min-width: 900px) {
-  .list-toggle {
-    display: none;
-  }
-  .results-list,
-  .place-browser.is-expanded .results-list {
-    display: block;
-    height: calc(100vh - 335px);
-    max-height: calc(100vh - 335px);
-  }
-  .collapsed-preview {
-    display: none;
-  }
-  .browser-filter {
-    margin-bottom: 14px;
-  }
-  .place-row:hover {
-    background: $color-bg-soft;
-  }
-}
-@media (max-height: 700px) and (max-width: 899px) {
-  .place-browser.is-expanded .results-list {
-    height: 29vh;
-    max-height: 29vh;
+  .day-browser {
+    padding: 16px 16px 18px;
   }
 }
 </style>

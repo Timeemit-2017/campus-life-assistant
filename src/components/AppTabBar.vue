@@ -67,11 +67,12 @@ const activeBadge = computed(() =>
     : summarizeJobApplications(loadJobApplications()).activeCount
 )
 const tabs = [
-  { key: 'index', label: '首页', url: '/pages/index/index', icon: NAV_ICONS.index },
-  { key: 'ledger', label: '生活记账', url: '/pages/ledger/index', icon: NAV_ICONS.ledger },
+  { key: 'map', label: '世界', url: '/pages/map/index', icon: NAV_ICONS.index },
+  { key: 'ledger', label: '账单管理', url: '/pages/ledger/index', icon: NAV_ICONS.ledger },
   { key: 'schedule', label: '日程课表', url: '/pages/schedule/index', icon: NAV_ICONS.schedule },
-  { key: 'map', label: '校园导航', url: '/pages/map/index', icon: NAV_ICONS.map },
-  { key: 'resume', label: '简历投递', url: '/pages/resume/index', icon: NAV_ICONS.resume }
+  // { key: 'setting', label: '设置', url: '/pages/index/index', icon: NAV_ICONS.index },
+  // { key: 'map', label: '校园导航', url: '/pages/map/index', icon: NAV_ICONS.map },
+  // { key: 'resume', label: '简历投递', url: '/pages/resume/index', icon: NAV_ICONS.resume }
 ]
 function switchPage(item) {
   if (props.current === item.key || switching.value) return

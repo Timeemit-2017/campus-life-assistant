@@ -28,6 +28,7 @@
           v-for="pin in visiblePins"
           :key="pin.id"
           class="plain-button atlas-pin"
+          data-pin="1"
           :class="{ 'is-active': pin.id === selectedId, 'has-label': Boolean(pin.label) }"
           :style="{
             left: pin.x * 100 + '%',
@@ -55,6 +56,7 @@
           v-for="pin in overlayPins"
           :key="'schedule-' + pin.id"
           class="plain-button atlas-overlay-pin"
+          data-overlay-pin="1"
           :class="['is-' + pin.kind, { 'is-active': pin.id === selectedOverlayId, 'is-ongoing': pin.ongoing }]"
           :style="{ left: pin.x * 100 + '%', top: pin.y * 100 + '%', color: pin.color }"
           :aria-label="pin.title + ' ' + (pin.timeText || '')"
@@ -126,7 +128,7 @@ const props = defineProps({
   overlayPins: { type: Array, default: () => [] },
   selectedOverlayId: { type: String, default: '' }
 })
-const emit = defineEmits(['select', 'interact', 'zoom-change', 'select-overlay'])
+const emit = defineEmits(['select', 'interact', 'zoom-change', 'select-overlay', 'tap-blank'])
 
 const {
   viewportId,
@@ -141,6 +143,7 @@ const {
   zoom,
   overview,
   fitPoints,
+  anchorForPoint,
   touchStart,
   touchMove,
   endDrag,
@@ -206,7 +209,7 @@ watch(
 function onOverlayTap(pin) {
   if (!takeMoved()) emit('select-overlay', pin)
 }
-defineExpose({ focus, zoom, overview, fitPoints })
+defineExpose({ focus, zoom, overview, fitPoints, anchorForPoint })
 </script>
 
 <style scoped lang="scss" src="./CampusAtlas.scss"></style>

@@ -182,3 +182,36 @@ export function locationErrorMessage(error) {
     return '定位超时，请移到信号较好的位置后重试。'
   return '暂时无法获取位置，请检查系统定位与网络后重试。'
 }
+
+/**
+ * 在归一化图坐标里找离点击点最近的地点。
+ * maxDistance 是图上比例：0.035 ≈ 2400px 底图的 84px，超过即视为"空地"。
+ * 注意：places 必须是当前校区的地点集，跨校区坐标不通用。
+ */
+export function nearestPlace(places = [], nx, ny, maxDistance = 0.035) {
+  if (!Number.isFinite(nx) || !Number.isFinite(ny)) return null
+  let best = null
+  let bestDistance = Infinity
+  for (const place of places) {
+    if (!Number.isFinite(place?.x) || !Number.isFinite(place?.y)) continue
+    const distance = Math.hypot(place.x - nx, place.y - ny)
+    if (distance < bestDistance) {
+      bestDistance = distance
+      best = place
+    }
+  }
+  if (!best || bestDistance > maxDistance) return null
+  return { place: best, distance: bestDistance }
+}
+
+/** 归一化图坐标 → 经纬度（locationOnVectorMap 的逆运算）。 */
+export function vectorMapToLatLng(point, bounds) {
+  if (!point || !bounds) return null
+  const { west, east, north, south } = bounds
+  if (![west, east, north, south].every((value) => Number.isFinite(value))) return null
+  return {
+    lat: north - point.ny * (north - south),
+    lng: west + point.nx * (east - west)
+  }
+}
+

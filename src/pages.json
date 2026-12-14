@@ -1,33 +1,21 @@
 {
   "pages": [
     {
-      "path": "pages/index/index",
+      "path": "pages/map/index",
       "style": {
-        "navigationBarTitleText": "校园生活小助手"
+        "navigationBarTitleText": "世界"
       }
     },
     {
       "path": "pages/ledger/index",
       "style": {
-        "navigationBarTitleText": "生活记账"
+        "navigationBarTitleText": "账单管理"
       }
     },
     {
       "path": "pages/schedule/index",
       "style": {
         "navigationBarTitleText": "日程课表"
-      }
-    },
-    {
-      "path": "pages/map/index",
-      "style": {
-        "navigationBarTitleText": "厦大校园导航"
-      }
-    },
-    {
-      "path": "pages/resume/index",
-      "style": {
-        "navigationBarTitleText": "简历与投递"
       }
     }
   ],
@@ -38,24 +26,16 @@
     "borderStyle": "black",
     "list": [
       {
-        "pagePath": "pages/index/index",
-        "text": "首页"
+        "pagePath": "pages/map/index",
+        "text": "世界"
       },
       {
         "pagePath": "pages/ledger/index",
-        "text": "记账"
+        "text": "账单管理"
       },
       {
         "pagePath": "pages/schedule/index",
-        "text": "日程"
-      },
-      {
-        "pagePath": "pages/map/index",
-        "text": "导航"
-      },
-      {
-        "pagePath": "pages/resume/index",
-        "text": "简历"
+        "text": "日程课表"
       }
     ]
   },

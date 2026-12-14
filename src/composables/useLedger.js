@@ -1,4 +1,5 @@
 import { computed, reactive, ref } from 'vue'
+import { STORAGE_KEYS, getStorage, removeStorage } from '@/utils/storage'
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
@@ -31,7 +32,8 @@ export function useLedger() {
     category: EXPENSE_CATEGORIES[0],
     amount: '',
     date: getTodayStr(),
-    note: ''
+    note: '',
+    place: null
   })
 
   const activeCategories = computed(() =>
@@ -62,6 +64,31 @@ export function useLedger() {
     form.date = e.detail.value
   }
 
+  /** 读取地图选点写入的记账草稿（一次性消费）；返回是否应用了草稿。 */
+  function applyLedgerDraft() {
+    const draft = getStorage(STORAGE_KEYS.LEDGER_DRAFT, null)
+    if (!draft || typeof draft !== 'object') return false
+    removeStorage(STORAGE_KEYS.LEDGER_DRAFT)
+    const type = draft.type === 'income' ? 'income' : 'expense'
+    const categories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
+    form.type = type
+    form.category = categories.includes(draft.category) ? draft.category : categories[0]
+    if (draft.amount !== undefined && draft.amount !== null) form.amount = String(draft.amount)
+    if (isValidDate(draft.date)) form.date = draft.date
+    form.note = draft.note || ''
+    form.place = {
+      placeId: draft.placeId ?? null,
+      name: draft.placeName || '',
+      campus: draft.campus || '',
+      lat: Number.isFinite(draft.lat) ? draft.lat : null,
+      lng: Number.isFinite(draft.lng) ? draft.lng : null
+    }
+    return true
+  }
+  function clearPlace() {
+    form.place = null
+  }
+
   function fillSampleLedger() {
     if (summary.value.monthList.length) return
     const sample = createSampleRecords(currentMonth.value)
@@ -88,6 +115,7 @@ export function useLedger() {
         amount: num,
         date: form.date,
         note: form.note.trim(),
+        place: form.place || null,
         createdAt: Date.now()
       },
       ...records.value
@@ -97,6 +125,7 @@ export function useLedger() {
     listFilter.value = 'all'
     form.amount = ''
     form.note = ''
+    form.place = null
     uni.showToast({ title: '已记录', icon: 'success' })
   }
 
@@ -169,6 +198,8 @@ export function useLedger() {
     summary,
     filteredList,
     budgetStatusClass,
+    applyLedgerDraft,
+    clearPlace,
     reloadLedger,
     switchType,
     shiftMonth,

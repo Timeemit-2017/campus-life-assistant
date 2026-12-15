@@ -10,8 +10,10 @@
 import { addDays, dateKey, formatDateWithWeekday, isQuietTime, parseDateKey } from './xmuSchedule.js'
 import {
   loadScheduleEntries,
+  isCompleted,
   loadScheduleSettings,
   loadScheduleShifts,
+  normalizeReminderMinutes,
   occurrencesOn
 } from './schedule.js'
 import { STORAGE_KEYS, getStorage, setStorage } from './storage.js'
@@ -21,14 +23,8 @@ const LOG_KEEP_DAYS = 7
 
 export function reminderOffsets(item, settings) {
   if (!item) return []
-  const custom = Number(item.reminderMinutes)
-  const hasCustom =
-    item.reminderMinutes !== null &&
-    item.reminderMinutes !== undefined &&
-    Number.isFinite(custom)
-  const base = hasCustom
-    ? Math.max(0, Math.min(240, Math.round(custom)))
-    : Number(settings?.reminderMinutes?.[item.kind]) || 0
+  const custom = normalizeReminderMinutes(item.reminderMinutes)
+  const base = custom ?? (Number(settings?.reminderMinutes?.[item.kind]) || 0)
   const offsets = base > 0 ? [base] : []
   if (item.kind === 'exam') {
     const day = Math.max(base, 1440)
@@ -55,7 +51,7 @@ export function collectDueReminders(entries, settings, shifts, now = new Date(),
   for (let offset = 0; offset <= 2; offset += 1) {
     const key = addDays(today, offset)
     for (const item of occurrencesOn(key, entries, settings, shifts)) {
-      if (!item.startMinutes && item.startMinutes !== 0) continue
+      if (isCompleted(item) || !Number.isFinite(item.startMinutes)) continue
       const startAt = parseDateKey(item.date).getTime() + item.startMinutes * 60000
       if (startAt <= nowMs) continue
       for (const minutes of reminderOffsets(item, settings)) {
@@ -100,29 +96,42 @@ function pruneLog(log, nowMs) {
   return next
 }
 
-export function showLocalReminder(reminder) {
+export function showLocalReminder(reminder, navigate) {
   // #ifdef H5
   if (typeof window !== 'undefined' && typeof window.Notification === 'function') {
     if (window.Notification.permission === 'granted') {
       try {
-        new window.Notification(reminder.title, {
+        const notification = new window.Notification(reminder.title, {
           body: reminder.body,
           tag: reminder.key,
           renotify: false
         })
+        if (navigate) notification.onclick = () => {
+          window.focus()
+          navigate()
+          notification.close()
+        }
         return
       } catch {}
     }
   }
   // #endif
+  if (navigate) {
+    uni.showModal({
+      title: reminder.title, content: reminder.body,
+      cancelText: '知道了', confirmText: '开始导航',
+      success: result => { if (result.confirm) navigate() }
+    })
+    return
+  }
   uni.showToast({
     title: `${reminder.title}：${reminder.body}`,
     icon: 'none',
     duration: 6000
   })
-  try {
-    uni.vibrateShort({ fail() {} })
-  } catch {}
+  // #ifndef H5
+  uni.vibrateShort({ fail() {} })
+  // #endif
 }
 
 export function runReminderCheck(now = new Date(), notify = showLocalReminder) {

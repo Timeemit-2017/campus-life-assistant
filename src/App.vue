@@ -1,10 +1,12 @@
 <script>
+import { initializeAccount } from '@/utils/account'
 import { runReminderCheck } from '@/utils/reminders'
+import { notifySchedule } from '@/utils/notifySchedule'
 
 let reminderTimer = null
 function checkReminders() {
   try {
-    runReminderCheck()
+    runReminderCheck(new Date(), notifySchedule)
   } catch {}
 }
 
@@ -28,6 +30,7 @@ function bindH5ButtonKeys() {
 
 export default {
   onLaunch() {
+    void initializeAccount()
     hideNativeTabBar()
     bindH5ButtonKeys()
     checkReminders()
@@ -74,7 +77,7 @@ button::after {
 }
 .page-heading__eyebrow {
   display: block;
-  color: $brand-color;
+  color: $brand-deep;
   font-size: 22rpx;
   letter-spacing: 3rpx;
   font-weight: 700;
@@ -85,13 +88,40 @@ button::after {
   font-size: 44rpx;
   line-height: 1.35;
   font-weight: 750;
-  letter-spacing: -1rpx;
+  letter-spacing: 0;
 }
 .page-heading__desc {
   display: block;
   margin-top: 10rpx;
   font-size: 26rpx;
   color: $color-text-regular;
+}
+@media (prefers-color-scheme: dark) {
+  page {
+    --brand-deep: #a3d0ff;
+    --brand-color-light: #213b56;
+    --color-bg-page: #101821;
+    --color-bg-card: #1b2733;
+    --color-bg-soft: #253443;
+    --color-bg-elevated: #314357;
+    --color-border: #3a4c5c;
+    --color-text-primary: #edf5ff;
+    --color-text-regular: #c9d6e3;
+    --color-text-secondary: #9cb2c7;
+    --color-success: #91d9ba;
+    --color-success-bg: #1f4038;
+    --color-error: #ffafa6;
+    --color-error-bg: #452932;
+    --color-warning: #ecc69f;
+    --color-warning-bg: #49372b;
+    --color-indigo: #c9c3ef;
+    --color-indigo-bg: #34334e;
+    color-scheme: dark;
+  }
+  page input, page textarea {
+    background-color: transparent;
+    color: inherit;
+  }
 }
 /* #ifdef H5 */
 html,
@@ -101,11 +131,15 @@ uni-page,
 uni-page-wrapper,
 uni-page-body {
   min-height: 100%;
-  background: #edf1f4;
+  background: $color-bg-page;
 }
 html.campus-map-open,
 html.campus-map-open body {
   overflow: hidden;
+}
+/* 离线切换页面时无需 uni-app 的远程阴影预加载。 */
+html body::after {
+  animation: none;
 }
 .uni-tabbar-bottom {
   display: none !important;

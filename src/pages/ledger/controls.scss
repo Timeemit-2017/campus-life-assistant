@@ -1,0 +1,73 @@
+button {
+  margin: 0;
+  line-height: 1.5;
+  font-size: inherit;
+  color: inherit;
+  &::after {
+    border: 0;
+  }
+}
+.card {
+  margin-top: $space-base;
+  padding: 26rpx 28rpx;
+  border-radius: $radius-base;
+  background: $color-bg-card;
+  border: 2rpx solid $color-border;
+  box-shadow: $shadow-card;
+}
+.input {
+  min-width: 0;
+  flex: 1;
+  height: 74rpx;
+  padding: 0 $space-sm;
+  border-radius: $radius-sm;
+  background: $color-bg-soft;
+  border: 2rpx solid $color-border;
+  font-size: $font-size-base;
+  color: $color-text-primary;
+}
+.date-btn {
+  height: 74rpx;
+  line-height: 70rpx;
+  padding: 0 $space-base;
+  border-radius: $radius-sm;
+  background: $color-bg-soft;
+  border: 2rpx solid $color-border;
+  color: $color-text-regular;
+  font-size: $font-size-sm;
+  white-space: nowrap;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $space-sm;
+  &__title {
+    font-size: $font-size-base;
+    font-weight: 700;
+  }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14rpx;
+    font-size: $font-size-sm;
+  }
+}
+.filter-tag {
+  padding: 8rpx 0;
+  font-size: $font-size-sm;
+  background: transparent;
+  color: $color-text-secondary;
+  &.is-active {
+    color: $brand-deep;
+    font-weight: 700;
+  }
+}
+.export-btn {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: $brand-color-light;
+  color: $brand-deep;
+  font-weight: 700;
+}

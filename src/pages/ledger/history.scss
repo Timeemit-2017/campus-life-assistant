@@ -1,0 +1,159 @@
+@import './controls.scss';
+.dates {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+  .date-btn {
+    padding: 0 7px;
+    height: 34px;
+    line-height: 34px;
+    font-size: 13px;
+  }
+}
+.list-search {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+  .date-btn {
+    padding: 0 18rpx;
+  }
+}
+.active-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin: 12rpx 0;
+  padding: 12rpx 16rpx;
+  background: $brand-color-light;
+  border-radius: 12rpx;
+  color: $brand-color;
+  font-size: 24rpx;
+}
+.bill-location {
+  display: block;
+  max-width: 100%;
+  padding: 8rpx 0 0;
+  text-align: left;
+  background: transparent;
+  color: $brand-color;
+  font-size: 24rpx;
+  white-space: normal;
+  &.is-missing {
+    color: $color-text-secondary;
+  }
+}
+.neutral-label {
+  display: block;
+  font-size: 22rpx;
+  color: $color-text-secondary;
+}
+.bill-item__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.history-card .card-head {
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.empty-box__symbol {
+  display: block;
+  margin-bottom: 16rpx;
+  font-size: 56rpx;
+  color: $brand-color;
+}
+.empty-box__desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+.bill-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16rpx;
+  padding: 18rpx 0;
+  border-top: 2rpx solid $color-bg-soft;
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 16rpx;
+    flex: 1;
+    min-width: 0;
+  }
+  &__cat {
+    display: block;
+    font-weight: 700;
+    color: $color-text-primary;
+  }
+  &__meta {
+    display: block;
+    font-size: $font-size-xs;
+    color: $color-text-secondary;
+  }
+  &__right {
+    text-align: right;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  &__amt {
+    display: block;
+    font-weight: 700;
+    white-space: nowrap;
+    &.is-income {
+      color: $color-success;
+    }
+    &.is-expense {
+      color: $color-text-primary;
+    }
+  }
+  &__edit,
+  &__del {
+    display: inline-block;
+    padding: 8rpx 0 8rpx 14rpx;
+    font-size: $font-size-xs;
+    color: $brand-color;
+    background: transparent;
+  }
+  &__del {
+    color: $color-error;
+  }
+}
+.bill-badge {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: $font-size-base;
+  flex-shrink: 0;
+}
+.empty-box {
+  padding: $space-lg 0;
+  text-align: center;
+  &__txt {
+    display: block;
+    color: $color-text-secondary;
+    font-size: $font-size-sm;
+  }
+  &__btn {
+    display: inline-block;
+    margin-top: 14rpx;
+    padding: 10rpx 28rpx;
+    border-radius: 999rpx;
+    background: $brand-color-light;
+    color: $brand-color;
+    font-size: $font-size-sm;
+    font-weight: 700;
+  }
+}
+
+.load-more {
+  display: block;
+  margin: 16rpx auto 0;
+}

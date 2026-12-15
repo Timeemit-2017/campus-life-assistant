@@ -1,79 +1,45 @@
+@import './controls.scss';
 .page {
   min-height: 100vh;
   padding: calc(32rpx + var(--status-bar-height, 0px)) 32rpx
     calc(160rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
-button {
-  margin: 0;
-  line-height: 1.5;
-  font-size: inherit;
-  color: inherit;
-  &::after {
-    border: 0;
-  }
-}
-.card-hint {
-  color: $color-text-secondary;
-  font-size: $font-size-xs;
-}
-.entry-card {
-  grid-area: entry;
-}
-.analysis-card {
-  grid-area: analysis;
-}
-.history-card {
-  grid-area: history;
-}
-.input {
-  min-width: 0;
-}
-.bill-item__text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.history-card .card-head {
-  flex-wrap: wrap;
-  gap: 12rpx;
+.heading-actions {
+  margin-top: 20rpx;
+  display: flex;
 }
 .metrics__item {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.bill-item__del {
-  background: transparent;
-  padding: 8rpx 0 8rpx 16rpx;
-  margin-left: auto;
-}
-.empty-box__symbol {
-  display: block;
-  margin-bottom: 16rpx;
-  font-size: 56rpx;
-  color: $brand-color;
-}
-.empty-box__desc {
-  display: block;
-  margin-top: 10rpx;
-  font-size: $font-size-sm;
-  color: $color-text-secondary;
+
+
+.category-budgets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 10px;
+  gap: 8px;
+  font-size: 13px;
+  .budget-option {
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.14);
+  }
 }
 /* #ifdef H5 */
 @media (min-width: 1000px) {
   .ledger-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    grid-template-areas: 'entry history' 'analysis history';
     gap: 24rpx;
     align-items: start;
-    margin-top: 24rpx;
-  }
-  .ledger-grid .card {
-    margin-top: 0;
   }
 }
 /* #endif */
 .hero-card {
+  margin-top: 24rpx;
   padding: 26rpx 30rpx;
   border-radius: $radius-lg;
   background: $brand-gradient;
@@ -154,274 +120,5 @@ button {
     &.is-danger {
       background: #dfa8a8;
     }
-  }
-}
-.card {
-  margin-top: $space-base;
-  padding: 26rpx 28rpx;
-  border-radius: $radius-base;
-  background: $color-bg-card;
-  border: 2rpx solid $color-border;
-  box-shadow: $shadow-card;
-}
-.type-tabs {
-  display: flex;
-  gap: $space-sm;
-  margin-bottom: $space-base;
-  &__item {
-    flex: 1;
-    text-align: center;
-    padding: 12rpx 0;
-    border-radius: $radius-sm;
-    background: $color-bg-soft;
-    color: $color-text-regular;
-    font-weight: 600;
-    &.is-active {
-      background: $brand-color;
-      color: #fff;
-      font-weight: 700;
-    }
-  }
-}
-.cat-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12rpx;
-  margin-bottom: $space-base;
-}
-.cat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8rpx;
-  padding: 10rpx 20rpx;
-  border-radius: 999rpx;
-  background: $color-bg-soft;
-  border: 2rpx solid $color-border;
-  font-size: $font-size-sm;
-  color: $color-text-regular;
-  &__dot {
-    width: 12rpx;
-    height: 12rpx;
-    border-radius: 999rpx;
-  }
-  &.is-active {
-    background: $brand-color-light;
-    border-color: $brand-color;
-    color: $brand-color;
-    font-weight: 700;
-  }
-}
-.form-row {
-  display: flex;
-  align-items: center;
-  gap: $space-sm;
-  margin-top: $space-sm;
-}
-.input {
-  flex: 1;
-  height: 74rpx;
-  padding: 0 $space-sm;
-  border-radius: $radius-sm;
-  background: $color-bg-soft;
-  border: 2rpx solid $color-border;
-  font-size: $font-size-base;
-  color: $color-text-primary;
-}
-.date-btn {
-  height: 74rpx;
-  line-height: 70rpx;
-  padding: 0 $space-base;
-  border-radius: $radius-sm;
-  background: $color-bg-soft;
-  border: 2rpx solid $color-border;
-  color: $color-text-regular;
-  font-size: $font-size-sm;
-  white-space: nowrap;
-}
-.submit-btn {
-  margin-top: 24rpx;
-  height: 82rpx;
-  line-height: 82rpx;
-  padding: 0 $space-lg;
-  border-radius: $radius-sm;
-  background: $brand-color;
-  color: #fff;
-  font-size: $font-size-base;
-  font-weight: 700;
-}
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: $space-sm;
-  &__title {
-    font-size: $font-size-base;
-    font-weight: 700;
-  }
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: 14rpx;
-    font-size: $font-size-sm;
-  }
-}
-.filter-tag {
-  padding: 8rpx 0;
-  font-size: $font-size-sm;
-  background: transparent;
-  color: $color-text-secondary;
-  &.is-active {
-    color: $brand-color;
-    font-weight: 700;
-  }
-}
-.export-btn {
-  padding: 6rpx 16rpx;
-  border-radius: 999rpx;
-  background: $brand-color-light;
-  color: $brand-color;
-  font-weight: 700;
-}
-.stat-row {
-  display: flex;
-  align-items: center;
-  gap: $space-sm;
-  margin-top: 14rpx;
-  font-size: $font-size-sm;
-  &__name {
-    width: 80rpx;
-    color: $color-text-primary;
-    font-weight: 600;
-  }
-  &__bar {
-    flex: 1;
-    height: 14rpx;
-    border-radius: 999rpx;
-    background: $color-bg-soft;
-    overflow: hidden;
-  }
-  &__fill {
-    height: 100%;
-    border-radius: 999rpx;
-  }
-  &__val {
-    width: 170rpx;
-    text-align: right;
-    color: $color-text-regular;
-  }
-}
-.bill-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16rpx;
-  padding: 18rpx 0;
-  border-top: 2rpx solid $color-bg-soft;
-  &__left {
-    display: flex;
-    align-items: center;
-    gap: 16rpx;
-    flex: 1;
-    min-width: 0;
-  }
-  &__cat {
-    display: block;
-    font-weight: 700;
-    color: $color-text-primary;
-  }
-  &__meta {
-    display: block;
-    font-size: $font-size-xs;
-    color: $color-text-secondary;
-  }
-  &__right {
-    text-align: right;
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-  &__amt {
-    display: block;
-    font-weight: 700;
-    white-space: nowrap;
-    &.is-income {
-      color: $color-success;
-    }
-    &.is-expense {
-      color: $color-text-primary;
-    }
-  }
-  &__del {
-    font-size: $font-size-xs;
-    color: $color-error;
-  }
-}
-.bill-badge {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 18rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: $font-size-base;
-  flex-shrink: 0;
-}
-.empty-box {
-  padding: $space-lg 0;
-  text-align: center;
-  &__txt {
-    display: block;
-    color: $color-text-secondary;
-    font-size: $font-size-sm;
-  }
-  &__btn {
-    display: inline-block;
-    margin-top: 14rpx;
-    padding: 10rpx 28rpx;
-    border-radius: 999rpx;
-    background: $brand-color-light;
-    color: $brand-color;
-    font-size: $font-size-sm;
-    font-weight: 700;
-  }
-}
-
-/* 地图选点带入的地点标签 */
-.place-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-  padding: 12rpx 18rpx;
-  border-radius: $radius-sm;
-  background: $brand-color-light;
-
-  &__body {
-    display: flex;
-    align-items: center;
-    gap: 10rpx;
-    min-width: 0;
-  }
-  &__label {
-    padding: 2rpx 10rpx;
-    border-radius: 999rpx;
-    background: $brand-color;
-    color: #ffffff;
-    font-size: $font-size-xs;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-  &__name {
-    font-size: $font-size-sm;
-    font-weight: 600;
-    color: $brand-deep;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  &__clear {
-    flex-shrink: 0;
-    font-size: $font-size-xs;
-    color: $color-text-secondary;
   }
 }

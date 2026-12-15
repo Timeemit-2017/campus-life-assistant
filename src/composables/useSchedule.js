@@ -6,21 +6,21 @@ import {
   datesOfWeek,
   formatDateWithWeekday,
   formatWeekRange,
-  normalizeSettings,
   startOfWeek,
   weekNumberFor
 } from '@/utils/xmuSchedule'
 import {
+  activeShifts,
   attachPlaces,
   conflictsFor,
   createSampleEntries,
   findConflicts,
   findNextOccurrence,
+  isShiftSource,
   loadScheduleEntries,
   loadScheduleSettings,
   loadScheduleShifts,
   makeId,
-  normalizeEntry,
   normalizeShift,
   occurrencesOn,
   reminderFor,
@@ -30,9 +30,14 @@ import {
   validateEntry
 } from '@/utils/schedule'
 import { mergeImportedEntries } from '@/utils/scheduleImport'
+import { restoreLocalSchedule } from '@/utils/restoreSchedule'
 
 function withPlace(item) {
   if (!item) return null
+  if (item.freePoint) {
+    const place = { ...item.freePoint, name: '自选位置', freePoint: true }
+    return { ...item, place }
+  }
   return { ...item, place: item.placeId ? findPlaceById(item.placeId) : null }
 }
 
@@ -43,7 +48,8 @@ function withPlace(item) {
 export function useSchedule() {
   const settings = ref(loadScheduleSettings())
   const entries = ref(loadScheduleEntries())
-  const shifts = ref(loadScheduleShifts())
+  const storedShifts = ref(loadScheduleShifts())
+  const shifts = computed(() => activeShifts(storedShifts.value, entries.value, settings.value))
   const selectedDate = ref(dateKey(new Date()))
   const now = ref(new Date())
   let timer = null
@@ -73,7 +79,7 @@ export function useSchedule() {
   function reload() {
     settings.value = loadScheduleSettings()
     entries.value = loadScheduleEntries()
-    shifts.value = loadScheduleShifts()
+    storedShifts.value = loadScheduleShifts()
   }
 
   function persist(next) {
@@ -124,6 +130,12 @@ export function useSchedule() {
       uni.showToast({ title: '调课信息不完整', icon: 'none' })
       return false
     }
+    const source = occurrencesOn(shift.sourceDate, entries.value, settings.value, shifts.value)
+    const available = new Set(source.filter(isShiftSource).map(item => item.id))
+    if (!shift.classIds.every(id => available.has(id))) {
+      uni.showToast({ title: '所选课程已调整，请先撤销调课', icon: 'none' })
+      return false
+    }
     const duplicate = shifts.value.some(
       (item) =>
         item.mode === shift.mode &&
@@ -136,22 +148,22 @@ export function useSchedule() {
       uni.showToast({ title: '相同的调课记录已存在', icon: 'none' })
       return false
     }
-    const next = [...shifts.value, shift]
+    const next = [...storedShifts.value, shift]
     if (!saveScheduleShifts(next)) {
       uni.showToast({ title: '调课保存失败，请重试', icon: 'none' })
       return false
     }
-    shifts.value = next
+    storedShifts.value = next
     return true
   }
 
   function removeShift(id) {
-    const next = shifts.value.filter((item) => item.id !== id)
+    const next = storedShifts.value.filter((item) => item.id !== id)
     if (!saveScheduleShifts(next)) {
       uni.showToast({ title: '撤销失败，请重试', icon: 'none' })
       return false
     }
-    shifts.value = next
+    storedShifts.value = next
     return true
   }
 
@@ -175,28 +187,24 @@ export function useSchedule() {
       else valid.push(entry)
     }
     if (!valid.length) return { added: 0, duplicates: 0, invalid }
+    if (mode === 'replace' && invalid) {
+      uni.showToast({ title: '请先修正无效日程再替换', icon: 'none' })
+      return null
+    }
     const merged = mergeImportedEntries(entries.value, valid, mode, replaceKind)
     if (!persist(merged.entries)) return null
     return { added: merged.added, duplicates: merged.duplicates, invalid }
   }
 
   function restoreBackup(payload) {
-    const entriesNext = Array.isArray(payload?.entries)
-      ? payload.entries.map(normalizeEntry).filter(Boolean).slice(0, 500)
-      : []
-    const settingsNext = normalizeSettings(payload?.settings)
-    if (!saveScheduleEntries(entriesNext)) {
-      uni.showToast({ title: '恢复失败：本地存储写入失败', icon: 'none' })
+    try {
+      restoreLocalSchedule(payload)
+      reload()
+      return true
+    } catch (error) {
+      uni.showToast({ title: error.message || '恢复失败，请检查存储', icon: 'none' })
       return false
     }
-    if (!saveScheduleSettings(settingsNext)) {
-      uni.showToast({ title: '恢复失败：设置写入失败', icon: 'none' })
-      return false
-    }
-    settings.value = loadScheduleSettings()
-    entries.value = loadScheduleEntries()
-    shifts.value = loadScheduleShifts()
-    return true
   }
 
   function updateSettings(patch) {

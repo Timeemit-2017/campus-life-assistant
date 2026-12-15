@@ -122,16 +122,16 @@ const days = computed(() =>
   align-items: center;
   justify-content: flex-start;
   gap: 2px;
-  background: #fff;
+  background: $color-bg-soft;
   border: 1px solid transparent;
   &.is-outside {
-    opacity: 0.35;
+    opacity: 0.62;
   }
   &.is-today {
     background: $brand-color-light;
   }
   &.is-selected {
-    border-color: $brand-color;
+    border-color: $brand-deep;
     box-shadow: 0 0 0 2px rgba(79, 109, 133, 0.14);
   }
 }
@@ -150,12 +150,13 @@ const days = computed(() =>
   right: 4px;
   padding: 0 2px;
   border-radius: 3px;
-  background: $color-error;
-  color: #fff;
+  background: $color-error-bg;
+  color: $color-error;
   font-size: 8px;
   line-height: 1.45;
   &.is-work {
-    background: $color-warning;
+    background: $color-warning-bg;
+    color: $color-warning;
   }
 }
 .month-day__dots {
@@ -170,7 +171,7 @@ const days = computed(() =>
   height: 5px;
   border-radius: 50%;
   &.is-class {
-    background: #4f6d85;
+    background: $brand-deep;
   }
   &.is-exam {
     background: $color-error;

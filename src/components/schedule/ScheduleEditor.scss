@@ -1,0 +1,232 @@
+.editor-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  background: rgba(31, 43, 54, 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.editor-sheet {
+  width: 100%;
+  height: 90vh;
+  background: $color-bg-page;
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 12px;
+  background: $color-bg-card;
+  border-bottom: 1px solid $color-border;
+}
+.editor-head__eyebrow {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: $brand-deep;
+  font-weight: 700;
+}
+.editor-head__title {
+  display: block;
+  margin-top: 2px;
+  font-size: 19px;
+  font-weight: 750;
+}
+.editor-head__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: $color-bg-soft;
+  color: $color-text-secondary;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.editor-body {
+  flex: 1 1 0;
+  height: 0;
+  overflow: hidden;
+  min-height: 0;
+  padding: 16px 20px 8px;
+  box-sizing: border-box;
+}
+.kind-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.kind-tabs__item {
+  flex: 1;
+  padding: 9px 0;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  background: $color-bg-card;
+  color: $color-text-regular;
+  font-size: 13px;
+  font-weight: 700;
+  &.is-active {
+    background: $brand-color;
+    border-color: $brand-color;
+    color: #fff;
+  }
+}
+.field {
+  margin-bottom: 14px;
+}
+.field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: $color-text-regular;
+}
+.field__input,
+.field__picker,
+.field__textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid $color-border;
+  border-radius: 12px;
+  background: $color-bg-card;
+  font-size: 14px;
+  color: $color-text-primary;
+  line-height: 1.5;
+}
+.field__input { height: 46px; }
+.field__textarea {
+  min-height: 62px;
+}
+.field__picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: $color-text-primary;
+}
+.field__hint {
+  display: block;
+  margin-top: -6px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  color: $brand-deep;
+}
+.field-grid {
+  display: flex;
+  gap: 10px;
+  .field {
+    flex: 1;
+    min-width: 0;
+  }
+}
+.field__switch {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid $color-border;
+  border-radius: 12px;
+  background: $color-bg-card;
+  font-size: 13px;
+  color: $color-text-regular;
+}
+.field__switch.is-on {
+  border-color: $brand-color;
+  color: $brand-deep;
+  background: $brand-color-light;
+}
+.field__switch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: $color-border;
+}
+.field__switch.is-on .field__switch-dot {
+  background: $brand-color;
+}
+.color-row {
+  display: flex;
+  gap: 10px;
+}
+.color-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  &.is-active {
+    border-color: $color-text-primary;
+    box-shadow: 0 0 0 2px $color-bg-card inset;
+  }
+}
+.editor-warn {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: $color-warning-bg;
+  color: $color-warning;
+  font-size: 11px;
+  line-height: 1.7;
+  text {
+    display: block;
+  }
+}
+.editor-errors {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: $color-error-bg;
+  color: $color-error;
+  font-size: 11px;
+  line-height: 1.7;
+  text {
+    display: block;
+  }
+}
+.editor-foot {
+  flex-shrink: 0;
+  display: flex;
+  gap: 10px;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  background: $color-bg-card;
+  border-top: 1px solid $color-border;
+}
+.editor-btn {
+  flex: 1;
+  padding: 11px 0;
+  border: 1px solid $color-border;
+  border-radius: 12px;
+  background: $color-bg-card;
+  color: $color-text-regular;
+  font-size: 14px;
+  font-weight: 700;
+  &.is-primary {
+    flex: 2;
+    border-color: $brand-color;
+    background: $brand-color;
+    color: #fff;
+  }
+  &.is-danger {
+    flex: 0 0 auto;
+    padding: 11px 16px;
+    border-color: $color-error-bg;
+    background: $color-error-bg;
+    color: $color-error;
+  }
+}
+@media (min-width: 900px) {
+  .editor-mask {
+    align-items: center;
+  }
+  .editor-sheet {
+    width: 540px;
+    max-height: 84vh;
+    border-radius: 20px;
+  }
+}

@@ -218,7 +218,7 @@ function selectBlock(block) {
 .period-head {
   background: $color-bg-soft;
   border-bottom: 1px solid $color-border;
-  border-left: 1px solid #eef1f4;
+  border-left: 1px solid $color-border;
 }
 .grid-corner {
   display: flex;
@@ -301,14 +301,14 @@ function selectBlock(block) {
   color: $color-text-secondary;
 }
 .grid-cell {
-  border-top: 1px solid #eef1f4;
-  border-left: 1px solid #eef1f4;
-  background: #fff;
+  border-top: 1px solid $color-border;
+  border-left: 1px solid $color-border;
+  background: $color-bg-card;
   &.is-today {
-    background: #f6f9fb;
+    background: $color-bg-soft;
   }
   &.is-selected {
-    background: #eef4f8;
+    background: $brand-color-light;
   }
 }
 .class-block {
@@ -338,8 +338,8 @@ function selectBlock(block) {
   -webkit-box-orient: vertical;
 }
 .class-block__place {
-  font-size: 9px;
-  opacity: 0.75;
+  font-size: 10px;
+  color: #39495a;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -347,8 +347,8 @@ function selectBlock(block) {
   line-height: 1.3;
 }
 .class-block__time {
-  font-size: 9px;
-  opacity: 0.75;
+  font-size: 10px;
+  color: #39495a;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -357,7 +357,7 @@ function selectBlock(block) {
   border-left-style: dashed;
 }
 .class-block.is-ended {
-  opacity: 0.55;
+  opacity: 0.84;
 }
 .class-block.is-ongoing {
   box-shadow: 0 0 0 2px $color-bg-card, 0 0 0 4px $brand-color;

@@ -6,9 +6,9 @@
     <view class="editor-sheet">
       <view class="editor-head">
         <view class="editor-head__copy">
-          <text class="editor-head__eyebrow">{{ mode === 'edit' ? 'EDIT' : 'NEW' }}</text>
+          <text class="editor-head__eyebrow">{{ mode === 'create' ? 'NEW' : 'EDIT' }}</text>
           <text class="editor-head__title">
-            {{ mode === 'edit' ? '编辑日程' : '新增日程' }}
+            {{ mode === 'create' ? '新增日程' : '编辑日程' }}
           </text>
         </view>
         <button
@@ -64,40 +64,7 @@
           />
         </view>
 
-        <view class="field">
-          <text class="field__label">{{ draft.kind === 'class' ? '上课地点' : draft.kind === 'exam' ? '考试地点' : '活动地点（可选）' }}</text>
-          <input
-            v-model="draft.locationText"
-            class="field__input"
-            name="schedule-field"
-            maxlength="40"
-            placeholder="如：群贤二 404"
-          />
-          <view class="quick-places">
-            <button
-              v-for="place in quickPlaces"
-              :key="place"
-              class="quick-places__item"
-              @tap="draft.locationText = place"
-            >
-              {{ place }}
-            </button>
-          </view>
-          <view
-            class="match-hint"
-            :class="{ 'is-matched': placePreview }"
-          >
-            <template v-if="placePreview">
-              已匹配：{{ placePreview.placeName }} · {{ placePreview.campus === 'xiangan' ? '翔安校区' : '思明校区' }}
-            </template>
-            <template v-else-if="draft.locationText">
-              未匹配到校园地点，仍可保存，但不会显示在地图上
-            </template>
-            <template v-else>
-              填写地点后会自动匹配校园 POI，用于地图落点与导航
-            </template>
-          </view>
-        </view>
+        <SchedulePlaceField :draft="draft" />
 
         <template v-if="draft.kind === 'class'">
           <view class="field-grid">
@@ -220,6 +187,7 @@
             v-if="draft.kind === 'event'"
             class="field"
           >
+            <EventOptions :draft="draft" />
             <text class="field__label">颜色</text>
             <view class="color-row">
               <button
@@ -293,6 +261,13 @@
           删除
         </button>
         <button
+          v-if="mode === 'edit' && draft.kind === 'event'"
+          class="editor-btn"
+          @tap="toggleArchive"
+        >
+          {{ draft.archived ? '恢复' : '归档' }}
+        </button>
+        <button
           class="editor-btn"
           @tap="$emit('close')"
         >
@@ -310,437 +285,24 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
-import { XMU_PLACES } from '@/utils/xmuMapData'
-import {
-  WEEKDAY_LABELS,
-  WEEKDAY_SHORT,
-  createDefaultSettings,
-  normalizePeriods,
-  periodRangeLabel
-} from '@/utils/xmuSchedule'
-import {
-  EVENT_COLORS,
-  conflictsFor,
-  createEntry,
-  matchPlace,
-  normalizeEntry,
-  normalizeWeeks,
-  validateEntry,
-  weeksToText
-} from '@/utils/schedule'
+import { useScheduleEditor } from '@/composables/useScheduleEditor'
+import SchedulePlaceField from './SchedulePlaceField.vue'
+import EventOptions from './EventOptions.vue'
 
 const props = defineProps({
   entry: { type: Object, required: true },
-  settings: { type: Object, default: () => createDefaultSettings() },
+  settings: { type: Object, required: true },
   entries: { type: Array, default: () => [] },
   mode: { type: String, default: 'create' }
 })
 const emit = defineEmits(['save', 'close', 'delete'])
 
-const kindOptions = [
-  { key: 'class', label: '课程' },
-  { key: 'exam', label: '考试' },
-  { key: 'event', label: '活动' }
-]
-const weekdayLabels = WEEKDAY_LABELS
-const weekdayShort = WEEKDAY_SHORT
-const eventColors = EVENT_COLORS
-const quickPlaces = ['群贤二 404', '庄汉水楼（南强二）301', '海韵教学楼 201', '德旺图书馆']
-
-const draft = reactive({})
-const weeksInput = ref(weeksToText(props.entry?.weeks))
-const submitted = ref(false)
-
-function replaceDraft(next) {
-  const normalized = normalizeEntry(next) || createEntry('class')
-  for (const key of Object.keys(draft)) delete draft[key]
-  Object.assign(draft, normalized)
-  weeksInput.value = weeksToText(draft.weeks)
-}
-
-watch(
-  () => props.entry,
-  (entry) => {
-    submitted.value = false
-    replaceDraft(entry)
-  },
-  { immediate: true }
-)
-
-const periods = computed(() =>
-  normalizePeriods(props.settings?.periods?.length ? props.settings.periods : createDefaultSettings().periods)
-)
-const periodOptions = computed(() =>
-  periods.value.map((period) => `第${period.index}节 ${period.start}-${period.end}`)
-)
-const startPeriodIndex = computed(() => {
-  const index = periods.value.findIndex((period) => period.index === draft.startPeriod)
-  return index < 0 ? 0 : index
-})
-const endPeriodIndex = computed(() => {
-  const index = periods.value.findIndex((period) => period.index === draft.endPeriod)
-  return index < 0 ? startPeriodIndex.value : index
-})
-const weekdayIndex = computed(() => Math.max(0, Number(draft.weekday || 1) - 1))
-const periodSummary = computed(() => {
-  const start = periods.value[startPeriodIndex.value]
-  const end = periods.value[endPeriodIndex.value] || start
-  if (!start || !end) return ''
-  return `${periodRangeLabel(start.index, end.index)} · ${start.start}-${end.end}`
-})
-
-const placePreview = computed(() => matchPlace(draft.locationText, XMU_PLACES))
-const normalizedDraft = computed(() =>
-  normalizeEntry({
-    ...draft,
-    weeks: normalizeWeeks(weeksInput.value)
-  })
-)
-const errors = computed(() => validateEntry(normalizedDraft.value, props.settings))
-const conflicts = computed(() =>
-  normalizedDraft.value?.kind === 'class'
-    ? conflictsFor(normalizedDraft.value, props.entries)
-    : []
-)
-
-function switchKind(kind) {
-  if (props.mode === 'edit' || draft.kind === kind) return
-  submitted.value = false
-  replaceDraft(
-    createEntry(
-      kind,
-      {
-        id: draft.id,
-        title: draft.title,
-        locationText: draft.locationText,
-        note: draft.note
-      },
-      new Date()
-    )
-  )
-}
-function applyWeeks() {
-  draft.weeks = normalizeWeeks(weeksInput.value)
-  weeksInput.value = weeksToText(draft.weeks)
-}
-function onWeekdayChange(event) {
-  draft.weekday = Number(event.detail.value) + 1
-}
-function onStartPeriodChange(event) {
-  const period = periods.value[Number(event.detail.value)]
-  if (!period) return
-  draft.startPeriod = period.index
-  if (Number(draft.endPeriod) < period.index) draft.endPeriod = period.index
-}
-function onEndPeriodChange(event) {
-  const period = periods.value[Number(event.detail.value)]
-  if (!period) return
-  if (period.index < Number(draft.startPeriod)) {
-    draft.startPeriod = period.index
-    draft.endPeriod = period.index
-    return
-  }
-  draft.endPeriod = period.index
-}
-function toggleAllDay() {
-  draft.allDay = !draft.allDay
-  if (draft.allDay) {
-    draft.startTime = '00:00'
-    draft.endTime = '23:59'
-  } else if (draft.startTime === '00:00' || draft.endTime === '23:59') {
-    draft.startTime = '19:00'
-    draft.endTime = '20:30'
-  }
-}
-function save() {
-  submitted.value = true
-  applyWeeks()
-  const entry = normalizedDraft.value
-  const problems = validateEntry(entry, props.settings)
-  if (problems.length) {
-    uni.showToast({ title: problems[0], icon: 'none' })
-    return
-  }
-  if (conflicts.value.length) {
-    const conflict = conflicts.value[0]
-    const opponent = conflict.aId === entry.id ? conflict.bTitle : conflict.aTitle
-    uni.showModal({
-      title: '时间冲突',
-      content: `与「${opponent}」在周${weekdayShort[conflict.weekday - 1]} ${conflict.periodText} 重叠，仍要保存吗？`,
-      success: (result) => {
-        if (result.confirm) emit('save', entry)
-      }
-    })
-    return
-  }
-  emit('save', entry)
-}
-function confirmDelete() {
-  uni.showModal({
-    title: '删除日程',
-    content: `确定删除「${draft.title || '未命名'}」吗？`,
-    success: (result) => {
-      if (result.confirm) emit('delete', { id: draft.id })
-    }
-  })
-}
+const {
+  draft, weeksInput, submitted, errors, conflicts, kindOptions, weekdayLabels, weekdayShort,
+  eventColors, periodOptions, startPeriodIndex, endPeriodIndex, weekdayIndex, periodSummary,
+  switchKind, applyWeeks, onWeekdayChange, onStartPeriodChange, onEndPeriodChange,
+  toggleAllDay, save, confirmDelete, toggleArchive
+} = useScheduleEditor(props, emit)
 </script>
 
-<style lang="scss" scoped>
-.editor-mask {
-  position: fixed;
-  inset: 0;
-  z-index: 220;
-  background: rgba(31, 43, 54, 0.42);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.editor-sheet {
-  width: 100%;
-  max-height: 90vh;
-  background: $color-bg-page;
-  border-radius: 24px 24px 0 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.editor-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 20px 12px;
-  background: $color-bg-card;
-  border-bottom: 1px solid $color-border;
-}
-.editor-head__eyebrow {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: $brand-color;
-  font-weight: 700;
-}
-.editor-head__title {
-  display: block;
-  margin-top: 2px;
-  font-size: 19px;
-  font-weight: 750;
-}
-.editor-head__close {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: $color-bg-soft;
-  color: $color-text-secondary;
-  font-size: 22px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.editor-body {
-  flex: 1;
-  min-height: 0;
-  padding: 16px 20px 8px;
-  box-sizing: border-box;
-}
-.kind-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.kind-tabs__item {
-  flex: 1;
-  padding: 9px 0;
-  border: 1px solid $color-border;
-  border-radius: 999px;
-  background: $color-bg-card;
-  color: $color-text-regular;
-  font-size: 13px;
-  font-weight: 700;
-  &.is-active {
-    background: $brand-color;
-    border-color: $brand-color;
-    color: #fff;
-  }
-}
-.field {
-  margin-bottom: 14px;
-}
-.field__label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: $color-text-regular;
-}
-.field__input,
-.field__picker,
-.field__textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 11px 12px;
-  border: 1px solid $color-border;
-  border-radius: 12px;
-  background: $color-bg-card;
-  font-size: 14px;
-  color: $color-text-primary;
-  line-height: 1.5;
-}
-.field__textarea {
-  min-height: 62px;
-}
-.field__picker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: $color-text-primary;
-}
-.field__hint {
-  display: block;
-  margin-top: -6px;
-  margin-bottom: 12px;
-  font-size: 11px;
-  color: $brand-color;
-}
-.field-grid {
-  display: flex;
-  gap: 10px;
-  .field {
-    flex: 1;
-    min-width: 0;
-  }
-}
-.field__switch {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 12px;
-  border: 1px solid $color-border;
-  border-radius: 12px;
-  background: $color-bg-card;
-  font-size: 13px;
-  color: $color-text-regular;
-}
-.field__switch.is-on {
-  border-color: $brand-color;
-  color: $brand-deep;
-  background: $brand-color-light;
-}
-.field__switch-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: $color-border;
-}
-.field__switch.is-on .field__switch-dot {
-  background: $brand-color;
-}
-.quick-places {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.quick-places__item {
-  padding: 4px 9px;
-  border: 1px solid $color-border;
-  border-radius: 999px;
-  background: $color-bg-card;
-  color: $color-text-regular;
-  font-size: 10px;
-}
-.match-hint {
-  margin-top: 7px;
-  padding: 7px 10px;
-  border-radius: 9px;
-  background: $color-warning-bg;
-  color: $color-warning;
-  font-size: 11px;
-  line-height: 1.6;
-  &.is-matched {
-    background: $color-success-bg;
-    color: $color-success;
-  }
-}
-.color-row {
-  display: flex;
-  gap: 10px;
-}
-.color-dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  &.is-active {
-    border-color: $color-text-primary;
-    box-shadow: 0 0 0 2px $color-bg-card inset;
-  }
-}
-.editor-warn {
-  margin-bottom: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: $color-warning-bg;
-  color: $color-warning;
-  font-size: 11px;
-  line-height: 1.7;
-  text {
-    display: block;
-  }
-}
-.editor-errors {
-  margin-bottom: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: $color-error-bg;
-  color: $color-error;
-  font-size: 11px;
-  line-height: 1.7;
-  text {
-    display: block;
-  }
-}
-.editor-foot {
-  display: flex;
-  gap: 10px;
-  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
-  background: $color-bg-card;
-  border-top: 1px solid $color-border;
-}
-.editor-btn {
-  flex: 1;
-  padding: 11px 0;
-  border: 1px solid $color-border;
-  border-radius: 12px;
-  background: $color-bg-card;
-  color: $color-text-regular;
-  font-size: 14px;
-  font-weight: 700;
-  &.is-primary {
-    flex: 2;
-    border-color: $brand-color;
-    background: $brand-color;
-    color: #fff;
-  }
-  &.is-danger {
-    flex: 0 0 auto;
-    padding: 11px 16px;
-    border-color: $color-error-bg;
-    background: $color-error-bg;
-    color: $color-error;
-  }
-}
-@media (min-width: 900px) {
-  .editor-mask {
-    align-items: center;
-  }
-  .editor-sheet {
-    width: 540px;
-    max-height: 84vh;
-    border-radius: 20px;
-  }
-}
-</style>
+<style lang="scss" scoped src="./ScheduleEditor.scss"></style>

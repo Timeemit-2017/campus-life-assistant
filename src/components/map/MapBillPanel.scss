@@ -1,0 +1,153 @@
+.bill-map-panel {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 18px 18px;
+}
+
+.bill-heading, .bill-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.bill-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.bill-caption {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: $color-text-secondary;
+}
+
+.bill-segments {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 12px;
+  padding: 4px;
+  border-radius: 10px;
+  background: $color-bg-soft;
+
+  button {
+    flex: 1;
+    padding: 9px 0;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .is-active {
+    color: $brand-deep;
+    background: $color-bg-card;
+    box-shadow: $shadow-card;
+  }
+}
+
+.bill-filters, .heat-key {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.bill-filters {
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.bill-picker {
+  padding: 8px 9px;
+  border: 1px solid $color-border;
+  border-radius: 8px;
+}
+
+.bill-warning { color: $color-error; }
+
+.heat-key {
+  button {
+    padding: 6px;
+    font-size: 12px;
+    border-radius: 7px;
+  }
+
+  .is-active {
+    color: $brand-deep;
+    background: $brand-color-light;
+  }
+}
+
+.heat-gradient {
+  height: 7px;
+  flex: 1;
+  min-width: 25px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #22c53c, #e6e622, #e62222);
+}
+
+.bill-total {
+  align-items: baseline;
+  margin: 16px 0 8px;
+
+  text:first-child {
+    font-size: 26px;
+    font-weight: 750;
+  }
+}
+
+.bill-total text:last-child, .bill-place text:last-child {
+  color: $color-text-secondary;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.bill-place-list {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.bill-place {
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px solid $color-bg-soft;
+  font-size: 14px;
+
+  text:first-child { text-align: left; }
+}
+
+.bill-empty {
+  padding: 16px 0;
+  font-size: 14px;
+  color: $color-text-secondary;
+}
+
+.bill-open, .bill-unlocated {
+  justify-content: flex-start;
+  padding: 12px 0;
+  font-size: 13px;
+  color: $brand-deep;
+}
+
+.cell-detail {
+  background: $color-bg-soft;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+@media (min-width: 900px) {
+  .bill-map-panel { padding: 22px; }
+}
+
+@media (max-width: 899px) {
+  .bill-place-list { max-height: 96px; }
+  .is-collapsed {
+    .bill-segments, .bill-filters, .heat-key, .cell-detail, .bill-empty,
+    .bill-place-list, .bill-unlocated, .bill-help, .bill-warning { display: none; }
+    .bill-total { margin: 8px 0 0; }
+  }
+}

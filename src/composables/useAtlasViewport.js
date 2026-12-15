@@ -1,4 +1,5 @@
 import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 
 const MAX_SCALE = 12
 
@@ -30,16 +31,10 @@ export function useAtlasViewport(props, emit) {
   function boundOffset(x, y, value = scale.value) {
     const scaledWidth = baseWidth.value * value
     const scaledHeight = baseHeight.value * value
-    // A finite map still needs room to center edge destinations beside panels.
-    const center = focusCenter.value
     return {
-      x: Math.max(center.x - scaledWidth, Math.min(center.x, x)),
-      y: Math.max(center.y - scaledHeight, Math.min(center.y, y))
+      x: Math.max(width.value - scaledWidth, Math.min(0, x)),
+      y: Math.max(height.value - scaledHeight, Math.min(0, y))
     }
-  }
-  function reset() {
-    scale.value = 1
-    offset.value = boundOffset(0, 0)
   }
   function zoom(factor, x = focusCenter.value.x, y = focusCenter.value.y) {
     const nextScale = Math.max(1, Math.min(MAX_SCALE, scale.value * factor))
@@ -54,14 +49,24 @@ export function useAtlasViewport(props, emit) {
   function focus(place, targetScale = null) {
     if (!Number.isFinite(place?.x) || !Number.isFinite(place?.y)) return
     scale.value = targetScale ?? Math.max(scale.value, 1.8)
-    offset.value = boundOffset(
-      focusCenter.value.x - place.x * baseWidth.value * scale.value,
-      focusCenter.value.y - place.y * baseHeight.value * scale.value
-    )
+    const x = place.x * baseWidth.value * scale.value
+    const y = place.y * baseHeight.value * scale.value
+    const ideal = boundOffset(focusCenter.value.x - x, focusCenter.value.y - y)
+    // 只在目的地落入面板下方时，额外平移到就近的可见边界。
+    const keepVisible = (offset, point, start, end) =>
+      Math.max(start + 24 - point, Math.min(end - 24 - point, offset))
+    offset.value = {
+      x: keepVisible(ideal.x, x, props.insets.left, width.value - props.insets.right),
+      y: keepVisible(ideal.y, y, props.insets.top, height.value - props.insets.bottom)
+    }
   }
   function overview() {
-    if (props.initialPoint) focus(props.initialPoint, 1)
-    else reset()
+    const center = props.initialPoint || { x: 0.5, y: 0.5 }
+    scale.value = 1
+    offset.value = boundOffset(
+      width.value / 2 - center.x * baseWidth.value,
+      height.value / 2 - center.y * baseHeight.value
+    )
   }
   function fitPoints(points) {
     const valid = points.filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y))
@@ -84,6 +89,15 @@ export function useAtlasViewport(props, emit) {
       availableWidth / Math.max(1, (maxX - minX) * baseWidth.value),
       availableHeight / Math.max(1, (maxY - minY) * baseHeight.value)
     )
+    if (props.route?.length) {
+      // 路线两端都要露出，不能为了铺满底图把终点推到浮层下方。
+      scale.value = Math.min(4, fit)
+      offset.value = {
+        x: focusCenter.value.x - (minX + maxX) / 2 * baseWidth.value * scale.value,
+        y: focusCenter.value.y - (minY + maxY) / 2 * baseHeight.value * scale.value
+      }
+      return
+    }
     focus({ x: (minX + maxX) / 2, y: (minY + maxY) / 2 }, Math.max(1, Math.min(4, fit)))
   }
 
@@ -167,8 +181,8 @@ export function useAtlasViewport(props, emit) {
   /** 把一次松手的触摸点换算成视口内坐标与底图归一化坐标。 */
   function blankTapPayload(e) {
     const touch = e?.changedTouches?.[0] || e
-    const clientX = touch?.clientX
-    const clientY = touch?.clientY
+    const clientX = touch?.clientX ?? e?.detail?.x
+    const clientY = touch?.clientY ?? e?.detail?.y
     if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null
     const sheetWidth = baseWidth.value * scale.value
     const sheetHeight = baseHeight.value * scale.value
@@ -181,20 +195,6 @@ export function useAtlasViewport(props, emit) {
     if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null
     // clientX/clientY 供固定定位的操作层锚定到点击位置
     return { x, y, clientX, clientY, nx, ny }
-  }
-  function endDrag(e) {
-    const wasMoved = moved
-    drag = null
-    pinch = null
-    moved = false
-    if (wasMoved) return
-    // 只认"真的松手"：触摸结束与鼠标抬起；touchcancel / mouseleave 不当作选点
-    if (e?.type && e.type !== 'touchend' && e.type !== 'mouseup') return
-    // 点在可点击标记（地点 pin、日程 pin）上时由标记自己处理，避免重复弹层
-    const dataset = e?.target?.dataset || e?.currentTarget?.dataset || {}
-    if (dataset?.pin || dataset?.overlayPin) return
-    const payload = blankTapPayload(e)
-    if (payload) emit('tap-blank', payload)
   }
   /** 把归一化底图坐标换算成屏幕坐标，供操作气泡定位并画出尖角。 */
   function anchorForPoint(point) {
@@ -213,18 +213,30 @@ export function useAtlasViewport(props, emit) {
       clientY: viewportBox.top + y
     }
   }
-  function pinAnchor(pin) {
-    return anchorForPoint(pin)
+  // 标记会阻止 tap 冒泡。不要在 mouseup/touchend 时提前弹出空白选点。
+  function tapBlank(e) {
+    if (moved) return
+    const point = blankTapPayload(e)
+    if (point) emit('tap-blank', point)
   }
-  function selectPin(pin) {
-    if (!moved) emit('select', pin, pinAnchor(pin))
+  function longPressBlank(e) {
+    if (moved) return
+    const point = blankTapPayload(e)
+    if (point) emit('nearby', point)
+    moved = true
+  }
+  function endDrag() {
+    drag = null
+    pinch = null
+  }
+  // 拖动或长按后，所有图层都应忽略紧随其后的点击。
+  function handleTap(event, item) {
+    if (!moved) emit(event, item, anchorForPoint(item))
     moved = false
   }
-  /** 供日程图层等额外可点击元素复用“拖动后不触发点击”的判断。 */
-  function takeMoved() {
-    const value = moved
-    moved = false
-    return value
+  function longPressPin(pin) {
+    if (!moved) emit('longpress', pin)
+    moved = true
   }
   function onWheel(e) {
     e.preventDefault()
@@ -259,24 +271,30 @@ export function useAtlasViewport(props, emit) {
       .in(instance.proxy)
       .select('#' + viewportId)
       .boundingClientRect((rect) => {
-        if (!rect) return
+        // Cached tabs and the vector layer behind a native map have no layout.
+        // Keep the last usable dimensions until the map is visible again.
+        if (!rect || rect.width <= 0 || rect.height <= 0) return
         let focused = null
         if (props.following && props.geoPoint) focused = props.geoPoint
-        else if (props.focusSelection || preserveFocus) {
-          focused = props.places.find((place) => place.id === props.selectedId)
+        else if (props.selectedOverlayId) {
+          focused = props.overlayPins.find((pin) => pin.id === props.selectedOverlayId)
+        } else if (props.focusSelection || preserveFocus) {
+          focused = props.billGroups.find((place) => place.id === props.selectedId) ||
+            props.places.find((place) => place.id === props.selectedId)
         }
         width.value = rect.width
         height.value = rect.height
         viewportBox = rect
-        reset()
-        if (focused) focus(focused)
+        if (focused) focus(focused, 1.8)
         else overview()
+        emit('viewport-ready')
       })
       .exec()
   }
   function resize() {
     nextTick(() => measure(true))
   }
+  onShow(resize)
   watch(
     () => props.meta,
     () => {
@@ -330,10 +348,12 @@ export function useAtlasViewport(props, emit) {
     overview,
     fitPoints,
     anchorForPoint,
+    tapBlank,
+    longPressBlank,
     touchStart,
     touchMove,
     endDrag,
-    selectPin,
-    takeMoved
+    handleTap,
+    longPressPin
   }
 }

@@ -1,3 +1,25 @@
+.route-line {
+  position: absolute;
+  transform-origin: left center;
+  pointer-events: none;
+  margin-top: -3px;
+  border-top: 6px solid #0077ce;
+  z-index: 3;
+  &.connector { border-top-style: dotted; }
+}
+.route-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 4px 7px;
+  border-radius: 50%;
+  background: #07845a;
+  color: white;
+  font-size: 12px;
+  z-index: 30;
+  border: 2px solid #fff;
+  pointer-events: none;
+  &.is-end { background: #b53931; }
+}
 .atlas {
   width: 100%;
   height: 100%;
@@ -24,6 +46,26 @@
   height: 100%;
   pointer-events: none;
 }
+.map-scale {
+  position: absolute;
+  right: 18px;
+  height: 5px;
+  border: 2px solid #344c5d;
+  border-top: 0;
+  box-shadow: 0 1px 1px #fff;
+  color: #243e54;
+  pointer-events: none;
+  text {
+    position: absolute;
+    bottom: 2px;
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+    text-shadow: 0 0 3px #fff, 0 0 4px #fff;
+  }
+}
 .atlas-pin {
   position: absolute;
   width: 30px;
@@ -36,37 +78,52 @@
   z-index: 1;
 }
 .atlas-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border: 2px solid white;
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 1px 4px #193c4933;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
 }
 .atlas-label {
   position: absolute;
   display: block;
   box-sizing: border-box;
-  height: 28px;
+  height: 24px;
   max-width: 240px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 4px 8px;
-  border-radius: 7px;
-  background: #fffffff2;
-  box-shadow: 0 2px 8px rgba(42, 60, 78, 0.14);
-  color: $color-text-primary;
+  padding: 0 4px;
+  border-radius: 6px;
+  color: #29405b;
+  text-shadow: -1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 1px -1px 0 #fff, 0 0 5px white;
   font-size: 12px;
-  line-height: 20px;
+  line-height: 24px;
+  font-weight: 600;
   text-align: center;
+}
+.atlas-pin.is-major {
+  z-index: 2;
+  .atlas-dot {
+    width: 22px;
+    height: 22px;
+  }
+  .atlas-label {
+    font-size: 13px;
+    font-weight: 700;
+  }
 }
 .atlas-pin.is-active {
   z-index: 5;
   .atlas-dot {
-    width: 14px;
-    height: 14px;
+    width: 24px;
+    height: 24px;
     background: $brand-color;
     border: 3px solid white;
     box-shadow:
@@ -76,13 +133,13 @@
   .atlas-label {
     background: $brand-color;
     color: white;
+    text-shadow: none;
     font-weight: 700;
   }
 }
-.is-overview .atlas-pin:not(.is-active) .atlas-dot {
-  width: 4px;
-  height: 4px;
-  border-width: 1px;
+@media (hover: hover) {
+  .atlas-pin:hover .atlas-dot { transform: scale(1.18); }
+  .atlas-pin:hover .atlas-label { background: #fff; color: $brand-color; }
 }
 .user-location {
   position: absolute;
@@ -163,6 +220,7 @@
   overflow: visible;
 }
 .atlas-overlay-pin__body {
+  gap: 3px;
   min-width: 26px;
   height: 26px;
   padding: 0 6px;
@@ -175,9 +233,12 @@
   justify-content: center;
   box-shadow: 0 2px 9px rgba(25, 60, 73, 0.28);
 }
+.atlas-overlay-pin.is-exam .atlas-overlay-pin__body {
+  background: #c0392b;
+}
 .atlas-overlay-pin__short {
   color: #fff;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -196,6 +257,7 @@
   text-overflow: ellipsis;
   box-shadow: 0 2px 8px rgba(42, 60, 78, 0.14);
 }
+.atlas-overlay-pin.is-ongoing, .atlas-overlay-pin.is-active { z-index: 9; }
 .atlas-overlay-pin.is-ongoing .atlas-overlay-pin__body {
   animation: atlas-schedule-pulse 1.6s ease-in-out infinite;
 }
@@ -213,4 +275,36 @@
   50% {
     box-shadow: 0 0 0 5px rgba(79, 109, 133, 0), 0 2px 9px rgba(25, 60, 73, 0.28);
   }
+}
+
+.bill-pin {
+  position: absolute;
+  z-index: 6;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border: 2px solid white;
+  border-radius: 18px;
+  color: white;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #26333d33;
+  &.is-active { z-index: 7; box-shadow: 0 0 0 4px #4f6d8533; }
+}
+.bill-pin__category { font-weight: 700; }
+.heat-cell {
+  position: absolute;
+  z-index: 0;
+  border: 1px solid #ffffff66;
+  border-radius: 3px;
+  opacity: .68;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #16251c;
+  font-size: 11px;
+  overflow: hidden;
+  text { padding: 2px 4px; background: #ffffffcc; border-radius: 3px; }
 }

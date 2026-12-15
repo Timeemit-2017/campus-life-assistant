@@ -5,11 +5,11 @@
     :class="['is-' + item.kind, { 'is-collapsed': collapsed }]"
     :role="collapsed ? 'button' : undefined"
     :aria-label="collapsed ? '展开日程：' + item.title : undefined"
-    @tap="onCardTap"
   >
     <view
       v-if="collapsed"
       class="schedule-card__compact"
+      @tap="$emit('expand')"
     >
       <view class="schedule-card__compact-top">
         <text class="schedule-card__kind">{{ kindMeta(item.kind).label }}</text>
@@ -30,93 +30,51 @@
         </text>
       </view>
     </view>
-    <view
-      v-else
-      class="schedule-card__body"
-    >
+    <view v-else class="schedule-card__body">
       <view class="schedule-card__head">
-        
-        <text class="schedule-card__title">{{ item.title }}</text>
         <text class="schedule-card__kind">{{ kindMeta(item.kind).label }}</text>
-        <text
-          class="schedule-card__status"
-          :class="'is-' + status.state"
-        >
-          {{ statusText }}
-        </text>
-        <view
-          class="schedule-card__close"
-          @tap.stop
-        >
-          <MapButton
-            class="schedule-card__close-btn"
-            icon="up"
-            label="收起日程卡"
-            :size="16"
-            @activate="$emit('close')"
-          />
-        </view>
+        <text class="schedule-card__status" :class="'is-' + status.state">{{ statusText }}</text>
+        <MapButton
+          class="schedule-card__close-btn"
+          icon="up"
+          label="收起日程卡"
+          :size="16"
+          @activate="$emit('close')"
+        />
       </view>
-      <view class="schedule-card__main">
-        <view class="schedule-card__detail">
-          <view class="schedule-card__meta">
-            <MapIcon
-              name="calendar"
-              :size="14"
-            />
-            <text>{{ dateText }} · {{ item.timeText }}</text>
-          </view>
-          <view class="schedule-card__meta">
-            <MapIcon
-              name="pin"
-              :size="14"
-            />
-            <text>{{ item.locationText || item.place?.name || '未匹配校园地点' }}</text>
-          </view>
-          <!-- <text
-            v-if="item.place && item.locationText && item.place.name !== item.locationText"
-            class="schedule-card__meta is-plain"
-          >
-            地图定位：{{ item.place.name }}
-          </text> -->
-          <text
-            v-if="item.teacher"
-            class="schedule-card__meta is-plain"
-          >
-            教师：{{ item.teacher }}
-          </text>
-        </view>
-        
-        <view class="schedule-card__buttons">
-          <MapButton
-            class="schedule-card__btn is-primary"
-            :disabled="!item.place"
-            label="查看地点详情"
-            @activate="$emit('show-place')"
-          >
-            查看地点
-          </MapButton>
-          <MapButton
-            class="schedule-card__btn schedule-card__btn--complete"
-            label="标记日程已完成"
-            @activate="$emit('complete')"
-          >
-            完成
-          </MapButton>
-        </view>
+      <text class="schedule-card__title">{{ item.title }}</text>
+      <view class="schedule-card__meta">
+        <MapIcon name="calendar" :size="14" />
+        <text>{{ dateText }} · {{ item.timeText }}</text>
       </view>
-    </view>
-    <view class="schedule-card__actions">
-
-      <!-- <MapButton
-        class="schedule-card__btn"
-        icon="route"
-        color="#fff"
-        :disabled="!item.place"
-        @activate="$emit('navigate')"
-      >
-        去这里
-      </MapButton> -->
+      <view class="schedule-card__meta">
+        <MapIcon name="pin" :size="14" />
+        <text>{{ item.locationText || item.place?.name || '未匹配校园地点' }}</text>
+      </view>
+      <text v-if="item.teacher" class="schedule-card__meta">教师：{{ item.teacher }}</text>
+      <view class="schedule-card__buttons">
+        <MapButton
+          class="schedule-card__btn"
+          :disabled="!item.place"
+          label="查看地点详情"
+          @activate="$emit('show-place')"
+        >
+          查看地点
+        </MapButton>
+        <MapButton class="schedule-card__btn" label="标记日程已完成" @activate="$emit('complete')">
+          完成
+        </MapButton>
+        <MapButton
+          class="schedule-card__btn is-primary"
+          icon="route"
+          color="#fff"
+          :size="16"
+          :disabled="!item.place"
+          @activate="$emit('navigate')"
+        >
+          去这里
+        </MapButton>
+      </view>
     </view>
   </view>
 </template>
@@ -135,7 +93,7 @@ const props = defineProps({
   now: { type: Date, default: () => new Date() },
   collapsed: Boolean
 })
-const emit = defineEmits(['close', 'navigate', 'show-place', 'expand', 'complete'])
+defineEmits(['close', 'navigate', 'show-place', 'expand', 'complete'])
 
 const status = computed(() => occurrenceStatus(props.item, props.now))
 const statusText = computed(() => {
@@ -150,10 +108,6 @@ const compactTime = computed(() => {
   return String(props.item.timeText || '').split(' ')[0]
 })
 const dateText = computed(() => formatDateWithWeekday(props.item.date))
-
-function onCardTap() {
-  if (props.collapsed) emit('expand')
-}
 
 const cardRef = ref(null)
 let lastCollapsed = props.collapsed
@@ -211,10 +165,9 @@ onUpdated(() => {
   min-height: var(--schedule-card-height, 112px);
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 18px 1px 16px 15px;
+  padding: 12px 14px;
   border-radius: 16px;
-  background: #fff;
+  background: $color-bg-card;
   border-left: 5px solid $brand-color;
   box-shadow: 0 6px 26px rgba(42, 60, 78, 0.2);
   &.is-exam {
@@ -230,7 +183,7 @@ onUpdated(() => {
     height: var(--schedule-card-height, 112px);
     min-height: 0;
     align-self: flex-start;
-    padding: 10px 8px 10px 10px;
+    padding: 0;
     border-left-width: 4px;
     align-items: stretch;
     cursor: pointer;
@@ -238,6 +191,8 @@ onUpdated(() => {
   }
 }
 .schedule-card__compact {
+  padding: 8px 10px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -259,7 +214,7 @@ onUpdated(() => {
   line-height: 1.3;
   color: $color-text-primary;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   overflow: hidden;
   word-break: break-all;
 }
@@ -278,9 +233,9 @@ onUpdated(() => {
   white-space: nowrap;
 }
 .schedule-card__compact-status {
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.4;
-  color: $brand-color;
+  color: $brand-deep;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -295,29 +250,15 @@ onUpdated(() => {
 .schedule-card__body {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .schedule-card__head {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.schedule-card__main {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 6px;
-}
-.schedule-card__detail {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  flex: 1;
-  min-width: 0;
-}
 .schedule-card__kind {
+  white-space: nowrap;
   padding: 1px 7px;
   border-radius: 999px;
   background: $brand-color-light;
@@ -334,8 +275,8 @@ onUpdated(() => {
   color: $color-indigo;
 }
 .schedule-card__status {
-  font-size: 10px;
-  color: $brand-color;
+  font-size: 12px;
+  color: $brand-deep;
   &.is-ongoing {
     color: $color-success;
     font-weight: 700;
@@ -344,7 +285,7 @@ onUpdated(() => {
     color: $color-text-secondary;
   }
 }
-.schedule-card__close {
+.schedule-card__close-btn {
   margin-left: auto;
   width: 26px;
   height: 26px;
@@ -352,13 +293,11 @@ onUpdated(() => {
   background: $color-bg-soft;
   flex-shrink: 0;
 }
-.schedule-card__close-btn {
-  width: 100%;
-  height: 100%;
-}
 .schedule-card__title {
   display: block;
-  margin-top: 0;
+  margin-top: 4px;
+  max-height: 2.7em;
+  overflow-y: auto;
   font-size: 18px;
   font-weight: 750;
   line-height: 1.35;
@@ -368,54 +307,28 @@ onUpdated(() => {
   align-items: center;
   gap: 5px;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: $color-text-regular;
-  &:first-child {
-    margin-top: 0;
-  }
-  &.is-plain {
-    display: block;
-    margin-left: 19px;
-  }
-}
-.schedule-card__actions {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  flex-shrink: 0;
 }
 .schedule-card__buttons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.schedule-card__main .schedule-card__btn {
-  /* 视觉补偿：按钮文字基线比左侧详情略高，向下轻移 */
-  // margin-top: 2px;
-  transform: translateY(3px);
-}
-.schedule-card__btn--complete {
-  border-color: $color-success;
-  background: $color-success-bg;
-  color: $color-success;
-  font-weight: 700;
+  display: grid;
+  grid-template-columns: 1fr .75fr 1.15fr;
+  gap: 6px;
+  margin-top: 12px;
 }
 .schedule-card__btn {
-  flex-shrink: 0;
-  padding: 8px 12px;
+  padding: 8px 0;
+  white-space: nowrap;
   border: 1px solid $color-border;
   border-radius: 10px;
   font-size: 12px;
   color: $color-text-regular;
-  
+
   &[disabled] {
     opacity: 0.45;
   }
   &.is-primary {
-    // flex: 1;
     border-color: $brand-color;
     background: $brand-color;
     color: #fff;

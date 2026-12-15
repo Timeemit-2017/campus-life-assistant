@@ -1,3 +1,13 @@
+import pinyin from './placePinyin.js'
+
+function matchesPinyin(place, query) {
+  if (!/^[a-z][a-z0-9]*$/.test(query)) return false
+  return [place.name, ...(place.aliases || [])].some(name => {
+    const letters = [...String(name).toLowerCase()].map(ch => pinyin[ch] || ch)
+    return letters.join('').startsWith(query) || letters.map(part => part[0]).join('').startsWith(query)
+  })
+}
+
 export function normalizePlaceQuery(value) {
   const digits = { 零: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 两: 2 }
   return String(value || '')
@@ -33,7 +43,7 @@ export function searchPlaces(places, keyword) {
     .filter((place) =>
       normalizePlaceQuery(
         `${place.name} ${(place.aliases || []).join(' ')} ${place.desc || ''} ${place.cat} ${place.zone}`
-      ).includes(query)
+      ).includes(query) || matchesPinyin(place, query)
     )
     .sort((a, b) => rank(a) - rank(b))
 }
@@ -71,24 +81,24 @@ export function walkingEstimate(from, to) {
   }
 }
 
-export function mapRouteUrl(place, origin = null) {
+export function mapRouteUrl(place, origin = null, mode = 'walk') {
   if (!hasMapCoordinates(place))
     return `https://uri.amap.com/search?keyword=${encodeURIComponent(`厦门大学${place.campus === 'xiangan' ? '翔安校区' : '思明校区'} ${place.name}`)}&city=厦门&src=campus-life-assistant&callnative=0`
   const from = hasMapCoordinates(origin)
-    ? `&from=${origin.lng},${origin.lat},${encodeURIComponent('我的位置')}`
+    ? `&from=${origin.lng},${origin.lat},${encodeURIComponent(origin.name || '我的位置')}`
     : ''
-  return `https://uri.amap.com/navigation?to=${place.lng},${place.lat},${encodeURIComponent(`厦门大学·${place.name}`)}${from}&mode=walk&src=campus-life-assistant&callnative=0`
+  return `https://uri.amap.com/navigation?to=${place.lng},${place.lat},${encodeURIComponent(`厦门大学·${place.name}`)}${from}&mode=${mode === 'bike' ? 'ride' : 'walk'}&src=campus-life-assistant&callnative=0`
 }
 
 /**
  * 统一的地点导航入口：H5 打开高德路线页，小程序/App 调系统地图。
  * 日程卡、地点详情都可复用，避免两套导航行为不一致。
  */
-export function openPlaceNavigation(place, origin = null) {
+export function openPlaceNavigation(place, origin = null, mode = 'walk') {
   if (!place) return false
   // #ifdef H5
   if (typeof window !== 'undefined') {
-    window.open(mapRouteUrl(place, origin), '_blank', 'noopener')
+    window.open(mapRouteUrl(place, origin, mode), '_blank', 'noopener')
     return true
   }
   // #endif
@@ -135,6 +145,19 @@ export function wgs84ToGcj02(lat, lng) {
 const METERS_PER_DEGREE = 111195
 const isFiniteNumber = (value) => typeof value === 'number' && Number.isFinite(value)
 
+function mapWidthMeters({ west, east, north, south }) {
+  return (east - west) * METERS_PER_DEGREE * Math.cos(((north + south) * Math.PI) / 360)
+}
+
+// 取不超过 90 像素的整刻度，使用校区中纬度估算东西向距离。
+export function distanceScale(bounds, sheetWidth) {
+  const metersPerPixel = mapWidthMeters(bounds) / sheetWidth
+  const limit = metersPerPixel * 90
+  const unit = 10 ** Math.floor(Math.log10(limit))
+  const meters = [5, 2, 1].find(n => n * unit <= limit) * unit
+  return { meters, pixels: Math.round(meters / metersPerPixel) }
+}
+
 // Vector maps and place coordinates share GCJ-02. No image calibration is needed.
 export function locationOnVectorMap(position, bounds) {
   if (!position || !bounds || !Number.isFinite(position.lat) || !Number.isFinite(position.lng))
@@ -142,8 +165,7 @@ export function locationOnVectorMap(position, bounds) {
   const { west, east, north, south } = bounds
   if (position.lng < west || position.lng > east || position.lat < south || position.lat > north)
     return null
-  const widthMeters =
-    (east - west) * METERS_PER_DEGREE * Math.cos((((north + south) / 2) * Math.PI) / 180)
+  const widthMeters = mapWidthMeters(bounds)
   const heightMeters = (north - south) * METERS_PER_DEGREE
   if (widthMeters <= 0 || heightMeters <= 0) return null
   const accuracy =

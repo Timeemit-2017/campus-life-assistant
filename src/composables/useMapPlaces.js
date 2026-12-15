@@ -3,19 +3,18 @@ import { STORAGE_KEYS, getStorage, setStorage } from '../utils/storage'
 import { CAMPUS_META, XMU_PLACES, migrateMapFavorites } from '../utils/xmuMapData'
 import { searchPlaces } from '../utils/map'
 
-const FAVORITES_MIGRATION_KEY = 'cla_map_favorites_v2'
-
 export function readStoredCampus() {
-  return getStorage(STORAGE_KEYS.MAP_CAMPUS, 'siming') === 'xiangan' ? 'xiangan' : 'siming'
+  const saved = getStorage(STORAGE_KEYS.MAP_CAMPUS)
+  return Object.prototype.hasOwnProperty.call(CAMPUS_META, saved) ? saved : 'siming'
 }
 
 function loadFavorites() {
   const saved = getStorage(STORAGE_KEYS.MAP_FAVORITES, [])
-  if (getStorage(FAVORITES_MIGRATION_KEY, false)) return Array.isArray(saved) ? saved : []
+  if (getStorage(STORAGE_KEYS.MAP_MIGRATION, false)) return Array.isArray(saved) ? saved : []
 
   const favorites = migrateMapFavorites(saved)
   if (setStorage(STORAGE_KEYS.MAP_FAVORITES, favorites)) {
-    setStorage(FAVORITES_MIGRATION_KEY, true)
+    setStorage(STORAGE_KEYS.MAP_MIGRATION, true)
   }
   return favorites
 }

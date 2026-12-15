@@ -17,7 +17,6 @@
         <text class="app-nav__subtitle">厦门大学 · 校园服务</text>
       </view>
     </view>
-    <text class="app-nav__caption">功能导航</text>
     <view class="app-nav__items">
       <button
         v-for="item in tabs"
@@ -45,45 +44,34 @@
       </button>
     </view>
     <view class="app-nav__footer">
-      <view class="app-nav__footer-mark">XMU</view>
+      <image class="app-nav__scene" src="/static/campus-scene.svg" mode="aspectFit" />
       <text>厦门大学 · 思明 / 翔安</text>
     </view>
   </view>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { ICONS, NAV_ICONS } from '@/utils/icons'
+import { switchAppTab } from '@/utils/navigation'
 import { loadJobApplications, summarizeJobApplications } from '@/utils/resume'
 
 const props = defineProps({
   current: { type: String, required: true },
   badgeCount: { type: Number, default: -1 }
 })
-const switching = ref(false)
 const activeBadge = computed(() =>
   props.badgeCount >= 0
     ? props.badgeCount
     : summarizeJobApplications(loadJobApplications()).activeCount
 )
 const tabs = [
-  { key: 'map', label: '世界', url: '/pages/map/index', icon: NAV_ICONS.index },
-  { key: 'ledger', label: '账单管理', url: '/pages/ledger/index', icon: NAV_ICONS.ledger },
-  { key: 'schedule', label: '日程课表', url: '/pages/schedule/index', icon: NAV_ICONS.schedule },
-  // { key: 'setting', label: '设置', url: '/pages/index/index', icon: NAV_ICONS.index },
-  // { key: 'map', label: '校园导航', url: '/pages/map/index', icon: NAV_ICONS.map },
-  // { key: 'resume', label: '简历投递', url: '/pages/resume/index', icon: NAV_ICONS.resume }
+  { key: 'map', label: '世界', icon: NAV_ICONS.map },
+  { key: 'ledger', label: '账单管理', icon: NAV_ICONS.ledger },
+  { key: 'schedule', label: '日程课表', icon: NAV_ICONS.schedule }
 ]
 function switchPage(item) {
-  if (props.current === item.key || switching.value) return
-  switching.value = true
-  uni.switchTab({
-    url: item.url,
-    fail: () => uni.showToast({ title: '页面打开失败，请重试', icon: 'none' }),
-    complete: () => {
-      switching.value = false
-    }
-  })
+  if (props.current !== item.key) switchAppTab(item.key)
 }
 </script>
 
@@ -94,9 +82,9 @@ function switchPage(item) {
   right: 0;
   bottom: 0;
   z-index: 99;
-  background: rgba(255, 255, 255, 0.97);
+  background: $color-bg-card;
   border-top: 1px solid $color-border;
-  padding: 10rpx 16rpx calc(10rpx + env(safe-area-inset-bottom));
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 .app-nav__items {
@@ -110,8 +98,8 @@ function switchPage(item) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 94rpx;
-  gap: 4rpx;
+  min-height: 51px;
+  gap: 2px;
   color: $color-text-regular;
   border-radius: 18rpx;
   transition: background 0.18s;
@@ -133,16 +121,16 @@ function switchPage(item) {
   box-sizing: border-box;
 }
 .app-nav__icon-wrap {
-  padding: 4rpx 28rpx;
+  padding: 3px 14px;
   border-radius: 20rpx;
   display: flex;
 }
 .app-nav__icon {
-  width: 40rpx;
-  height: 40rpx;
+  width: 21px;
+  height: 21px;
 }
 .app-nav__label {
-  font-size: 22rpx;
+  font-size: 12px;
   white-space: nowrap;
 }
 .is-active {
@@ -153,7 +141,6 @@ function switchPage(item) {
   }
 }
 .app-nav__brand,
-.app-nav__caption,
 .app-nav__footer,
 .app-nav__arrow {
   display: none;
@@ -174,7 +161,7 @@ function switchPage(item) {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 0 0 42px 4px;
+    margin: 0 0 30px 4px;
   }
   .app-nav__logo {
     width: 38px;
@@ -197,17 +184,9 @@ function switchPage(item) {
   }
   .app-nav__subtitle {
     display: block;
-    font-size: 10px;
+    font-size: 11px;
     color: $color-text-secondary;
     margin-top: 2px;
-  }
-  .app-nav__caption {
-    display: block;
-    padding-left: 14px;
-    margin-bottom: 14px;
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: $color-text-secondary;
   }
   .app-nav__badge {
     position: static;
@@ -250,7 +229,8 @@ function switchPage(item) {
     background: $brand-color-light;
   }
   .is-active .app-nav__arrow {
-    display: block;
+    display: flex;
+    font-size: 19px;
     margin-left: auto;
   }
   .is-active .app-nav__badge + .app-nav__arrow {
@@ -259,16 +239,15 @@ function switchPage(item) {
   .app-nav__footer {
     display: block;
     margin-top: auto;
-    padding: 20px 12px 0;
-    border-top: 1px solid $color-border;
-    font-size: 11px;
+    text-align: center;
+    font-size: 12px;
     line-height: 1.8;
     color: $color-text-secondary;
   }
-  .app-nav__footer-mark {
-    font-size: 17px;
-    letter-spacing: 4px;
-    color: $brand-color;
+  .app-nav__scene {
+    width: 100%;
+    height: min(130px, 17vh);
+    display: block;
     margin-bottom: 6px;
   }
 }

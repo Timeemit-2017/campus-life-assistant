@@ -226,7 +226,7 @@ import ResumeDocument from './ResumeDocument.vue'
 import { basicFields, contentFields } from './resume/resumeFields'
 import { RESUME_TEMPLATES as templates } from '@/utils/resumeDocument'
 import { readResumePhoto } from '@/utils/resumePhoto'
-import { scrollToResumeSection } from '@/utils/storage'
+import { scrollToResumeSection } from '@/utils/navigation'
 
 const props = defineProps({
   profile: { type: Object, required: true },

@@ -27,7 +27,7 @@
         </text>
         <button
           class="plain-button welcome__button"
-          @tap="goTab('/pages/map/index')"
+          @tap="switchAppTab('map')"
         >
           打开地图
           <text>↗</text>
@@ -59,21 +59,21 @@
       <view class="next-class__actions">
         <button
           class="plain-button next-class__btn"
-          @tap="openSchedulePage(nextSchedule)"
+          @tap="switchAppTab('schedule', { action: 'schedule', date: nextSchedule.date })"
         >
           查看课表
         </button>
         <button
           class="plain-button next-class__btn"
           :disabled="!nextSchedule.place"
-          @tap="openSchedulePage(nextSchedule, true)"
+          @tap="showScheduleOnMap(nextSchedule)"
         >
           地图查看
         </button>
         <button
           class="plain-button next-class__btn is-primary"
           :disabled="!nextSchedule.place"
-          @tap="navigateNext"
+          @tap="switchAppTab('map', { action: 'route', place: nextSchedule.place })"
         >
           去这里
         </button>
@@ -93,7 +93,7 @@
       <view class="next-class__actions">
         <button
           class="plain-button next-class__btn is-primary"
-          @tap="openSchedulePage(null)"
+          @tap="switchAppTab('schedule', { action: 'schedule' })"
         >
           去添加课表
         </button>
@@ -106,7 +106,7 @@
         v-for="act in quickActions"
         :key="act.action"
         class="plain-button quick-item"
-        @tap="runQuick(act)"
+        @tap="switchAppTab(act.tab, { action: act.action })"
       >
         <view
           class="quick-item__box"
@@ -132,7 +132,7 @@
     <view class="overview-grid">
       <button
         class="plain-button overview-card"
-        @tap="goTab('/pages/ledger/index')"
+        @tap="switchAppTab('ledger')"
       >
         <view class="card-top">
           <text>本月支出</text>
@@ -158,7 +158,7 @@
       </button>
       <button
         class="plain-button overview-card"
-        @tap="goTab('/pages/ledger/index')"
+        @tap="switchAppTab('ledger')"
       >
         <view class="card-top">
           <text>本月结余</text>
@@ -176,7 +176,7 @@
       </button>
       <button
         class="plain-button overview-card"
-        @tap="runQuick({ action: 'applications', url: '/pages/resume/index' })"
+        @tap="switchAppTab('resume', { action: 'applications' })"
       >
         <view class="card-top">
           <text>求职进行中</text>
@@ -216,7 +216,7 @@
           </view>
           <button
             class="plain-button text-link"
-            @tap="goTab('/pages/map/index')"
+            @tap="switchAppTab('map')"
           >
             全部地点 →
           </button>
@@ -226,7 +226,7 @@
             v-for="spot in campusHotSpots"
             :key="spot.name"
             class="plain-button spot"
-            @tap="openSpot(spot.name)"
+            @tap="switchAppTab('map', { action: 'places', keyword: spot.name })"
           >
             <view class="spot__icon">
               <image
@@ -260,7 +260,7 @@
         </text>
         <button
           class="plain-button resume-card__button"
-          @tap="runQuick(quickActions[2])"
+          @tap="switchAppTab('resume', { action: 'builder' })"
         >
           编辑简历
           <text>→</text>
@@ -276,10 +276,10 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import AppTabBar from '@/components/AppTabBar.vue'
 import { ICONS } from '@/utils/icons'
-import { STORAGE_KEYS, setStorage, removeStorage } from '@/utils/storage'
+import { showScheduleOnMap, switchAppTab } from '@/utils/navigation'
+import { STORAGE_KEYS, setStorage } from '@/utils/storage'
 import { getHomeOverview } from '@/utils/homeOverview'
 import { findPlaceById } from '@/utils/xmuMapData'
-import { openPlaceNavigation } from '@/utils/map'
 import { formatCountdown, formatDateWithWeekday } from '@/utils/xmuSchedule'
 import {
   findNextOccurrence,
@@ -302,7 +302,7 @@ const quickActions = [
   {
     label: '记一笔',
     desc: '记录今天的收支',
-    url: '/pages/ledger/index',
+    tab: 'ledger',
     action: 'record',
     bg: '#dfe8ef',
     icon: ICONS.wallet
@@ -310,7 +310,7 @@ const quickActions = [
   {
     label: '跨校区校车',
     desc: '查看官方班车信息',
-    url: '/pages/map/index',
+    tab: 'map',
     action: 'shuttle',
     bg: '#dfece7',
     icon: ICONS.bus
@@ -318,7 +318,7 @@ const quickActions = [
   {
     label: '简历美化',
     desc: '选模板，生成简历',
-    url: '/pages/resume/index',
+    tab: 'resume',
     action: 'builder',
     bg: '#e6e4f0',
     icon: ICONS.sparkle
@@ -326,7 +326,7 @@ const quickActions = [
   {
     label: '新增投递',
     desc: '跟进求职新进展',
-    url: '/pages/resume/index',
+    tab: 'resume',
     action: 'tracker',
     bg: '#efe6dc',
     icon: ICONS.send
@@ -364,59 +364,11 @@ function refreshNextSchedule() {
     ? { ...item, place: item.placeId ? findPlaceById(item.placeId) : null }
     : null
 }
-function openSchedulePage(item, toMap = false) {
-  if (toMap && item?.place) {
-    if (item.place.campus) setStorage(STORAGE_KEYS.MAP_CAMPUS, item.place.campus)
-    const saved =
-      setStorage(STORAGE_KEYS.QUICK_ACTION, 'nextclass') &&
-      setStorage(STORAGE_KEYS.SCHEDULE_FOCUS, item.id)
-    if (!saved) {
-      uni.showToast({ title: '打开地图失败，请重试', icon: 'none' })
-      return
-    }
-    uni.switchTab({
-      url: '/pages/map/index',
-      fail: () => uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })
-    })
-    return
-  }
-  if (!setStorage(STORAGE_KEYS.QUICK_ACTION, 'schedule')) {
-    uni.showToast({ title: '打开日程失败，请重试', icon: 'none' })
-    return
-  }
-  uni.switchTab({
-    url: '/pages/schedule/index',
-    fail: () => uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })
-  })
-}
-function navigateNext() {
-  if (nextSchedule.value?.place) openPlaceNavigation(nextSchedule.value.place)
-  else openSchedulePage(null)
-}
 function toggleCampus() {
   const next = overview.value.campusKey === 'siming' ? 'xiangan' : 'siming'
   if (!setStorage(STORAGE_KEYS.MAP_CAMPUS, next))
     return uni.showToast({ title: '校区保存失败，请重试', icon: 'none' })
   overview.value = getHomeOverview()
-}
-function runQuick(act) {
-  if (!setStorage(STORAGE_KEYS.QUICK_ACTION, act.action))
-    return uni.showToast({ title: '快捷操作打开失败，请重试', icon: 'none' })
-  goTab(act.url)
-}
-function openSpot(name) {
-  if (!setStorage(STORAGE_KEYS.MAP_SEARCH, name))
-    return uni.showToast({ title: '地点打开失败，请重试', icon: 'none' })
-  runQuick({ action: 'places', url: '/pages/map/index' })
-}
-function goTab(url) {
-  uni.switchTab({
-    url,
-    fail: () => {
-      removeStorage(STORAGE_KEYS.QUICK_ACTION)
-      uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })
-    }
-  })
 }
 </script>
 

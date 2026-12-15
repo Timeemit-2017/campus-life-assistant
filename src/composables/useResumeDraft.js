@@ -1,5 +1,5 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { scrollToResumeSection } from '@/utils/storage'
+import { scrollToResumeSection } from '@/utils/navigation'
 import {
   SAMPLE_RESUME,
   hasResumeContent,

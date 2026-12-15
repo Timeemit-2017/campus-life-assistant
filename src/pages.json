@@ -17,6 +17,18 @@
       "style": {
         "navigationBarTitleText": "日程课表"
       }
+    },
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "首页概览"
+      }
+    },
+    {
+      "path": "pages/resume/index",
+      "style": {
+        "navigationBarTitleText": "简历投递"
+      }
     }
   ],
   "tabBar": {
@@ -36,6 +48,14 @@
       {
         "pagePath": "pages/schedule/index",
         "text": "日程课表"
+      },
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页概览"
+      },
+      {
+        "pagePath": "pages/resume/index",
+        "text": "简历投递"
       }
     ]
   },

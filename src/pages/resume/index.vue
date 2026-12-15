@@ -83,7 +83,7 @@ import ResumeDiagnosis from '@/components/resume/ResumeDiagnosis.vue'
 import JobTracker from '@/components/resume/JobTracker.vue'
 import { useResumeDraft } from '@/composables/useResumeDraft'
 import { useJobApplications } from '@/composables/useJobApplications'
-import { consumeQuickAction, scrollToResumeSection } from '@/utils/storage'
+import { consumeTabShortcut, scrollToResumeSection } from '@/utils/navigation'
 import { getTodayStr } from '@/utils/ledger'
 
 const activeTab = ref('builder')
@@ -114,25 +114,27 @@ const {
   updateJobDate,
   deleteJob
 } = useJobApplications()
+const shortcutSections = {
+  builder: { tab: 'builder', selector: '#resume-builder' },
+  tracker: { tab: 'tracker', selector: '#job-form' },
+  applications: { tab: 'tracker', selector: '#applications' }
+}
+
 onShow(async () => {
   today.value = getTodayStr()
   reloadJobs()
-  const act = consumeQuickAction('resume')
-  const targets = {
-    builder: '#resume-builder',
-    optimize: '#resume-form',
-    tracker: '#job-form',
-    applications: '#applications'
-  }
-  if (!targets[act]) return
+  const action = consumeTabShortcut('resume')?.action
+  const section = shortcutSections[action]
+  if (!section) return
+
   // 先完成缓存页面的激活，再切换表单，避免旧输入框的激活钩子访问已卸载节点。
   await nextTick()
-  activeTab.value = ['builder', 'optimize'].includes(act) ? act : 'tracker'
-  if (act === 'applications') jobFilter.value = 'all'
+  activeTab.value = section.tab
+  if (action === 'applications') jobFilter.value = 'all'
   companyFocus.value = false
   await nextTick()
-  scrollToResumeSection(targets[act])
-  companyFocus.value = act === 'tracker'
+  scrollToResumeSection(section.selector)
+  companyFocus.value = action === 'tracker'
 })
 onHide(() => {
   companyFocus.value = false

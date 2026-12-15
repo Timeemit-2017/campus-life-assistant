@@ -1,0 +1,272 @@
+.correction {
+  font-size: 12px;
+  color: $brand-color;
+  white-space: nowrap;
+  padding: 6px;
+}
+.pin-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  &.is-wheel-open {
+    /* 时间滚轮弹层需要盖过自绘 tabBar（z-index: 99） */
+    z-index: 120;
+  }
+}
+.pin-sheet__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 52, 75, 0.06);
+}
+.pin-sheet__body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  bottom: calc(60px + env(safe-area-inset-bottom));
+  padding: 20px 18px 16px;
+  background: $color-bg-card;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -8px 30px rgba(42, 60, 78, 0.16);
+}
+/* 传入 anchor（点击位置）时改为贴着点击点浮动的小卡片 */
+.pin-sheet__body.is-anchored {
+  right: auto;
+  bottom: auto;
+  border-radius: 18px;
+  padding: 16px 16px 14px;
+  box-shadow: 0 12px 32px rgba(42, 60, 78, 0.24);
+}
+/* 指向点击位置的尖角：默认在卡片上沿，卡片翻到点击点上方时移到下沿 */
+.pin-sheet__arrow {
+  position: absolute;
+  top: -6px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: $color-bg-card;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  &.is-above {
+    top: auto;
+    bottom: -6px;
+  }
+}
+.pin-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pin-sheet__heading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pin-sheet__close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: $color-bg-soft;
+  flex-shrink: 0;
+}
+.pin-sheet__title {
+  display: block;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.35;
+  color: $color-text-primary;
+}
+.pin-sheet__meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: $color-text-regular;
+}
+.pin-bills {
+  font-size: 12px;
+  color: $color-text-secondary;
+  padding-top: 10px;
+}
+.pin-bills__row {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  line-height: 24px;
+  white-space: nowrap;
+  color: $color-text-primary;
+  text:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.pin-bills__more {
+  color: $brand-color;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.pin-sheet__actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.pin-sheet__btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 2px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: $color-bg-soft;
+  &.is-primary {
+    border-color: $brand-color;
+    background: $brand-color;
+  }
+  &.is-active {
+    border-color: $brand-color;
+    background: $brand-color-light;
+  }
+  &[disabled] {
+    opacity: 0.45;
+  }
+}
+.pin-sheet__btn-label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: $color-text-primary;
+}
+.is-primary .pin-sheet__btn-label {
+  color: #ffffff;
+}
+.is-active .pin-sheet__btn-label {
+  color: $brand-deep;
+}
+.pin-quick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pin-quick__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pin-quick__title {
+  font-size: 12px;
+  font-weight: 700;
+  color: $brand-deep;
+}
+.pin-quick__back {
+  font-size: 12px;
+  color: $brand-color;
+  padding: 2px 0;
+}
+.pin-quick__field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pin-quick__label {
+  width: 32px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: $color-text-regular;
+}
+.pin-quick__input,
+.pin-quick__picker {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid $color-border;
+  border-radius: 10px;
+  background: $color-bg-soft;
+  font-size: 13px;
+  color: $color-text-primary;
+}
+.pin-quick__picker-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.pin-quick__picker {
+  display: flex;
+  align-items: center;
+  line-height: 32px;
+}
+.pin-quick__dash {
+  color: $color-text-regular;
+  font-size: 12px;
+}
+.pin-quick__tabs {
+  display: flex;
+  gap: 6px;
+}
+.pin-quick__tab {
+  flex: 1;
+  text-align: center;
+  padding: 6px 0;
+  border: 1px solid $color-border;
+  border-radius: 9px;
+  background: $color-bg-soft;
+  font-size: 12px;
+  font-weight: 700;
+  color: $color-text-regular;
+  &.is-active {
+    border-color: $brand-color;
+    background: $brand-color-light;
+    color: $brand-deep;
+  }
+}
+.pin-quick__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pin-quick__chip {
+  padding: 5px 10px;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  background: $color-bg-soft;
+  font-size: 11px;
+  color: $color-text-regular;
+  &.is-active {
+    border-color: $brand-color;
+    background: $brand-color-light;
+    color: $brand-deep;
+    font-weight: 700;
+  }
+}
+.pin-quick__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+.pin-quick__link {
+  padding: 6px 2px;
+  font-size: 12px;
+  color: $brand-color;
+}
+.pin-quick__save {
+  padding: 8px 18px;
+  border-radius: 10px;
+  background: $brand-color;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+/* 桌面端 tabBar 变成左侧栏，操作层贴底并让出侧栏宽度 */
+@media (min-width: 900px) {
+  .pin-sheet__body:not(.is-anchored) {
+    left: 216px;
+    bottom: 0;
+    border-radius: 0;
+    padding: 20px 28px 20px;
+  }
+}

@@ -1,6 +1,7 @@
 'use strict'
 
 const db = uniCloud.database()
+const crypto = require('crypto')
 const COLLECTION = 'schedule_snapshots'
 const MAX_ENTRIES = 500
 const MAX_BYTES = 200 * 1024
@@ -53,6 +54,13 @@ function sanitizeSettings(input) {
   }
 }
 
+// 云函数独立部署，保留客户端区分的 null（继承）和 0（关闭）。
+function normalizeReminderMinutes(value) {
+  if (value == null || String(value).trim() === '') return null
+  const minutes = Number(value)
+  return Number.isFinite(minutes) ? Math.min(240, Math.max(0, Math.round(minutes))) : null
+}
+
 function sanitizeEntries(input) {
   if (!Array.isArray(input)) return []
   return input
@@ -69,10 +77,10 @@ function sanitizeEntries(input) {
         placeName: text(entry.placeName, 120),
         campus: ['siming', 'xiangan'].includes(entry.campus) ? entry.campus : '',
         note: text(entry.note, 200),
-        reminderMinutes: Number.isFinite(Number(entry.reminderMinutes))
-          ? Math.min(240, Math.max(0, Math.round(Number(entry.reminderMinutes))))
-          : null,
-        color: text(entry.color, 16)
+        reminderMinutes: normalizeReminderMinutes(entry.reminderMinutes),
+        color: text(entry.color, 16),
+        completedDates: Array.isArray(entry.completedDates)
+          ? entry.completedDates.filter(key => /^\d{4}-\d{2}-\d{2}$/.test(key)) : []
       }
       if (item.kind === 'class') {
         item.weekday = Number(entry.weekday) || 1
@@ -87,10 +95,61 @@ function sanitizeEntries(input) {
         item.endTime = text(entry.endTime, 8)
         item.allDay = Boolean(entry.allDay)
         item.repeatWeekly = Boolean(entry.repeatWeekly)
+        if (item.kind === 'event') {
+          item.icon = text(entry.icon, 24)
+          item.archived = Boolean(entry.archived)
+          item.followLocation = Boolean(entry.followLocation)
+          const point = entry.freePoint
+          if (point && [point.x, point.y, point.lat, point.lng].every(Number.isFinite)) {
+            const { x, y, lat, lng, campus } = point
+            item.freePoint = { x, y, lat, lng, campus: text(campus, 10) }
+          }
+        }
       }
       return item.title ? item : null
     })
     .filter(Boolean)
+}
+
+function sanitizeShifts(shifts) {
+  if (!Array.isArray(shifts)) return []
+  return shifts.filter(shift => shift?.id && Array.isArray(shift.classIds)).map(shift => ({
+    id: text(shift.id, 80),
+    classIds: shift.classIds.map(id => text(id, 80)),
+    sourceDate: text(shift.sourceDate, 10),
+    targetDate: text(shift.targetDate, 10),
+    mode: shift.mode === 'move' ? 'move' : 'copy',
+    createdAt: Number(shift.createdAt) || Date.now()
+  }))
+}
+
+function seal(value, key, clientKey) {
+  const iv = crypto.randomBytes(12)
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv)
+  cipher.setAAD(Buffer.from(clientKey))
+  const body = Buffer.concat([cipher.update(JSON.stringify(value)), cipher.final()])
+  return Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64')
+}
+
+function unseal(snapshot, key, clientKey) {
+  const data = Buffer.from(snapshot, 'base64')
+  const cipher = crypto.createDecipheriv('aes-256-gcm', key, data.subarray(0, 12))
+  cipher.setAAD(Buffer.from(clientKey))
+  cipher.setAuthTag(data.subarray(12, 28))
+  return JSON.parse(Buffer.concat([cipher.update(data.subarray(28)), cipher.final()]).toString())
+}
+
+// 登录账号必须与本次云端核验的身份一致，不能只凭客户端提供的账号 ID 读写。
+async function ownsSnapshot({ clientKey, code, uniIdToken }) {
+  if (clientKey.startsWith('wx_') && code) {
+    const { result } = await uniCloud.callFunction({ name: 'user-login', data: { code } })
+    return result?.code === 0 && result.data?.openid && clientKey === 'wx_' + result.data.openid
+  }
+  if (clientKey.startsWith('uni_') && uniIdToken) {
+    const { result } = await uniCloud.callFunction({ name: 'phone-profile', data: { uniIdToken } })
+    return result?.code === 0 && clientKey === result.data?.userId
+  }
+  return false
 }
 
 exports.main = async (event) => {
@@ -99,24 +158,41 @@ exports.main = async (event) => {
   if (!clientKey || typeof clientKey !== 'string' || clientKey.length > 80) {
     return { code: 400, message: '缺少有效的 clientKey' }
   }
+  if (!await ownsSnapshot(event)) return { code: 401, message: '无法确认备份所属账号，请重新登录' }
   const collection = db.collection(COLLECTION)
+  if (action === 'delete') {
+    await collection.where({ clientKey }).remove()
+    return { code: 0 }
+  }
+  const key = Buffer.from(process.env.SCHEDULE_AES_KEY || '', 'base64')
 
   if (action === 'save') {
+    if (key.length !== 32) return { code: 503, message: '未配置备份加密密钥' }
+    if (event.entries?.length > MAX_ENTRIES) return { code: 400, message: '日程超过 500 条' }
     const entries = sanitizeEntries(event.entries)
     if (!entries.length) return { code: 400, message: '没有可备份的日程' }
+    if (entries.length !== event.entries.length) return { code: 400, message: '日程不完整，请检查后重试' }
+    const settings = sanitizeSettings(event.settings)
+    const shifts = sanitizeShifts(event.shifts)
+    const ids = new Set(entries.map(entry => entry.id))
+    if (ids.has('') || ids.size !== entries.length || !settings.termStart) {
+      return { code: 400, message: '日程编号或学期设置无效' }
+    }
+    if (event.shifts != null && (!Array.isArray(event.shifts) || shifts.length !== event.shifts.length)) {
+      return { code: 400, message: '调课记录不完整' }
+    }
     const payload = {
       clientKey,
-      entries,
-      settings: sanitizeSettings(event.settings),
+      snapshot: seal({ entries, settings, shifts }, key, clientKey),
       count: entries.length,
       updatedAt: Date.now()
     }
-    if (JSON.stringify(payload).length > MAX_BYTES) {
+    if (Buffer.byteLength(JSON.stringify(payload)) > MAX_BYTES) {
       return { code: 400, message: '备份数据过大，请精简课表后重试' }
     }
     const existing = await collection.where({ clientKey }).limit(1).get()
     if (existing.data && existing.data.length) {
-      await collection.doc(existing.data[0]._id).update(payload)
+      await collection.doc(existing.data[0]._id).set(payload)
     } else {
       await collection.add(payload)
     }
@@ -130,6 +206,14 @@ exports.main = async (event) => {
       .limit(1)
       .get()
     const record = (result.data && result.data[0]) || null
+    if (record?.snapshot) {
+      try {
+        const data = unseal(record.snapshot, key, clientKey)
+        return { code: 0, data: { ...data, updatedAt: record.updatedAt, count: record.count } }
+      } catch {
+        return { code: 503, message: '备份解密失败，请检查服务端密钥' }
+      }
+    }
     return {
       code: 0,
       data: record

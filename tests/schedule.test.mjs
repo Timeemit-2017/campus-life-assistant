@@ -24,6 +24,7 @@ import {
   findConflicts,
   findNextOccurrence,
   matchPlace,
+  normalizeEntry,
   normalizePeriodRange,
   normalizeWeeks,
   normalizeShift,
@@ -1013,6 +1014,67 @@ test('调课支持复制/移动单门课程与整天课程', () => {
     }),
     null
   )
+})
+
+test('保存再读取时，留空继承提醒设置，0 关闭常规提醒，自定义分钟数不变', () => {
+  for (const value of [undefined, null, '', '  ']) {
+    const saved = normalizeEntry({ kind: 'class', reminderMinutes: value })
+    const restored = normalizeEntry(saved)
+    assert.equal(restored.reminderMinutes, null)
+    assert.deepEqual(reminderOffsets(restored, SETTINGS), [30])
+    assert.deepEqual(reminderOffsets({ kind: 'event', reminderMinutes: value }, SETTINGS), [15])
+  }
+  const exam = normalizeEntry({ kind: 'exam', reminderMinutes: '0' })
+  assert.deepEqual(reminderOffsets(normalizeEntry(exam), SETTINGS), [1440])
+  const event = normalizeEntry({ kind: 'event', reminderMinutes: '25' })
+  assert.deepEqual(reminderOffsets(normalizeEntry(event), SETTINGS), [25])
+})
+
+test('备份写入区分默认、关闭和自定义提醒', async (t) => {
+  const { randomBytes } = await import('node:crypto')
+  process.env.SCHEDULE_AES_KEY = randomBytes(32).toString('base64')
+  t.after(() => { delete process.env.SCHEDULE_AES_KEY })
+  let snapshot
+  const collection = {
+    where() { return this },
+    limit() { return this },
+    orderBy() { return this },
+    get() { return { data: snapshot ? [snapshot] : [] } },
+    add(payload) { snapshot = payload },
+    remove() { snapshot = null }
+  }
+  globalThis.uniCloud = {
+    database: () => ({ collection: () => collection }),
+    callFunction: ({ name }) => ({
+      result: { code: 0, data: name === 'user-login' ? { openid: 'student' } : { userId: 'uni_student' } }
+    })
+  }
+  t.after(() => { delete globalThis.uniCloud })
+  const { main } = await import('../uniCloud-aliyun/cloudfunctions/schedule-backup/index.js')
+  const entries = [null, '', 0, 25].map((reminderMinutes, index) => ({
+    id: 'event-' + index, kind: 'event', title: '社团例会', reminderMinutes
+  }))
+  const identity = { clientKey: 'wx_student', code: 'mock' }
+  const result = await main({ action: 'save', ...identity, entries, settings: SETTINGS })
+  assert.equal(result.code, 0)
+  assert.equal(snapshot.entries, undefined)
+  for (const clientKey of ['local_abc_123', 'device_abc_123']) {
+    for (const action of ['load', 'save', 'delete']) {
+      assert.equal((await main({ action, clientKey, entries, settings: SETTINGS })).code, 401)
+    }
+  }
+  const save = { action: 'save', ...identity, entries, settings: SETTINGS }
+  assert.equal((await main({ ...save, entries: [entries[0], entries[0]] })).code, 400)
+  assert.equal((await main({ ...save, shifts: [null] })).code, 400)
+  assert.equal((await main({ action: 'load', clientKey: 'wx_student' })).code, 401)
+  assert.equal((await main({ action: 'load', clientKey: 'wx_other', code: 'mock' })).code, 401)
+  assert.equal((await main({ action: 'load', clientKey: 'uni_other', uniIdToken: 'mock' })).code, 401)
+  const { data } = await main({ action: 'load', ...identity })
+  assert.deepEqual(data.entries.map((item) => item.reminderMinutes), [null, null, 0, 25])
+  process.env.SCHEDULE_AES_KEY = randomBytes(32).toString('base64')
+  assert.equal((await main({ action: 'load', ...identity })).code, 503)
+  assert.equal((await main({ action: 'delete', ...identity })).code, 0)
+  assert.equal((await main({ action: 'load', ...identity })).data, null)
 })
 
 test('日程提醒支持单项提前时间与考试一天提醒', () => {

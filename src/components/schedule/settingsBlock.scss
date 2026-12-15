@@ -1,0 +1,31 @@
+.settings-block {
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: $radius-base;
+  background: $color-bg-card;
+  box-shadow: $shadow-card;
+}
+.settings-block__title {
+  display: block;
+  font-size: 13px;
+  font-weight: 750;
+  color: $color-text-primary;
+}
+.settings-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: $color-text-secondary;
+  &.is-cloud {
+    color: $brand-deep;
+    font-weight: 700;
+  }
+}
+.settings-link {
+  background: $color-bg-soft;
+  padding: 6px 12px;
+  color: $brand-deep;
+  font-size: 13px;
+  font-weight: 700;
+}

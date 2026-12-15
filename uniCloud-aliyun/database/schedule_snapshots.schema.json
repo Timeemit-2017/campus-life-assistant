@@ -1,6 +1,6 @@
 {
   "bsonType": "object",
-  "required": ["clientKey", "entries", "updatedAt"],
+  "required": ["clientKey", "snapshot", "updatedAt"],
   "permission": {
     "read": false,
     "create": false,
@@ -13,12 +13,16 @@
     },
     "clientKey": {
       "bsonType": "string",
-      "description": "设备标识；正式版应替换为 uni-id 的 uid，并开启登录校验",
+      "description": "由云函数验证的微信或手机账号标识",
       "maxLength": 80
+    },
+    "snapshot": {
+      "bsonType": "string",
+      "description": "AES-256-GCM 加密的日程、调课及设置，Base64 编码"
     },
     "entries": {
       "bsonType": "array",
-      "description": "课程、考试与活动快照；不包含账号密码或账单数据"
+      "description": "仅用于兼容旧版本的明文备份"
     },
     "settings": {
       "bsonType": "object",

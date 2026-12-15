@@ -1,7 +1,16 @@
 import { STORAGE_KEYS, getStorage, setStorage } from './storage.js'
+import { budgetCrossings } from './billBudget.js'
+export { budgetCrossings } from './billBudget.js'
+import { showLocalReminder } from './reminders.js'
 
-export const EXPENSE_CATEGORIES = ['餐饮', '学习', '交通', '购物', '娱乐', '其他']
+export const EXPENSE_CATEGORIES = ['餐饮', '学习', '交通', '购物', '娱乐', '医疗', '其他']
 export const INCOME_CATEGORIES = ['生活费', '兼职', '奖学金', '其他']
+export const NEUTRAL_CATEGORIES = ['转账', '退款', '其他']
+export const BILL_TYPE_LABELS = { expense: '支出', income: '收入', neutral: '不计收支' }
+export const BILL_SIGNS = { expense: '−', income: '+', neutral: '' }
+export const BILL_MERCHANT_RULES_KEY = STORAGE_KEYS.BILL_MERCHANT_RULES
+const CATEGORY_KEY = STORAGE_KEYS.BILL_CUSTOM_CATEGORIES
+const CATEGORY_BUDGET_KEY = STORAGE_KEYS.BILL_CATEGORY_BUDGETS
 
 export const CATEGORY_META = {
   餐饮: { color: '#a66e5e', bg: '#efe3df' },
@@ -9,6 +18,9 @@ export const CATEGORY_META = {
   交通: { color: '#5a7a70', bg: '#dce7e3' },
   购物: { color: '#786b8a', bg: '#e5e1ec' },
   娱乐: { color: '#8f7556', bg: '#ece4da' },
+  医疗: { color: '#9b6474', bg: '#efe0e5' },
+  转账: { color: '#73828c', bg: '#e3e8ec' },
+  退款: { color: '#73828c', bg: '#e3e8ec' },
   生活费: { color: '#5a7a70', bg: '#dce7e3' },
   兼职: { color: '#526e86', bg: '#dae4ec' },
   奖学金: { color: '#8a6b52', bg: '#eae1d8' },
@@ -16,7 +28,7 @@ export const CATEGORY_META = {
 }
 
 export function getCategoryMeta(cat) {
-  return CATEGORY_META[cat] || CATEGORY_META['其他']
+  return Object.prototype.hasOwnProperty.call(CATEGORY_META, cat) ? CATEGORY_META[cat] : CATEGORY_META['其他']
 }
 
 export function createSampleRecords(monthStr) {
@@ -104,11 +116,99 @@ export function isValidDate(value) {
 
 export function loadLedgerRecords() {
   const list = getStorage(STORAGE_KEYS.LEDGER_RECORDS, [])
-  return Array.isArray(list) ? list : []
+  if (!Array.isArray(list)) return []
+  // 旧版地图快速记账仅保存了 place 快照。读时兼容，不改写原始数据。
+  return list.map((record) => {
+    if (record?.place && record.placeId === undefined) {
+      return { ...record, placeId: record.place.placeId ?? null }
+    }
+    return record
+  })
+}
+
+export function getBillCategories(type, custom = getStorage(CATEGORY_KEY, [])) {
+  if (type === 'income') return INCOME_CATEGORIES
+  if (type === 'neutral') return NEUTRAL_CATEGORIES
+  if (!Array.isArray(custom)) return EXPENSE_CATEGORIES
+  return [...new Set([...EXPENSE_CATEGORIES, ...custom.filter((name) => typeof name === 'string' && name.trim())])]
+}
+
+export function saveExpenseCategory(name) {
+  if (!name || name.length > 12 || ['全部分类', '其余分类', '__proto__'].includes(name)) return false
+  const custom = getBillCategories('expense').filter((cat) => !EXPENSE_CATEGORIES.includes(cat))
+  return setStorage(CATEGORY_KEY, [...new Set([...custom, name])])
+}
+
+export function isValidTime(value) {
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(value || ''))
+}
+
+export function getCurrentTime() {
+  const date = new Date()
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
+export function loadMerchantRules() {
+  const rules = getStorage(BILL_MERCHANT_RULES_KEY, {})
+  return rules && typeof rules === 'object' && !Array.isArray(rules) ? rules : {}
+}
+
+export function rememberBillMerchants(records) {
+  const rules = loadMerchantRules()
+  for (const record of records) {
+    const key = String(record.merchant || '').trim().toLowerCase()
+    if (!key) continue
+    rules[`merchant:${key}`] = {
+      category: record.category,
+      type: record.type,
+      placeId: record.placeId ?? null
+    }
+  }
+  return setStorage(BILL_MERCHANT_RULES_KEY, rules)
+}
+
+export function filterLedgerRecords(records, options = {}) {
+  const { type = 'all', category = '', query = '', placeId = null, start, end } = options
+  const text = String(query).trim().toLowerCase()
+  return records.filter((record) => {
+    if (type !== 'all' && record.type !== type) return false
+    if (category && record.category !== category) return false
+    if (placeId !== null && record.placeId !== placeId) return false
+    if (start && record.date < start || end && record.date > end) return false
+    if (!text) return true
+    const fields = [record.merchant, record.note, record.category, record.sourceOrderId]
+    return fields.some((value) => String(value || '').toLowerCase().includes(text))
+  })
 }
 
 export function saveLedgerRecords(records) {
-  return setStorage(STORAGE_KEYS.LEDGER_RECORDS, records)
+  const previous = loadLedgerRecords()
+  if (!setStorage(STORAGE_KEYS.LEDGER_RECORDS, records)) return false
+  // 历史月份的批量补录不触发当前预算提醒。一次保存跨越两档时只发最高档。
+  const month = getMonthStr()
+  const alerts = budgetCrossings(previous, records, month, loadMonthlyBudget(), loadCategoryBudgets())
+  if (alerts.length && typeof uni.showToast === 'function') {
+    setTimeout(() => showLocalReminder({
+      title: '预算提醒',
+      key: 'ledger:' + month,
+      body: alerts.map(({ name, level }) => name + '预算已达 ' + level + '%').join('，')
+    }), 350)
+  }
+  return true
+}
+
+export function loadCategoryBudgets() {
+  const budgets = getStorage(CATEGORY_BUDGET_KEY, {})
+  return Object.fromEntries(Object.entries(budgets).filter(([, amount]) => parseAmount(amount) !== null))
+}
+
+export function saveCategoryBudget(category, amount) {
+  const budgets = loadCategoryBudgets()
+  if (amount === 0) delete budgets[category]
+  else if (parseAmount(amount) !== null && getBillCategories('expense').includes(category)) {
+    budgets[category] = parseAmount(amount)
+  } else return false
+  return setStorage(CATEGORY_BUDGET_KEY, budgets)
 }
 
 export function loadMonthlyBudget() {
@@ -122,16 +222,20 @@ export function saveMonthlyBudget(budget) {
   return setStorage(STORAGE_KEYS.LEDGER_BUDGET, val)
 }
 
+export function newestBillFirst(a, b) {
+  return b.date.localeCompare(a.date) ||
+    String(b.time || '').localeCompare(String(a.time || '')) ||
+    (b.createdAt || 0) - (a.createdAt || 0)
+}
+
 export function summarizeMonth(records, monthStr, budget) {
   const monthList = records
     .filter((r) => r && typeof r.date === 'string' && r.date.startsWith(monthStr))
-    .sort((a, b) =>
-      b.date > a.date ? 1 : b.date < a.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0)
-    )
+    .sort(newestBillFirst)
 
   let expenseCents = 0
   let incomeCents = 0
-  const catMap = {}
+  const catMap = Object.create(null)
 
   for (const record of monthList) {
     const amount = Number(record.amount)
@@ -157,7 +261,7 @@ export function summarizeMonth(records, monthStr, budget) {
     }))
     .sort((a, b) => b.amount - a.amount)
 
-  const budgetPercent = budget > 0 ? Math.min(999, Math.round((expense / budget) * 100)) : 0
+  const budgetPercent = budget > 0 ? Math.min(999, Math.floor(expenseCents * 100 / Math.round(budget * 100))) : 0
 
   return {
     monthList,
@@ -176,9 +280,9 @@ export function formatLedgerExport(monthStr, summary) {
     '--- 明细 ---'
   ]
   for (const r of summary.monthList) {
-    const sign = r.type === 'income' ? '+' : '-'
+    const sign = r.type === 'income' ? '+' : r.type === 'neutral' ? '不计收支 ' : '-'
     const note = r.note ? ` (${r.note})` : ''
-    lines.push(`${r.date} [${r.category}] ${sign}¥${Number(r.amount).toFixed(2)}${note}`)
+    lines.push(`${r.date}${r.time ? ` ${r.time}` : ''} [${r.category}] ${sign}¥${Number(r.amount).toFixed(2)}${r.merchant ? ` ${r.merchant}` : ''}${note}`)
   }
   return lines.join('\n')
 }

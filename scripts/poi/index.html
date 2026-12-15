@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园地点校准</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { font: 14px/1.5 system-ui, sans-serif; color: #1b3549; background: #f5f8fa; }
+    * { box-sizing: border-box; }
+    body, h1, h2 { margin: 0; }
+    header, footer, .tools, .info { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    header, footer { padding: 14px 24px; background: white; }
+    header { border-bottom: 1px solid #dce5ec; }
+    h1 { font-size: 19px; margin-right: auto; }
+    h2 { font-size: 17px; }
+    button, select, input, .upload {
+      font: inherit; color: inherit; background: white; border: 1px solid #cbd8e2;
+      padding: 7px 12px; border-radius: 6px; min-height: 38px;
+    }
+    input { width: 100%; }
+    button, select { cursor: pointer; }
+    button:hover, .upload:hover { background: #e4efef; }
+    button:disabled { opacity: .48; cursor: default; }
+    #export { background: #145b9b; color: white; border-color: #145b9b; }
+    .upload { cursor: pointer; }
+    .upload:focus-within { outline: 2px solid #145b9b; }
+    .upload input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+    main { display: grid; grid-template-columns: 302px minmax(0, 1fr); height: calc(100dvh - 126px); }
+    aside { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: white; border-right: 1px solid #dce5ec; min-height: 0; }
+    #records { display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+    #records button { display: block; border: 0; text-align: left; flex-shrink: 0; overflow-wrap: anywhere; }
+    #records [aria-pressed=true] { background: #e7f1fc; color: #104b7c; font-weight: 650; }
+    small, #message, #coords, #total { color: #4a667b; font-size: 13px; font-weight: 400; }
+    small { display: block; }
+    article { display: flex; flex-direction: column; min-height: 0; }
+    .info { padding: 16px 20px; }
+    .info button:first-of-type { margin-left: auto; }
+    #map { background: #e6edef; overflow: auto; flex: 1; display: flex; align-items: flex-start; }
+    #sheet { position: relative; width: 100%; flex-shrink: 0; margin: auto; }
+    #plan { display: block; width: 100%; cursor: crosshair; }
+    #pin { position: absolute; width: 20px; height: 20px; transform: translate(-50%, -50%);
+      border-radius: 50%; border: 3px solid white; background: #e45131; box-shadow: 0 0 0 2px #b63719; pointer-events: none; }
+    #status { margin-left: auto; }
+    #errors { color: #a23e20; max-height: 96px; overflow: auto; white-space: pre-line; }
+    footer { justify-content: space-between; border-top: 1px solid #dce5ec; }
+    @media (max-width: 780px) {
+      header, footer, .info, aside { padding: 10px; }
+      main { display: block; height: auto; }
+      h1 { width: 100%; }
+      #records { max-height: 145px; }
+      #map { min-height: 290px; max-height: 52dvh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>校园地点校准</h1>
+    <button id="template">下载模板</button>
+    <label class="upload">导入 Excel<input type="file" accept=".xlsx,.xls" id="file"></label>
+    <button id="export" disabled>导出待审文件</button>
+  </header>
+  <main>
+    <aside>
+      <div class="tools">
+        <select id="campus" aria-label="校区"><option value="siming">思明校区</option><option value="xiangan">翔安校区</option></select>
+        <select id="scope" aria-label="范围"><option value="all">全部地点</option><option value="new">本次新增</option><option value="changed">已校准</option></select>
+      </div>
+      <input type="search" id="query" placeholder="搜索地点、别名或编号" aria-label="搜索地点">
+      <div id="errors" role="alert" hidden></div>
+      <div id="total"></div>
+      <div id="records"></div>
+    </aside>
+    <article>
+      <div class="info">
+        <div><h2 id="title">正在载入地图</h2><div id="coords"></div></div>
+        <button id="undo" title="撤销此地点的校准" disabled>撤销校准</button>
+        <button id="minus" aria-label="缩小" title="缩小">−</button>
+        <span id="scale">100%</span>
+        <button id="plus" aria-label="放大" title="放大">＋</button>
+      </div>
+      <div id="map">
+        <div id="sheet">
+          <img id="plan" alt="校园底图" draggable="false">
+          <span id="pin" hidden></span>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer><span id="message" role="status">正在读取双校区数据</span><small>© OpenStreetMap contributors</small></footer>
+  <script src="/xlsx.js"></script>
+  <script type="module" src="/editor.mjs"></script>
+</body>
+</html>

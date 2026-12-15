@@ -3,6 +3,7 @@
     class="plain-button map-button"
     :class="{ 'is-active': active }"
     :aria-label="label"
+    :title="label"
     :aria-pressed="toggle ? active : undefined"
     :disabled="disabled"
     @tap="$emit('activate')"

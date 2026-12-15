@@ -1,6 +1,7 @@
 <template>
   <image
     :src="uri"
+    :class="{ 'map-icon-adaptive': color !== '#fff' && color !== '#ffffff' }"
     mode="aspectFit"
     :style="{ width: size + 'px', height: size + 'px' }"
     aria-hidden="true"
@@ -14,6 +15,11 @@ const props = defineProps({
   color: { type: String, default: '#48606d' }
 })
 const paths = {
+  wallet: '<rect width="18" height="15" x="3" y="5" rx="2"/><path d="M21 10h-5a2 2 0 0 0 0 4h5M7 5V3h9v2"/>',
+  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/>',
+  cross: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  flag: '<path d="M4 22V4c5-5 11 5 16 0v11c-5 5-11-5-16 0"/>',
+  book: '<path d="M12 7v14M2 4h6a4 4 0 0 1 4 4 4 4 0 0 1 4-4h6v15h-6a4 4 0 0 0-4 2 4 4 0 0 0-4-2H2z"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   target:
     '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>',
@@ -47,3 +53,8 @@ const uri = computed(
     )
 )
 </script>
+<style scoped>
+@media (prefers-color-scheme: dark) {
+  .map-icon-adaptive { filter: brightness(1.8) saturate(.75); }
+}
+</style>

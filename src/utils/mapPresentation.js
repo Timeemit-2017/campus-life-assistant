@@ -7,16 +7,16 @@ export const PLACE_STATUS_LABELS = {
   'unverified-source': '来源记录存在疑点 · 待核实'
 }
 export const PLACE_COLORS = {
-  教学: '#4f6d85',
-  科研: '#6c6887',
-  宿舍: '#8c6d53',
-  食堂: '#a36e5c',
-  校门: '#587283',
-  运动: '#567a6e',
-  服务: '#8b687b',
-  地标: '#4c757d',
-  交通: '#64768a',
-  收藏: '#9b7b56'
+  教学: '#1a5ba8',
+  科研: '#7659a7',
+  宿舍: '#99684b',
+  食堂: '#d46022',
+  校门: '#3e607c',
+  运动: '#2e8b57',
+  服务: '#93557d',
+  地标: '#087f88',
+  交通: '#386fa4',
+  收藏: '#b87818'
 }
 export const PLACE_ICONS = {
   教学: 'school',
@@ -28,6 +28,10 @@ export const PLACE_ICONS = {
   服务: 'pin',
   地标: 'compass',
   交通: 'bus'
+}
+export const BILL_ICONS = {
+  餐饮: 'food', 学习: 'school', 交通: 'bus', 购物: 'bag', 娱乐: 'star',
+  医疗: 'cross', 生活费: 'wallet', 兼职: 'wallet', 奖学金: 'school'
 }
 export const QUICK_CATEGORIES = [
   { cat: '食堂', label: '美食', icon: 'food' },

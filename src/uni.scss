@@ -1,36 +1,36 @@
 /**
- * uni.scss —— 全局 SCSS 变量（低饱和莫兰迪雾霾蓝色板）
+ * uni.scss —— 校园主题色与布局变量
  */
 
-/* —— 主色与渐变（莫兰迪雾霾蓝） —— */
-$brand-color: #4f6d85;
-$brand-deep: #395266;
-$brand-mid: #748fa4;
-$brand-color-light: #e4ecf2;
-$brand-gradient: linear-gradient(135deg, #435c72 0%, #5c7c94 100%);
+/* —— 厦大蓝 —— */
+$brand-color: #1a5ba8;
+$brand-deep: var(--brand-deep, #12457f);
+$brand-mid: #477eb3;
+$brand-color-light: var(--brand-color-light, #e5f0fd);
+$brand-gradient: linear-gradient(135deg, #184c8d 0%, #236cb7 100%);
 
 /* —— 表面与明度层次（雾灰蓝底 + 云白卡片） —— */
-$color-bg-page: #edf1f4;
-$color-bg-card: #ffffff;
-$color-bg-soft: #f2f5f7;
-$color-bg-elevated: #e7edf1;
-$color-border: #dce3e8;
+$color-bg-page: var(--color-bg-page, #edf1f4);
+$color-bg-card: var(--color-bg-card, #ffffff);
+$color-bg-soft: var(--color-bg-soft, #f2f5f7);
+$color-bg-elevated: var(--color-bg-elevated, #e7edf1);
+$color-border: var(--color-border, #dce3e8);
 $shadow-card: 0 6rpx 24rpx rgba(42, 60, 78, 0.045);
 
 /* —— 文字色（柔和灰蓝炭黑） —— */
-$color-text-primary: #26333d;
-$color-text-regular: #5a6975;
-$color-text-secondary: #75838e;
+$color-text-primary: var(--color-text-primary, #26333d);
+$color-text-regular: var(--color-text-regular, #5a6975);
+$color-text-secondary: var(--color-text-secondary, #75838e);
 
 /* —— 莫兰迪多色语义对 —— */
-$color-success: #5a7a70;
-$color-success-bg: #dce7e3;
-$color-warning: #8a6b52;
-$color-warning-bg: #eae1d8;
-$color-error: #9e5b5b;
-$color-error-bg: #efe1e1;
-$color-indigo: #6e6a86;
-$color-indigo-bg: #e3e1ec;
+$color-success: var(--color-success, #5a7a70);
+$color-success-bg: var(--color-success-bg, #dce7e3);
+$color-warning: var(--color-warning, #8a6b52);
+$color-warning-bg: var(--color-warning-bg, #eae1d8);
+$color-error: var(--color-error, #9e5b5b);
+$color-error-bg: var(--color-error-bg, #efe1e1);
+$color-indigo: var(--color-indigo, #6e6a86);
+$color-indigo-bg: var(--color-indigo-bg, #e3e1ec);
 
 /* —— 字号 / 圆角 / 间距 —— */
 $font-size-xs: 22rpx;

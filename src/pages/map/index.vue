@@ -88,7 +88,7 @@
     >
       <MapScheduleCard
         v-for="item in calendar.scheduleCards"
-        :key="item.id"
+        :key="item.id + '-' + item.date"
         :item="item"
         :now="calendar.scheduleNow"
         :collapsed="item.id !== calendar.activeScheduleId"

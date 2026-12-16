@@ -16,6 +16,7 @@ import {
   createSampleEntries,
   findConflicts,
   findNextOccurrence,
+  findUpcomingOccurrences,
   isShiftSource,
   loadScheduleEntries,
   loadScheduleSettings,
@@ -73,6 +74,9 @@ export function useSchedule() {
     const item = findNextOccurrence(entries.value, settings.value, now.value, 14, shifts.value)
     return withPlace(item)
   })
+  const upcomingOccurrences = computed(() =>
+    findUpcomingOccurrences(entries.value, settings.value, now.value, 14, 3, shifts.value).map(withPlace)
+  )
   const reminder = computed(() => reminderFor(nextItem.value, settings.value, now.value))
   const conflicts = computed(() => findConflicts(entries.value))
 
@@ -257,6 +261,7 @@ export function useSchedule() {
     weekOccurrences,
     dayOccurrences,
     nextItem,
+    upcomingOccurrences,
     reminder,
     conflicts,
     reload,

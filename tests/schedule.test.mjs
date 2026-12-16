@@ -23,6 +23,7 @@ import {
   createSampleEntries,
   findConflicts,
   findNextOccurrence,
+  findUpcomingOccurrences,
   matchPlace,
   normalizeEntry,
   normalizePeriodRange,
@@ -1095,4 +1096,16 @@ test('日程提醒支持单项提前时间与考试一天提醒', () => {
 
   assert.deepEqual(reminderOffsets({ kind: 'exam', reminderMinutes: null }, SETTINGS), [30, 1440])
   assert.deepEqual(reminderOffsets({ kind: 'event', reminderMinutes: 0 }, SETTINGS), [])
+})
+
+test('upcoming schedule rail collects nearest items across dates', () => {
+  const entries = [
+    { id: 'a', kind: 'event', title: 'A', date: '2026-12-10', startTime: '09:00', endTime: '10:00' },
+    { id: 'b', kind: 'event', title: 'B', date: '2026-12-11', startTime: '09:00', endTime: '10:00' },
+    { id: 'c', kind: 'event', title: 'C', date: '2026-12-12', startTime: '09:00', endTime: '10:00', completedDates: ['2026-12-12'] },
+    { id: 'd', kind: 'event', title: 'D', date: '2026-12-13', startTime: '09:00', endTime: '10:00' }
+  ]
+  const upcoming = findUpcomingOccurrences(entries, SETTINGS, new Date('2026-12-09T10:00:00'), 14, 3, [])
+  assert.deepEqual(upcoming.map((item) => item.id), ['a', 'b', 'd'])
+  assert.equal(upcoming[0].date, '2026-12-10')
 })

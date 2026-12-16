@@ -223,6 +223,33 @@ export function occurrenceStatus(occurrence, now = new Date()) {
   return { state: 'ended', minutesUntil: 0, minutesLeft: 0, label: '已结束' }
 }
 
+/**
+ * 跨日期收集距离当前时间最近的若干未完成/未结束日程。
+ * 用于地图左上角日程栏，避免“选中日期”决定日程栏内容。
+ */
+export function findUpcomingOccurrences(
+  entries,
+  settings,
+  now = new Date(),
+  days = 14,
+  limit = 3,
+  shifts = []
+) {
+  const today = dateKey(now)
+  const nowMs = now.getTime()
+  const result = []
+  for (let offset = 0; offset < days && result.length < limit; offset += 1) {
+    const key = addDays(today, offset)
+    for (const occurrence of occurrencesOn(key, entries, settings, shifts)) {
+      if (isCompleted(occurrence)) continue
+      if (occurrenceWindow(occurrence).end <= nowMs) continue
+      result.push({ ...occurrence, status: occurrenceStatus(occurrence, now) })
+      if (result.length >= limit) break
+    }
+  }
+  return result
+}
+
 /** 从当前时刻向后查找最近一项尚未结束的日程。 */
 export function findNextOccurrence(entries, settings, now = new Date(), days = 14, shifts = []) {
   const today = dateKey(now)

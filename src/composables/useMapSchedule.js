@@ -13,7 +13,7 @@ export function useMapSchedule({
     entries: scheduleEntries,
     settings: scheduleSettings,
     now: scheduleNow,
-    dates, selectedDate, weekOccurrences, shiftWeek, goToday, dayOccurrences,
+    dates, selectedDate, weekOccurrences, shiftWeek, goToday, dayOccurrences, upcomingOccurrences,
     reload: reloadSchedule,
     selectDate: selectScheduleDate,
     startClock: startScheduleClock,
@@ -39,7 +39,8 @@ export function useMapSchedule({
     })
   })
   const activeSchedule = computed(() =>
-    items.value.find(item => item.id === activeScheduleId.value))
+    items.value.find(item => item.id === activeScheduleId.value) ||
+    upcomingOccurrences.value.find(item => item.id === activeScheduleId.value))
   const schedulePins = computed(() => !scheduleVisible.value ? [] : items.value
     .filter(item => item.place?.campus === campus.value &&
       Number.isFinite(item.place.x) && Number.isFinite(item.place.y))
@@ -48,7 +49,11 @@ export function useMapSchedule({
   const scheduleCards = computed(() => {
     if (!scheduleVisible.value || choices.value.length) return []
     if (activeSchedule.value) return [activeSchedule.value]
-    return items.value.filter(item => occurrenceStatus(item, scheduleNow.value).state !== 'ended').slice(0, 3)
+    return upcomingOccurrences.value.map(item => {
+      if (!item.followLocation || !location.value) return item
+      const place = { ...position.value, ...location.value, campus: campus.value, name: '我的位置', freePoint: true }
+      return { ...item, place }
+    })
   })
 
   watch([selectedDate, period, kind], () => {
@@ -78,14 +83,16 @@ export function useMapSchedule({
   }
 
   function openSchedulePin(pin) {
+    const allItems = [...items.value, ...upcomingOccurrences.value]
     if (pin.ids) {
-      choices.value = items.value.filter(item => pin.ids.includes(item.id)).map(item => ({
+      choices.value = allItems.filter(item => pin.ids.includes(item.id)).map(item => ({
         id: item.id, item, label: item.timeText + ' · ' + item.title
       }))
       return
     }
-    const item = items.value.find((entry) => entry.id === pin.id)
+    const item = allItems.find((entry) => entry.id === pin.id)
     if (!item) return
+    if (item.date && item.date !== selectedDate.value) selectScheduleDate(item.date)
     closeBills()
     clearSelection()
     nativeMap.value = false
@@ -157,7 +164,9 @@ export function useMapSchedule({
     closePinAction()
     showSchedule.value = true
     uni.showToast({ title: '已添加日程', icon: 'success' })
-    if (result.entry?.date) selectScheduleDate(result.entry.date)
+    if (result.entry?.date && result.entry.date === dateKey(new Date())) {
+      selectScheduleDate(result.entry.date)
+    }
     reloadSchedule()
   }
   return {

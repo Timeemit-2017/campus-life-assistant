@@ -12,13 +12,20 @@
     /* 时间滚轮弹层需要盖过自绘 tabBar（z-index: 99） */
     z-index: 120;
   }
+  &.is-closing {
+    pointer-events: none;
+  }
 }
 .pin-sheet__mask {
   position: absolute;
   inset: 0;
   background: rgba(24, 52, 75, 0.06);
+  animation: pin-mask-in 0.2s ease-out both;
 }
 .pin-sheet__body {
+  --pin-enter-x: 0px;
+  --pin-enter-y: 18px;
+  --pin-enter-scale: 0.97;
   position: absolute;
   left: 0;
   right: 0;
@@ -28,14 +35,20 @@
   background: $color-bg-card;
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -8px 30px rgba(42, 60, 78, 0.16);
+  animation: pin-bubble-in 0.22s cubic-bezier(0.22, 0.8, 0.28, 1) both;
 }
 /* 传入 anchor（点击位置）时改为贴着点击点浮动的小卡片 */
 .pin-sheet__body.is-anchored {
+  --pin-enter-y: -6px;
+  --pin-enter-scale: 0.9;
   right: auto;
   bottom: auto;
   border-radius: 18px;
   padding: 16px 16px 14px;
   box-shadow: 0 12px 32px rgba(42, 60, 78, 0.24);
+  &.is-above {
+    --pin-enter-y: 6px;
+  }
 }
 /* 指向点击位置的尖角：默认在卡片上沿，卡片翻到点击点上方时移到下沿 */
 .pin-sheet__arrow {
@@ -57,6 +70,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+  animation: pin-pop-y 0.26s cubic-bezier(0.22, 1.35, 0.4, 1) 20ms backwards;
 }
 .pin-sheet__heading {
   min-width: 0;
@@ -86,6 +100,7 @@
   font-size: 12px;
   color: $color-text-secondary;
   padding-top: 10px;
+  animation: pin-pop-y 0.26s cubic-bezier(0.22, 1.35, 0.4, 1) 70ms backwards;
 }
 .pin-bills__row {
   display: flex;
@@ -94,6 +109,10 @@
   line-height: 24px;
   white-space: nowrap;
   color: $color-text-primary;
+  animation: pin-pop-x 0.24s cubic-bezier(0.22, 1.35, 0.4, 1) backwards;
+  &:nth-child(2) { animation-delay: 110ms; }
+  &:nth-child(3) { animation-delay: 150ms; }
+  &:nth-child(4) { animation-delay: 190ms; }
   text:first-child {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -121,6 +140,18 @@
   border: 1px solid transparent;
   border-radius: 12px;
   background: $color-bg-soft;
+  animation: pin-pop-x 0.26s cubic-bezier(0.22, 1.35, 0.4, 1) backwards;
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+  &:nth-child(1) { animation-delay: 60ms; }
+  &:nth-child(2) { animation-delay: 100ms; }
+  &:nth-child(3) { animation-delay: 140ms; }
+  &:nth-child(4) { animation-delay: 180ms; }
+  &:active {
+    transform: scale(0.95);
+  }
   &.is-primary {
     border-color: $brand-color;
     background: $brand-color;
@@ -130,7 +161,9 @@
     background: $brand-color-light;
   }
   &[disabled] {
+    --pin-opacity: 0.45;
     opacity: 0.45;
+    transform: none;
   }
 }
 .pin-sheet__btn-label {
@@ -150,6 +183,15 @@
   flex-direction: column;
   gap: 8px;
   margin-top: 12px;
+  > * {
+    animation: pin-pop-y 0.26s cubic-bezier(0.22, 1.35, 0.4, 1) backwards;
+    &:nth-child(1) { animation-delay: 20ms; }
+    &:nth-child(2) { animation-delay: 60ms; }
+    &:nth-child(3) { animation-delay: 100ms; }
+    &:nth-child(4) { animation-delay: 140ms; }
+    &:nth-child(5) { animation-delay: 180ms; }
+    &:nth-child(6) { animation-delay: 220ms; }
+  }
 }
 .pin-quick__head {
   display: flex;
@@ -217,6 +259,10 @@
   font-size: 12px;
   font-weight: 700;
   color: $color-text-regular;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
   &.is-active {
     border-color: $brand-color;
     background: $brand-color-light;
@@ -235,6 +281,23 @@
   background: $color-bg-soft;
   font-size: 11px;
   color: $color-text-regular;
+  animation: pin-pop-x 0.22s cubic-bezier(0.22, 1.35, 0.4, 1) backwards;
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+  &:nth-child(1) { animation-delay: 140ms; }
+  &:nth-child(2) { animation-delay: 165ms; }
+  &:nth-child(3) { animation-delay: 190ms; }
+  &:nth-child(4) { animation-delay: 215ms; }
+  &:nth-child(5) { animation-delay: 240ms; }
+  &:nth-child(6) { animation-delay: 265ms; }
+  &:nth-child(7) { animation-delay: 290ms; }
+  &:nth-child(8) { animation-delay: 315ms; }
+  &:active {
+    transform: scale(0.94);
+  }
   &.is-active {
     border-color: $brand-color;
     background: $brand-color-light;
@@ -260,6 +323,72 @@
   color: #ffffff;
   font-size: 13px;
   font-weight: 700;
+  transition: transform 0.16s ease;
+  &:active {
+    transform: scale(0.96);
+  }
+}
+.pin-sheet.is-closing .pin-sheet__mask {
+  animation: pin-mask-out 0.18s ease-in both;
+}
+.pin-sheet.is-closing .pin-sheet__body {
+  animation: pin-bubble-out 0.18s ease-in both;
+}
+@keyframes pin-mask-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pin-mask-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes pin-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--pin-enter-y)) scale(var(--pin-enter-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes pin-bubble-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--pin-enter-y)) scale(var(--pin-enter-scale));
+  }
+}
+@keyframes pin-pop-x {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px) scale(0.68);
+  }
+  65% {
+    opacity: var(--pin-opacity, 1);
+    transform: translateX(0) scale(1.06);
+  }
+  100% {
+    opacity: var(--pin-opacity, 1);
+    transform: translateX(0) scale(1);
+  }
+}
+@keyframes pin-pop-y {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.88);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 /* 桌面端 tabBar 变成左侧栏，操作层贴底并让出侧栏宽度 */
 @media (min-width: 900px) {

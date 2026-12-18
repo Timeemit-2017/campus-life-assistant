@@ -1,8 +1,8 @@
 <template>
   <view
-    v-if="open"
+    v-if="rendered"
     class="pin-sheet"
-    :class="{ 'is-wheel-open': wheelOpen }"
+    :class="{ 'is-wheel-open': wheelOpen, 'is-closing': closing }"
   >
     <view
       class="pin-sheet__mask"
@@ -10,7 +10,7 @@
     />
     <view
       class="pin-sheet__body"
-      :class="{ 'is-anchored': anchored }"
+      :class="{ 'is-anchored': anchored, 'is-above': above }"
       :style="sheetStyle"
     >
       <view
@@ -22,22 +22,22 @@
       <view class="pin-sheet__head">
         <view class="pin-sheet__heading">
           <text class="pin-sheet__title">{{ title }}</text>
-          <text class="pin-sheet__meta">{{ campusName }} · {{ subtitle }}</text>
+          <text class="pin-sheet__meta">{{ displayCampusName }} · {{ subtitle }}</text>
         </view>
-        <MapButton v-if="place && !panel" class="correction" @activate="$emit('correct')">纠错</MapButton>
+        <MapButton v-if="displayPlace && !panel" class="correction" @activate="$emit('correct')">纠错</MapButton>
         <MapButton class="pin-sheet__close" icon="close" label="关闭地点详情" :size="18" @activate="$emit('close')" />
       </view>
       <view
-        v-if="!panel && bills.length"
+        v-if="!panel && displayBills.length"
         class="pin-bills"
       >
-        <text>{{ billScope }}</text>
-        <view v-for="bill in bills.slice(0, 3)" :key="bill.id" class="pin-bills__row">
+        <text>{{ displayBillScope }}</text>
+        <view v-for="bill in displayBills.slice(0, 3)" :key="bill.id" class="pin-bills__row">
           <text>{{ bill.date.slice(5) }} · {{ bill.note || bill.merchant || bill.category }}</text>
           <text>{{ BILL_TYPE_LABELS[bill.type] }} ¥{{ Number(bill.amount).toFixed(2) }}</text>
         </view>
         <button class="plain-button pin-bills__more" @tap="$emit('records')">
-          查看全部 {{ bills.length }} 笔账单 →
+          查看全部 {{ displayBills.length }} 笔账单 →
         </button>
       </view>
       <view v-if="panel === 'schedule'" class="pin-quick">
@@ -166,7 +166,7 @@
 </template>
 
 <script setup>
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, reactive, ref, watch } from 'vue'
 import MapIcon from '@/components/MapIcon.vue'
 import MapButton from '@/components/MapButton.vue'
 import TimeWheelPicker from '@/components/TimeWheelPicker.vue'
@@ -188,7 +188,8 @@ const props = defineProps({
 })
 const emit = defineEmits([
   'records', 'close', 'toggle-favorite', 'correct', 'navigate',
-  'quick-save-schedule', 'detail-schedule', 'quick-save-ledger', 'detail-ledger'
+  'quick-save-schedule', 'detail-schedule', 'quick-save-ledger', 'detail-ledger',
+  'closing-change'
 ])
 
 const CARD_WIDTH = 320
@@ -204,26 +205,102 @@ function resize({ size }) {
   viewport.value = size
 }
 uni.onWindowResize(resize)
-onUnmounted(() => uni.offWindowResize(resize))
 
-const title = computed(() => props.place?.name || '此处')
+const CLOSE_ANIMATION_MS = 200
+const rendered = ref(props.open)
+const closing = ref(false)
+const snapshot = ref(null)
+let closeTimer = null
+
+// 关闭动画期间父组件会清空 pinAction，保留最后一次打开时的内容与锚点，避免气泡跳成底部栏
+watch(
+  () => [
+    props.open,
+    props.place?.id,
+    props.anchor,
+    props.coords,
+    props.bills,
+    props.billScope,
+    props.campusName,
+    props.distance,
+    props.favorited
+  ],
+  () => {
+    if (!props.open) return
+    snapshot.value = {
+      anchor: props.anchor ? { ...props.anchor } : null,
+      place: props.place,
+      coords: props.coords,
+      bills: props.bills,
+      billScope: props.billScope,
+      campusName: props.campusName,
+      distance: props.distance,
+      favorited: props.favorited
+    }
+  },
+  { immediate: true }
+)
+const closingSnapshot = computed(() => (closing.value ? snapshot.value : null))
+const displayAnchor = computed(() => closingSnapshot.value?.anchor ?? props.anchor)
+const displayPlace = computed(() => closingSnapshot.value?.place ?? props.place)
+const displayCoords = computed(() => closingSnapshot.value?.coords ?? props.coords)
+const displayBills = computed(() => closingSnapshot.value?.bills ?? props.bills)
+const displayBillScope = computed(() => closingSnapshot.value?.billScope ?? props.billScope)
+const displayCampusName = computed(() => closingSnapshot.value?.campusName ?? props.campusName)
+const displayFavorited = computed(() => closingSnapshot.value?.favorited ?? props.favorited)
+
+function clearCloseTimer() {
+  if (!closeTimer) return
+  clearTimeout(closeTimer)
+  closeTimer = null
+}
+
+watch(
+  () => props.open,
+  (isOpen) => {
+    clearCloseTimer()
+    if (isOpen) {
+      const wasClosing = closing.value
+      closing.value = false
+      rendered.value = true
+      if (wasClosing) emit('closing-change', false)
+      return
+    }
+    if (!rendered.value || closing.value) return
+    closing.value = true
+    emit('closing-change', true)
+    closeTimer = setTimeout(() => {
+      rendered.value = false
+      closing.value = false
+      closeTimer = null
+      emit('closing-change', false)
+    }, CLOSE_ANIMATION_MS)
+  }
+)
+
+onUnmounted(() => {
+  clearCloseTimer()
+  uni.offWindowResize(resize)
+})
+
+const title = computed(() => displayPlace.value?.name || '此处')
 const subtitle = computed(() =>
-  props.place
-    ? `${props.place.cat} · ${props.place.zone}`
+  displayPlace.value
+    ? `${displayPlace.value.cat} · ${displayPlace.value.zone}`
     : '附近没有匹配的校园地点，仍可记录位置'
 )
 
 // 收藏需要有具体地点，导航有地点或坐标都行，记账/日程始终可用
 const actions = computed(() => {
-  const hasTarget = Boolean(props.place || props.coords)
+  const hasTarget = Boolean(displayPlace.value || displayCoords.value)
   return [
     {
       key: 'favorite',
       event: 'toggle-favorite',
       icon: 'star',
-      label: props.favorited ? '已收藏' : '收藏',
-      active: props.favorited,
-      disabled: !props.place
+      label: displayFavorited.value ? '已收藏' : '收藏',
+      active: displayFavorited.value,
+      disabled: !displayPlace.value
     },
     { key: 'ledger', icon: 'wallet', label: '记账' },
     { key: 'schedule', icon: 'calendar', label: '日程' },
@@ -238,10 +315,15 @@ const actions = computed(() => {
   ]
 })
 
+const formState = reactive({
+  open: computed(() => props.open),
+  anchor: computed(() => displayAnchor.value),
+  place: computed(() => displayPlace.value)
+})
 const {
   panel, wheelOpen, openForm, scheduleForm, onStartTimeChange,
   ledgerForm, ledgerCategories, setLedgerType
-} = usePlaceQuickForms(props)
+} = usePlaceQuickForms(formState, { isClosing: closing })
 
 function onAction(action) {
   if (action.disabled) return
@@ -250,43 +332,48 @@ function onAction(action) {
 }
 
 const anchored = computed(
-  () => Number.isFinite(props.anchor?.clientX) && Number.isFinite(props.anchor?.clientY)
+  () => Number.isFinite(displayAnchor.value?.clientX) && Number.isFinite(displayAnchor.value?.clientY)
 )
 const bottomBar = computed(() => viewport.value.windowWidth >= 900 ? 0 : 60 + (viewport.value.safeAreaInsets?.bottom || 0))
-const spaceBelow = computed(() => viewport.value.windowHeight - bottomBar.value - props.anchor.clientY)
+const spaceBelow = computed(() => viewport.value.windowHeight - bottomBar.value - displayAnchor.value.clientY)
 const above = computed(() => {
   if (!anchored.value) return false
-  const rows = Math.min(3, props.bills.length)
+  const rows = Math.min(3, displayBills.value.length)
   const billsHeight = !panel.value && rows ? 65 + rows * 24 : 0
   const height = CARD_HEIGHTS[panel.value || 'actions'] + billsHeight
-  return spaceBelow.value < height + EDGE + GAP && props.anchor.clientY > spaceBelow.value
+  return spaceBelow.value < height + EDGE + GAP && displayAnchor.value.clientY > spaceBelow.value
 })
 const cardLayout = computed(() => {
   const { windowWidth } = viewport.value
   const width = Math.min(CARD_WIDTH, windowWidth - EDGE * 2)
   const sidebar = windowWidth >= 900 ? 216 : 0
-  const left = Math.min(Math.max(props.anchor.clientX - width / 2, sidebar + EDGE), windowWidth - width - EDGE)
+  const left = Math.min(Math.max(displayAnchor.value.clientX - width / 2, sidebar + EDGE), windowWidth - width - EDGE)
   return { width, left }
+})
+const arrowOffset = computed(() => {
+  if (!anchored.value) return 0
+  const { width, left } = cardLayout.value
+  return Math.min(
+    Math.max(displayAnchor.value.clientX - left, ARROW_INSET),
+    width - ARROW_INSET
+  )
 })
 const sheetStyle = computed(() => {
   if (!anchored.value) return {}
   const { width, left } = cardLayout.value
   const style = { width: `${width}px`, left: `${left}px` }
-  const available = above.value ? props.anchor.clientY : spaceBelow.value
+  const available = above.value ? displayAnchor.value.clientY : spaceBelow.value
   style.maxHeight = `${Math.max(100, available - GAP - EDGE)}px`
-  if (!wheelOpen.value && (panel.value || props.bills.length || available < 240)) style.overflowY = 'auto'
-  if (above.value) style.bottom = `calc(100% - ${props.anchor.clientY}px + ${GAP}px)`
-  else style.top = `${props.anchor.clientY + GAP}px`
+  if (!wheelOpen.value && (panel.value || displayBills.value.length || available < 240)) style.overflowY = 'auto'
+  if (above.value) style.bottom = `calc(100% - ${displayAnchor.value.clientY}px + ${GAP}px)`
+  else style.top = `${displayAnchor.value.clientY + GAP}px`
+  const originX = Math.min(100, Math.max(0, (arrowOffset.value / width) * 100))
+  style.transformOrigin = `${originX}% ${above.value ? '100%' : '0%'}`
   return style
 })
 const arrowStyle = computed(() => {
   if (!anchored.value) return {}
-  const { width, left } = cardLayout.value
-  const offset = Math.min(
-    Math.max(props.anchor.clientX - left, ARROW_INSET),
-    width - ARROW_INSET
-  )
-  return { left: `${offset}px` }
+  return { left: `${arrowOffset.value}px` }
 })
 </script>
 

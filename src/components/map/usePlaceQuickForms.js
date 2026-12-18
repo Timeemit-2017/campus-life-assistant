@@ -16,7 +16,7 @@ function scheduleDraft(title) {
   }
 }
 
-export function usePlaceQuickForms(props) {
+export function usePlaceQuickForms(props, options = {}) {
   const { settings } = useAppSettings()
   const panel = ref('')
   const wheelOpen = ref(false)
@@ -29,6 +29,7 @@ export function usePlaceQuickForms(props) {
   watch(
     () => [props.open, props.anchor, props.place?.id],
     () => {
+      if (options.isClosing?.value) return
       panel.value = ''
       wheelOpen.value = false
     }

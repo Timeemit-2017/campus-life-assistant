@@ -1,7 +1,7 @@
 <template>
   <view
     class="navigation-screen"
-    :class="[themeClass, 'rail-' + railDirection, { 'has-schedule-rail': calendar.scheduleCards.length > 0 && !pinAction }]"
+    :class="[themeClass, 'rail-' + railDirection, { 'has-schedule-rail': calendar.scheduleCards.length > 0 && !pinAction && !bubbleClosing }]"
   >
     <view class="map-stage">
       <CampusAtlas
@@ -21,7 +21,7 @@
         :following="following"
         :insets="insets"
         :initial-point="gps.overviewPoint"
-        :overlay-pins="pinAction ? [] : calendar.schedulePins"
+        :overlay-pins="pinAction || bubbleClosing ? [] : calendar.schedulePins"
         :selected-overlay-id="calendar.activeScheduleId"
         @select="selection.onPlacePinTap"
         @longpress="recordAtPlace"
@@ -83,7 +83,7 @@
       @toggle-schedule="calendar.toggleSchedule"
     />
     <view
-      v-if="calendar.scheduleCards.length && !pinAction"
+      v-if="calendar.scheduleCards.length && !pinAction && !bubbleClosing"
       class="map-schedule-rail"
     >
       <MapScheduleCard
@@ -150,7 +150,7 @@
         @locate="gps.locate"
       />
     </view>
-    <view v-if="bills.showingBills && !choices.length && !pinAction" class="destination-sheet">
+    <view v-if="bills.showingBills && !choices.length && !pinAction && !bubbleClosing" class="destination-sheet">
       <MapButton
         class="sheet-grip"
         :label="expanded ? '收起账单面板' : '展开账单面板'"
@@ -182,7 +182,7 @@
       />
     </view>
     <view
-      v-if="calendar.scheduleVisible && !pinAction && !overlay && !choices.length"
+      v-if="calendar.scheduleVisible && !pinAction && !bubbleClosing && !overlay && !choices.length"
       class="map-timeline"
     >
       <MapTimeline
@@ -250,6 +250,7 @@
       @quick-save-schedule="calendar.saveQuickSchedule"
       @detail-schedule="calendar.openScheduleDetail"
       @navigate="selection.navigateFromPin"
+      @closing-change="bubbleClosing = $event"
     />
     <view
       v-if="calendar.editorOpen && calendar.editorEntry"
@@ -270,6 +271,7 @@
 </template>
 
 <script setup>
+import { ref, watch } from 'vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import CampusAtlas from '@/components/CampusAtlas.vue'
 import MapButton from '@/components/MapButton.vue'
@@ -286,6 +288,7 @@ import { useAppSettings } from '@/composables/useAppSettings'
 import { useCampusMap } from './useCampusMap'
 
 const { themeClass, railDirection } = useAppSettings()
+const bubbleClosing = ref(false)
 const {
   atlas, overlay, labels, nativeMap, selectedId, following, insets, zoomLevel,
   pinAction, choices, routeTarget, route, expanded, activeBills,
@@ -293,6 +296,15 @@ const {
   openSearch, toggleOverlay, switchCampus, setCategory, copyShuttleLink, onMarkerTap, choose,
   toggleBills, closeBills, selectCell, recordAtPlace, showPlaceBills, saveQuickLedger, openLedgerDetail
 } = useCampusMap()
+
+watch(
+  pinAction,
+  (next, previous) => {
+    if (next) bubbleClosing.value = false
+    else if (previous) bubbleClosing.value = true
+  },
+  { flush: 'sync' }
+)
 </script>
 
 <style scoped lang="scss" src="./map.scss"></style>

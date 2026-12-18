@@ -28,6 +28,7 @@ import {
   saveScheduleEntries,
   saveScheduleSettings,
   saveScheduleShifts,
+  termCourseOccurrences,
   validateEntry
 } from '@/utils/schedule'
 import { mergeImportedEntries } from '@/utils/scheduleImport'
@@ -69,6 +70,11 @@ export function useSchedule() {
   )
   const dayOccurrences = computed(() =>
     occurrencesOn(selectedDate.value, entries.value, settings.value, shifts.value).map((item) => withPlace(item))
+  )
+  const termOccurrences = computed(() =>
+    dates.value.flatMap((key) =>
+      termCourseOccurrences(key, entries.value, settings.value).map((item) => withPlace(item))
+    )
   )
   const nextItem = computed(() => {
     const item = findNextOccurrence(entries.value, settings.value, now.value, 14, shifts.value)
@@ -260,6 +266,7 @@ export function useSchedule() {
     termStartLabel,
     weekOccurrences,
     dayOccurrences,
+    termOccurrences,
     nextItem,
     upcomingOccurrences,
     reminder,

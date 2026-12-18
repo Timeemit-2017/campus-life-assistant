@@ -1,5 +1,5 @@
 <template>
-  <view class="page home-page">
+  <view class="page home-page" :class="themeClass">
     <view class="home-top">
       <view>
         <text class="home-top__brand">校园生活助手</text>
@@ -276,6 +276,7 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import AppTabBar from '@/components/AppTabBar.vue'
 import { ICONS } from '@/utils/icons'
+import { useAppSettings } from '@/composables/useAppSettings'
 import { showScheduleOnMap, switchAppTab } from '@/utils/navigation'
 import { STORAGE_KEYS, setStorage } from '@/utils/storage'
 import { getHomeOverview } from '@/utils/homeOverview'
@@ -289,6 +290,7 @@ import {
   loadScheduleShifts
 } from '@/utils/schedule'
 
+const { themeClass } = useAppSettings()
 const overview = ref(getHomeOverview())
 const nextSchedule = ref(null)
 const now = ref(new Date())

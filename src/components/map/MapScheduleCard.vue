@@ -294,13 +294,16 @@ onUpdated(() => {
   flex-shrink: 0;
 }
 .schedule-card__title {
-  display: block;
+  display: -webkit-box;
   margin-top: 4px;
-  max-height: 2.7em;
-  overflow-y: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 18px;
   font-weight: 750;
   line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  word-break: break-word;
 }
 .schedule-card__meta {
   display: flex;

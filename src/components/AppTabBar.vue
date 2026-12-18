@@ -68,7 +68,8 @@ const activeBadge = computed(() =>
 const tabs = [
   { key: 'map', label: '世界', icon: NAV_ICONS.map },
   { key: 'ledger', label: '账单管理', icon: NAV_ICONS.ledger },
-  { key: 'schedule', label: '日程课表', icon: NAV_ICONS.schedule }
+  { key: 'schedule', label: '日程课表', icon: NAV_ICONS.schedule },
+  { key: 'settings', label: '设置', icon: NAV_ICONS.settings }
 ]
 function switchPage(item) {
   if (props.current !== item.key) switchAppTab(item.key)

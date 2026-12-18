@@ -15,7 +15,8 @@ export const STORAGE_KEYS = {
   SCHEDULE_SHIFTS: 'cla_schedule_shifts',
   REMINDER_LOG: 'cla_reminder_log',
   CLOUD_CLIENT_KEY: 'cla_cloud_client_key',
-  ACCOUNT_PROFILE: 'cla_account_profile'
+  ACCOUNT_PROFILE: 'cla_account_profile',
+  APP_SETTINGS: 'cla_app_settings'
 }
 
 export function getStorage(key, fallback = null) {

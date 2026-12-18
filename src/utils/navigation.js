@@ -1,13 +1,14 @@
 // 快捷操作只在本次切页中有效，不写入持久化存储。
 let pendingShortcut = null
 let switching = false
+const TAB_PAGES = new Set(['map', 'ledger', 'schedule', 'settings'])
 
 export function switchAppTab(tab, shortcut = null) {
   if (switching) return
   switching = true
   pendingShortcut = shortcut && { ...shortcut, tab }
 
-  uni.switchTab({
+  const options = {
     url: `/pages/${tab}/index`,
     fail() {
       pendingShortcut = null
@@ -16,7 +17,9 @@ export function switchAppTab(tab, shortcut = null) {
     complete() {
       switching = false
     }
-  })
+  }
+  if (TAB_PAGES.has(tab)) uni.switchTab(options)
+  else uni.navigateTo(options)
 }
 
 // 同一门课可以有多个上课日期，调课后仍须定位到选中的那一次。

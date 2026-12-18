@@ -1,9 +1,8 @@
 import { computed, reactive, ref, watch } from 'vue'
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../../utils/ledger.js'
+import { useAppSettings } from '../../composables/useAppSettings.js'
 import { dateKey, minutesToTime, timeToMinutes } from '../../utils/xmuSchedule.js'
 
-const categories = { expense: EXPENSE_CATEGORIES, income: INCOME_CATEGORIES }
-export const QUICK_BILL_TYPES = Object.keys(categories)
+export const QUICK_BILL_TYPES = ['expense', 'income']
 
 function scheduleDraft(title) {
   const start = new Date(Date.now() + 30 * 60000)
@@ -18,11 +17,14 @@ function scheduleDraft(title) {
 }
 
 export function usePlaceQuickForms(props) {
+  const { settings } = useAppSettings()
   const panel = ref('')
   const wheelOpen = ref(false)
   const scheduleForm = reactive({})
   const ledgerForm = reactive({})
-  const ledgerCategories = computed(() => categories[ledgerForm.type])
+  const ledgerCategories = computed(
+    () => settings.value.quickBillCategories[ledgerForm.type] || []
+  )
 
   watch(
     () => [props.open, props.anchor, props.place?.id],
@@ -34,7 +36,8 @@ export function usePlaceQuickForms(props) {
 
   function setLedgerType(type) {
     ledgerForm.type = type
-    ledgerForm.category = ledgerCategories.value[0]
+    const options = settings.value.quickBillCategories[type] || []
+    ledgerForm.category = options[0] || '其他'
   }
 
   function openForm(type) {

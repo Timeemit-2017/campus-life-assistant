@@ -1,5 +1,5 @@
 <template>
-  <view class="page schedule-page">
+  <view class="page schedule-page" :class="themeClass">
     <view class="page-heading schedule-heading">
       <view class="schedule-heading__copy">
         <text class="page-heading__eyebrow">SCHEDULE</text>
@@ -87,8 +87,9 @@
       v-if="viewMode === 'week'"
       :week-number="weekNumber" :week-range-label="weekRangeLabel"
       :dates="dates" :periods="settings.periods" :occurrences="weekOccurrences"
+      :term-occurrences="termOccurrences"
       :selected-date="selectedDate" :now="now" :conflict-count="conflicts.length"
-      @week="shiftWeek" @today="goToday" @date="selectDate"
+      @week="shiftWeek" @day="shiftDay" @today="goToday" @date="selectDate"
       @edit="openEdit" @extra="openExtra" @list="viewMode = 'list'"
     />
     <ScheduleMonth
@@ -181,14 +182,17 @@ import ScheduleSettingsPanel from '@/components/schedule/ScheduleSettingsPanel.v
 import ScheduleImportPanel from '@/components/schedule/ScheduleImportPanel.vue'
 import ScheduleShiftPanel from '@/components/schedule/ScheduleShiftPanel.vue'
 import { useSchedule } from '@/composables/useSchedule'
+import { useAppSettings } from '@/composables/useAppSettings'
 import { consumeTabShortcut } from '@/utils/navigation'
 import { holidayFor } from '@/utils/holidays'
+import { addDays } from '@/utils/xmuSchedule'
 import { useScheduleActions } from './useScheduleActions'
 
+const { themeClass } = useAppSettings()
 const schedule = useSchedule()
 const {
   settings, entries, shifts, selectedDate, now, dates, weekNumber, weekRangeLabel, dayLabel,
-  termStartLabel, weekOccurrences, dayOccurrences, nextItem, reminder, conflicts,
+  termStartLabel, weekOccurrences, dayOccurrences, termOccurrences, nextItem, reminder, conflicts,
   reload, removeShift, selectDate, shiftWeek, goToday, startClock, stopClock
 } = schedule
 const {
@@ -210,6 +214,10 @@ const showReminder = computed(
   () => Boolean(reminder.value) && reminderKey.value !== dismissedReminder.value
 )
 const selectedHoliday = computed(() => holidayFor(selectedDate.value))
+
+function shiftDay(amount) {
+  selectDate(addDays(selectedDate.value, amount))
+}
 
 onShow(() => {
   reload()

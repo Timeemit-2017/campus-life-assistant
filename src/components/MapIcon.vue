@@ -54,7 +54,7 @@ const uri = computed(
 )
 </script>
 <style scoped>
-@media (prefers-color-scheme: dark) {
-  .map-icon-adaptive { filter: brightness(1.8) saturate(.75); }
+.theme-dark .map-icon-adaptive {
+  filter: brightness(1.8) saturate(.75);
 }
 </style>

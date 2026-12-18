@@ -6,6 +6,7 @@
   >
     <view
       class="week-grid"
+      :class="{ 'is-day': days.length === 1 }"
       :style="gridStyle"
     >
       <view
@@ -20,7 +21,7 @@
         :key="day.key"
         class="plain-button day-head"
         :class="{ 'is-today': day.isToday, 'is-selected': day.isSelected }"
-        :style="{ gridColumn: day.weekday + 1, gridRow: 1 }"
+        :style="{ gridColumn: day.column, gridRow: 1 }"
         :aria-label="'切换到 ' + day.monthDay"
         @tap="$emit('select-date', day.key)"
       >
@@ -86,8 +87,8 @@
         v-if="!blocks.length"
         class="week-empty"
       >
-        <text>本周暂无课程</text>
-        <text>考试与活动见下方「本周考试与活动」</text>
+        <text>{{ emptyTitle }}</text>
+        <text>{{ emptySubtitle }}</text>
       </view>
     </view>
   </scroll-view>
@@ -103,6 +104,7 @@ const props = defineProps({
   dates: { type: Array, required: true },
   periods: { type: Array, required: true },
   occurrences: { type: Array, default: () => [] },
+  mode: { type: String, default: 'week' },
   selectedDate: { type: String, default: '' },
   now: { type: Date, default: () => new Date() }
 })
@@ -125,12 +127,13 @@ function courseTone(title) {
 
 const todayKey = computed(() => dateKey(props.now))
 const days = computed(() =>
-  props.dates.map((key) => {
+  props.dates.map((key, index) => {
     const weekday = isoWeekday(key)
     const date = parseDateKey(key)
     return {
       key,
       weekday,
+      column: index + 2,
       short: ['一', '二', '三', '四', '五', '六', '日'][weekday - 1],
       shortDate: date ? `${date.getMonth() + 1}/${date.getDate()}` : '',
       monthDay: formatMonthDay(key),
@@ -142,6 +145,17 @@ const days = computed(() =>
     }
   })
 )
+const columnByDate = computed(() => new Map(days.value.map((day) => [day.key, day.column])))
+const emptyTitle = computed(() => {
+  if (props.mode === 'term') return '本学期暂无课程'
+  if (props.mode === 'day') return '这一天暂无课程'
+  return '本周暂无课程'
+})
+const emptySubtitle = computed(() => {
+  if (props.mode === 'term') return '新增或导入课程后会显示在这里'
+  if (props.mode === 'day') return '可切换本周课表查看更多安排'
+  return '考试与活动见下方「本周考试与活动」'
+})
 
 const periodRows = computed(() =>
   props.periods.map((period, index) => ({ ...period, row: index + 2 }))
@@ -154,7 +168,7 @@ const rowFor = (periodIndex) => {
 
 const blocks = computed(() =>
   props.occurrences
-    .filter((item) => item.kind === 'class')
+    .filter((item) => item.kind === 'class' && columnByDate.value.has(item.date))
     .map((item) => {
       const startRow = rowFor(item.startPeriod)
       const endRow = rowFor(item.endPeriod)
@@ -165,7 +179,7 @@ const blocks = computed(() =>
         rowSpan,
         status: occurrenceStatus(item, props.now),
         style: {
-          gridColumn: item.weekday + 1,
+          gridColumn: columnByDate.value.get(item.date),
           gridRow: `${startRow} / span ${rowSpan}`,
           backgroundColor: tone.bg,
           color: tone.color
@@ -180,7 +194,7 @@ const cells = computed(() =>
     days.value.map((day) => ({
       key: `${day.key}-${period.index}`,
       date: day.key,
-      column: day.weekday + 1,
+      column: day.column,
       row: period.row,
       isToday: day.isToday,
       isSelected: day.isSelected
@@ -189,9 +203,7 @@ const cells = computed(() =>
 )
 
 const gridStyle = computed(() => ({
-  gridTemplateColumns: '56px repeat(7, minmax(96px, 1fr))',
-  gridTemplateRows: `48px repeat(${periodRows.value.length}, 58px)`,
-  minWidth: `${56 + 7 * 96}px`
+  gridTemplateRows: `48px repeat(${periodRows.value.length}, 58px)`
 }))
 
 function selectBlock(block) {
@@ -210,8 +222,12 @@ function selectBlock(block) {
 .week-grid {
   position: relative;
   display: grid;
+  grid-template-columns: 56px repeat(7, minmax(0, 1fr));
   overflow: hidden;
   border-radius: $radius-base;
+  &.is-day {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
 }
 .grid-corner,
 .day-head,
@@ -372,6 +388,7 @@ function selectBlock(block) {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  padding: 0 12px;
   pointer-events: none;
   text-align: center;
   color: $color-text-secondary;
@@ -382,6 +399,71 @@ function selectBlock(block) {
   text:last-child {
     font-size: 10px;
     opacity: 0.8;
+  }
+}
+.week-grid.is-day .week-empty {
+  inset: 48px 0 0 0;
+}
+@media (max-width: 600px) {
+  .week-grid {
+    grid-template-columns: 32px repeat(7, minmax(0, 1fr));
+    &.is-day {
+      grid-template-columns: 32px minmax(0, 1fr);
+    }
+  }
+  .grid-corner {
+    font-size: 9px;
+  }
+  .day-head {
+    gap: 0;
+  }
+  .day-head__week {
+    font-size: 10px;
+  }
+  .day-head__date {
+    font-size: 9px;
+  }
+  .day-head__holiday {
+    right: 1px;
+    bottom: 1px;
+    padding: 0 1px;
+    font-size: 7px;
+  }
+  .day-head__count {
+    top: 2px;
+    right: 2px;
+    min-width: 12px;
+    height: 12px;
+    padding: 0 2px;
+    font-size: 8px;
+    line-height: 12px;
+  }
+  .period-head__index {
+    font-size: 10px;
+  }
+  .period-head__time {
+    font-size: 8px;
+  }
+  .class-block {
+    margin: 2px;
+    padding: 4px 3px;
+    border-left-width: 2px;
+    border-radius: 6px;
+  }
+  .class-block__title {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .class-block__place,
+  .class-block__time {
+    font-size: 8px;
+  }
+  .week-empty {
+    inset: 48px 0 0 32px;
+    font-size: 11px;
+  }
+  .week-grid.is-day .week-empty {
+    inset: 48px 0 0 0;
   }
 }
 @keyframes schedule-pulse {

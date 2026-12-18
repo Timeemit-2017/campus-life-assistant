@@ -1,7 +1,7 @@
 <template>
   <view
     class="navigation-screen"
-    :class="{ 'has-schedule-rail': calendar.scheduleCards.length > 0 && !pinAction }"
+    :class="[themeClass, 'rail-' + railDirection, { 'has-schedule-rail': calendar.scheduleCards.length > 0 && !pinAction }]"
   >
     <view class="map-stage">
       <CampusAtlas
@@ -282,8 +282,10 @@ import ScheduleEditor from '@/components/schedule/ScheduleEditor.vue'
 import { CAMPUS_META } from '@/utils/xmuMapData'
 import RoutePanel from '@/components/map/RoutePanel.vue'
 import MapTimeline from '@/components/map/MapTimeline.vue'
+import { useAppSettings } from '@/composables/useAppSettings'
 import { useCampusMap } from './useCampusMap'
 
+const { themeClass, railDirection } = useAppSettings()
 const {
   atlas, overlay, labels, nativeMap, selectedId, following, insets, zoomLevel,
   pinAction, choices, routeTarget, route, expanded, activeBills,

@@ -21,11 +21,14 @@ const RESUME_PATHS =
   '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9.5 12h5M9.5 16h3.5"/>'
 const SCHEDULE_PATHS =
   '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 18h2"/>'
+const SETTINGS_PATHS =
+  '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/>'
 
 export const NAV_ICONS = {
   index: { idle: icon(HOME_PATHS, IDLE), active: icon(HOME_PATHS, ACTIVE) },
   ledger: { idle: icon(LEDGER_PATHS, IDLE), active: icon(LEDGER_PATHS, ACTIVE) },
   schedule: { idle: icon(SCHEDULE_PATHS, IDLE), active: icon(SCHEDULE_PATHS, ACTIVE) },
+  settings: { idle: icon(SETTINGS_PATHS, IDLE), active: icon(SETTINGS_PATHS, ACTIVE) },
   map: { idle: icon(MAP_PATHS, IDLE), active: icon(MAP_PATHS, ACTIVE) },
   resume: { idle: icon(RESUME_PATHS, IDLE), active: icon(RESUME_PATHS, ACTIVE) }
 }

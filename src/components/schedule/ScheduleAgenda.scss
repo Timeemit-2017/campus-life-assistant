@@ -13,7 +13,7 @@
   font-size: 10px;
   letter-spacing: 2px;
   font-weight: 700;
-  color: $brand-color;
+  color: $brand-deep;
 }
 .agenda-head__title {
   display: block;
@@ -40,7 +40,7 @@
   border: 1px solid $color-border;
   border-radius: 999px;
   background: $color-bg-card;
-  color: $brand-color;
+  color: $brand-deep;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -91,8 +91,8 @@
     border-left-color: $color-indigo;
   }
   &.is-ongoing {
-    background: #f4f9fc;
-    box-shadow: 0 0 0 2px rgba(79, 109, 133, 0.16), $shadow-card;
+    background: $brand-color-light;
+    box-shadow: 0 0 0 2px $color-border, $shadow-card;
   }
   &.is-ended {
     opacity: 0.6;
@@ -150,7 +150,7 @@
 }
 .agenda-item__status {
   font-size: 10px;
-  color: $brand-color;
+  color: $brand-deep;
 }
 .agenda-item__title {
   display: block;

@@ -2,6 +2,7 @@
 import { initializeAccount } from '@/utils/account'
 import { runReminderCheck } from '@/utils/reminders'
 import { notifySchedule } from '@/utils/notifySchedule'
+import { initAppSettings } from '@/composables/useAppSettings'
 
 let reminderTimer = null
 function checkReminders() {
@@ -30,6 +31,7 @@ function bindH5ButtonKeys() {
 
 export default {
   onLaunch() {
+    initAppSettings()
     void initializeAccount()
     hideNativeTabBar()
     bindH5ButtonKeys()
@@ -37,6 +39,7 @@ export default {
     if (!reminderTimer) reminderTimer = setInterval(checkReminders, 30000)
   },
   onShow() {
+    initAppSettings()
     hideNativeTabBar()
     checkReminders()
   }
@@ -96,6 +99,57 @@ button::after {
   font-size: 26rpx;
   color: $color-text-regular;
 }
+.theme-light {
+  --brand-deep: #12457f;
+  --brand-color-light: #e5f0fd;
+  --color-bg-page: #edf1f4;
+  --color-bg-card: #ffffff;
+  --color-bg-soft: #f2f5f7;
+  --color-bg-elevated: #e7edf1;
+  --color-border: #dce3e8;
+  --color-text-primary: #26333d;
+  --color-text-regular: #5a6975;
+  --color-text-secondary: #75838e;
+  --color-success: #5a7a70;
+  --color-success-bg: #dce7e3;
+  --color-error: #9e5b5b;
+  --color-error-bg: #efe1e1;
+  --color-warning: #8a6b52;
+  --color-warning-bg: #eae1d8;
+  --color-indigo: #6e6a86;
+  --color-indigo-bg: #e3e1ec;
+  color-scheme: light;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+}
+.theme-dark {
+  --brand-deep: #a3d0ff;
+  --brand-color-light: #213b56;
+  --color-bg-page: #101821;
+  --color-bg-card: #1b2733;
+  --color-bg-soft: #253443;
+  --color-bg-elevated: #314357;
+  --color-border: #3a4c5c;
+  --color-text-primary: #edf5ff;
+  --color-text-regular: #c9d6e3;
+  --color-text-secondary: #9cb2c7;
+  --color-success: #91d9ba;
+  --color-success-bg: #1f4038;
+  --color-error: #ffafa6;
+  --color-error-bg: #452932;
+  --color-warning: #ecc69f;
+  --color-warning-bg: #49372b;
+  --color-indigo: #c9c3ef;
+  --color-indigo-bg: #34334e;
+  color-scheme: dark;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+}
+.theme-dark input,
+.theme-dark textarea {
+  background-color: transparent;
+  color: inherit;
+}
 @media (prefers-color-scheme: dark) {
   page {
     --brand-deep: #a3d0ff;
@@ -124,6 +178,50 @@ button::after {
   }
 }
 /* #ifdef H5 */
+html[data-theme='light'] page {
+  --brand-deep: #12457f;
+  --brand-color-light: #e5f0fd;
+  --color-bg-page: #edf1f4;
+  --color-bg-card: #ffffff;
+  --color-bg-soft: #f2f5f7;
+  --color-bg-elevated: #e7edf1;
+  --color-border: #dce3e8;
+  --color-text-primary: #26333d;
+  --color-text-regular: #5a6975;
+  --color-text-secondary: #75838e;
+  --color-success: #5a7a70;
+  --color-success-bg: #dce7e3;
+  --color-error: #9e5b5b;
+  --color-error-bg: #efe1e1;
+  --color-warning: #8a6b52;
+  --color-warning-bg: #eae1d8;
+  --color-indigo: #6e6a86;
+  --color-indigo-bg: #e3e1ec;
+  color-scheme: light;
+}
+html[data-theme='dark'] page {
+  --brand-deep: #a3d0ff;
+  --brand-color-light: #213b56;
+  --color-bg-page: #101821;
+  --color-bg-card: #1b2733;
+  --color-bg-soft: #253443;
+  --color-bg-elevated: #314357;
+  --color-border: #3a4c5c;
+  --color-text-primary: #edf5ff;
+  --color-text-regular: #c9d6e3;
+  --color-text-secondary: #9cb2c7;
+  --color-success: #91d9ba;
+  --color-success-bg: #1f4038;
+  --color-error: #ffafa6;
+  --color-error-bg: #452932;
+  --color-warning: #ecc69f;
+  --color-warning-bg: #49372b;
+  --color-indigo: #c9c3ef;
+  --color-indigo-bg: #34334e;
+  color-scheme: dark;
+}
+/* #endif */
+/* #ifdef H5 */
 html,
 body,
 uni-app,
@@ -134,7 +232,9 @@ uni-page-body {
   background: $color-bg-page;
 }
 html.campus-map-open,
-html.campus-map-open body {
+html.campus-map-open body,
+html.schedule-modal-open,
+html.schedule-modal-open body {
   overflow: hidden;
 }
 /* 离线切换页面时无需 uni-app 的远程阴影预加载。 */

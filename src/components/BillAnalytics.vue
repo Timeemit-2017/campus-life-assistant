@@ -35,9 +35,17 @@
       </view>
       <view class="legend">
         <button v-for="slice in slices" :key="slice.name" @tap="emit('drill', slice)">
-          <view class="dot" :style="{ background: slice.color }" />
-          <text class="name">{{ slice.name }}</text>
-          <text>{{ slice.percent }}% ›</text>
+          <view class="legend__row">
+            <view class="dot" :style="{ background: slice.color }" />
+            <text class="name">{{ slice.name }}</text>
+            <text>{{ slice.percent }}% ›</text>
+          </view>
+          <view class="legend__track">
+            <view
+              class="legend__fill"
+              :style="{ width: slice.percent + '%', backgroundColor: slice.color }"
+            />
+          </view>
         </button>
       </view>
     </view>
@@ -126,10 +134,19 @@ button {
 .center { background: $color-bg-card; width: 76px; height: 76px; line-height: 76px; text-align: center; font-size: 18px; font-weight: 700; border-radius: 50%; }
 .legend {
   flex: 1; min-width: 0;
-  button { width: 100%; text-align: left; display: flex; align-items: center; gap: 6px; padding: 5px 0; }
+  button { width: 100%; text-align: left; padding: 5px 0; }
 }
+.legend__row { display: flex; align-items: center; gap: 6px; }
+.legend__track {
+  height: 4px;
+  margin: 4px 0 0 14px;
+  border-radius: 999px;
+  background: $color-bg-soft;
+  overflow: hidden;
+}
+.legend__fill { height: 100%; border-radius: inherit; }
 .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .merchant { margin-bottom: 10px; }
 .track { height: 6px; margin-top: 5px; border-radius: 6px; background: $color-bg-soft; }
 .fill { height: 100%; border-radius: inherit; background: #5d9086; }

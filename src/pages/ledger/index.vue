@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="themeClass">
     <view class="page-heading">
       <text class="page-heading__eyebrow">LEDGER</text>
       <text class="page-heading__title">账单管理</text>
@@ -103,8 +103,10 @@ import BillImportPanel from '@/components/BillImportPanel.vue'
 import { consumeTabShortcut } from '@/utils/navigation'
 import { getTodayStr } from '@/utils/ledger'
 import { useLedger } from '@/composables/useLedger'
+import { useAppSettings } from '@/composables/useAppSettings'
 import { findPlaceById } from '@/utils/xmuMapData'
 
+const { themeClass } = useAppSettings()
 const ledger = useLedger(findPlaceById)
 const {
   records, budget, currentMonth, form, summary, expenseCategories, categoryBudgets, budgetStatusClass,

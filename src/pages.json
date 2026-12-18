@@ -19,6 +19,12 @@
       }
     },
     {
+      "path": "pages/settings/index",
+      "style": {
+        "navigationBarTitleText": "设置"
+      }
+    },
+    {
       "path": "pages/index/index",
       "style": {
         "navigationBarTitleText": "首页概览"
@@ -50,12 +56,8 @@
         "text": "日程课表"
       },
       {
-        "pagePath": "pages/index/index",
-        "text": "首页概览"
-      },
-      {
-        "pagePath": "pages/resume/index",
-        "text": "简历投递"
+        "pagePath": "pages/settings/index",
+        "text": "设置"
       }
     ]
   },

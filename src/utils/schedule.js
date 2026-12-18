@@ -199,6 +199,35 @@ export function isCompleted(item) {
   return Boolean(item.completed || item.completedDates?.includes(item.date))
 }
 
+/** 学期课表：忽略周次过滤，展示该日期的全部课程。 */
+export function termCourseOccurrences(key, entries = [], settings) {
+  if (!isValidDateKey(key)) return []
+  const weekday = isoWeekday(key)
+  const week = weekNumberFor(key, settings.termStart)
+  return entries
+    .filter((entry) => entry.kind === 'class' && entry.weekday === weekday)
+    .map((entry) => {
+      const window = periodWindow(entry.startPeriod, entry.endPeriod, settings)
+      if (!window) return null
+      return {
+        ...entry,
+        date: key,
+        week,
+        startTime: window.startTime,
+        endTime: window.endTime,
+        startMinutes: window.startMinutes,
+        endMinutes: window.endMinutes,
+        timeText: `${periodRangeLabel(entry.startPeriod, entry.endPeriod)} ${window.startTime}-${window.endTime}`
+      }
+    })
+    .filter(Boolean)
+    .sort(
+      (a, b) =>
+        a.startMinutes - b.startMinutes ||
+        a.title.localeCompare(b.title, 'zh-CN')
+    )
+}
+
 function occurrenceWindow(occurrence) {
   const date = parseDateKey(occurrence.date)
   const day = date ? date.getTime() : Date.now()

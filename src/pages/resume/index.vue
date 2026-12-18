@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="themeClass">
     <view class="page-heading">
       <text class="page-heading__eyebrow">RESUME & JOBS</text>
       <text class="page-heading__title">简历与投递</text>
@@ -83,9 +83,11 @@ import ResumeDiagnosis from '@/components/resume/ResumeDiagnosis.vue'
 import JobTracker from '@/components/resume/JobTracker.vue'
 import { useResumeDraft } from '@/composables/useResumeDraft'
 import { useJobApplications } from '@/composables/useJobApplications'
+import { useAppSettings } from '@/composables/useAppSettings'
 import { consumeTabShortcut, scrollToResumeSection } from '@/utils/navigation'
 import { getTodayStr } from '@/utils/ledger'
 
+const { themeClass } = useAppSettings()
 const activeTab = ref('builder')
 const companyFocus = ref(false)
 const today = ref(getTodayStr())

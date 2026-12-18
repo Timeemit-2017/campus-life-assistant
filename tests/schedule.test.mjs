@@ -32,6 +32,7 @@ import {
   occurrenceStatus,
   occurrencesOn,
   reminderFor,
+  termCourseOccurrences,
   validateEntry
 } from '../src/utils/schedule.js'
 
@@ -274,6 +275,44 @@ test('课程按周次/星期展开，考试与活动按日期展开', () => {
   const nextWeek = occurrencesOn('2026-12-16', entries, SETTINGS)
   assert.equal(nextWeek.some((item) => item.id === 'c1'), true)
   assert.equal(nextWeek.some((item) => item.id === 'e1'), false)
+})
+
+test('学期课表忽略周次过滤，只保留对应星期的课程', () => {
+  const entries = [
+    {
+      id: 'c1',
+      kind: 'class',
+      title: '高等数学',
+      weekday: 3,
+      startPeriod: 1,
+      endPeriod: 2,
+      weeks: [1, 2, 3]
+    },
+    {
+      id: 'c2',
+      kind: 'class',
+      title: '大学物理',
+      weekday: 4,
+      startPeriod: 3,
+      endPeriod: 4,
+      weeks: [5]
+    },
+    {
+      id: 'e1',
+      kind: 'exam',
+      title: '期末考试',
+      date: '2027-01-06',
+      startTime: '09:00',
+      endTime: '11:00'
+    }
+  ]
+  const laterWeekKey = '2027-01-06'
+  assert.equal(occurrencesOn(laterWeekKey, entries, SETTINGS).some((item) => item.id === 'c1'), false)
+  const termClasses = termCourseOccurrences(laterWeekKey, entries, SETTINGS)
+  assert.deepEqual(termClasses.map((item) => item.id), ['c1'])
+  assert.equal(termClasses[0].date, laterWeekKey)
+  assert.equal(termClasses[0].timeText, '第1-2节 08:00-09:40')
+  assert.equal(termClasses[0].startMinutes, 480)
 })
 
 test('每周重复活动会在后续同一天出现', () => {

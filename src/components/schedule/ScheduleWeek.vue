@@ -1,21 +1,33 @@
 <template>
   <view>
+    <view class="timetable-switch">
+      <button
+        v-for="item in timetableModes"
+        :key="item.id"
+        class="timetable-switch__item"
+        :class="{ 'is-active': timetableMode === item.id }"
+        @tap="timetableMode = item.id"
+      >
+        {{ item.label }}
+      </button>
+    </view>
+
     <view class="week-toolbar">
       <button
         class="week-toolbar__arrow"
-        aria-label="上一周"
-        @tap="$emit('week', -1)"
+        :aria-label="isDayMode ? '前一天' : '上一周'"
+        @tap="step(-1)"
       >
         ‹
       </button>
       <view class="week-toolbar__label">
-        <text>第 {{ weekNumber }} 周</text>
-        <text>{{ weekRangeLabel }}</text>
+        <text>{{ toolbarTitle }}</text>
+        <text>{{ toolbarSubtitle }}</text>
       </view>
       <button
         class="week-toolbar__arrow"
-        aria-label="下一周"
-        @tap="$emit('week', 1)"
+        :aria-label="isDayMode ? '后一天' : '下一周'"
+        @tap="step(1)"
       >
         ›
       </button>
@@ -23,14 +35,15 @@
         class="week-toolbar__today"
         @tap="$emit('today')"
       >
-        回到本周
+        {{ isDayMode ? '回到今天' : '回到本周' }}
       </button>
     </view>
 
     <WeekTimetable
-      :dates="dates"
+      :dates="visibleDates"
       :periods="periods"
-      :occurrences="occurrences"
+      :occurrences="timetableOccurrences"
+      :mode="timetableMode"
       :selected-date="selectedDate"
       :now="now"
       @select-date="$emit('date', $event)"
@@ -77,16 +90,46 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import WeekTimetable from './WeekTimetable.vue'
 import { kindMeta } from '@/utils/schedule'
 import { formatDateWithWeekday } from '@/utils/xmuSchedule'
 
-defineEmits(['week', 'today', 'date', 'edit', 'extra', 'list'])
+const emit = defineEmits(['week', 'day', 'today', 'date', 'edit', 'extra', 'list'])
 const props = defineProps({
   weekNumber: Number, weekRangeLabel: String, dates: Array, periods: Array,
-  occurrences: Array, selectedDate: String, now: Date, conflictCount: Number
+  occurrences: Array, termOccurrences: { type: Array, default: () => [] },
+  selectedDate: String, now: Date, conflictCount: Number
 })
+
+const timetableModes = [
+  { id: 'term', label: '学期课表' },
+  { id: 'week', label: '本周课表' },
+  { id: 'day', label: '本天课表' }
+]
+const timetableMode = ref('week')
+const isDayMode = computed(() => timetableMode.value === 'day')
+const visibleDates = computed(() =>
+  isDayMode.value && props.selectedDate ? [props.selectedDate] : props.dates
+)
+const timetableOccurrences = computed(() => {
+  if (timetableMode.value === 'term') return props.termOccurrences
+  if (isDayMode.value) {
+    return props.occurrences.filter((item) => item.date === props.selectedDate)
+  }
+  return props.occurrences
+})
+const toolbarTitle = computed(() =>
+  isDayMode.value ? formatDateWithWeekday(props.selectedDate) : `第 ${props.weekNumber} 周`
+)
+const toolbarSubtitle = computed(() =>
+  isDayMode.value ? `第 ${props.weekNumber} 周 · ${props.weekRangeLabel}` : props.weekRangeLabel
+)
+
+function step(amount) {
+  if (isDayMode.value) emit('day', amount)
+  else emit('week', amount)
+}
 
 const weekExtras = computed(() =>
   props.occurrences
@@ -100,6 +143,32 @@ const weekExtras = computed(() =>
 </script>
 
 <style scoped lang="scss">
+.timetable-switch {
+  display: flex;
+  gap: 8rpx;
+  margin-bottom: $space-sm;
+  padding: 6rpx;
+  border-radius: 999rpx;
+  background: $color-bg-card;
+  border: 1px solid $color-border;
+}
+.timetable-switch__item {
+  flex: 1;
+  margin: 0;
+  padding: 10rpx 0;
+  border: 0;
+  border-radius: 999rpx;
+  background: transparent;
+  color: $color-text-regular;
+  font-size: 21rpx;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  &.is-active {
+    background: $brand-color;
+    color: #fff;
+  }
+}
 .week-toolbar {
   display: flex;
   align-items: center;
@@ -158,8 +227,14 @@ const weekExtras = computed(() =>
   font-weight: 750;
 }
 .week-extra__more {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   font-size: 20rpx;
   font-weight: 700;
+  line-height: 1.5;
   color: $brand-deep;
 }
 .week-extra__item {
@@ -168,7 +243,11 @@ const weekExtras = computed(() =>
   align-items: center;
   gap: 10rpx;
   padding: 12rpx 0;
+  border: 0;
   border-top: 1rpx solid $color-bg-soft;
+  border-radius: 0;
+  background: transparent;
+  color: $color-text-primary;
   text-align: left;
   &:first-of-type {
     border-top: 0;
@@ -182,10 +261,10 @@ const weekExtras = computed(() =>
   color: $color-error;
   font-size: 18rpx;
   font-weight: 700;
-  &.is-event {
-    background: $color-indigo-bg;
-    color: $color-indigo;
-  }
+}
+.week-extra__item.is-event .week-extra__kind {
+  background: $color-indigo-bg;
+  color: $color-indigo;
 }
 .week-extra__name {
   flex: 1;

@@ -21,6 +21,7 @@
       <scroll-view
         class="import-body"
         scroll-y
+        :show-scrollbar="false"
       >
         <view class="import-guide">
           <text
@@ -208,7 +209,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import ScheduleEditor from './ScheduleEditor.vue'
 import { useScheduleFile } from '@/composables/useScheduleFile'
 import { WEEKDAY_SHORT, periodAtOrDefault, periodRangeLabel } from '@/utils/xmuSchedule'
@@ -230,6 +231,10 @@ const emit = defineEmits(['import', 'close'])
 
 const weekdayShort = WEEKDAY_SHORT
 const text = ref('')
+// #ifdef H5
+onMounted(() => document.documentElement.classList.add('schedule-modal-open'))
+onUnmounted(() => document.documentElement.classList.remove('schedule-modal-open'))
+// #endif
 const {
   busy, fileName, screenshot,
   // #ifdef H5

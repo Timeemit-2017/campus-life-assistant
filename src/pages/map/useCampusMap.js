@@ -11,8 +11,10 @@ import { SHUTTLE_URL } from '@/utils/mapPresentation'
 import { readStoredCampus, useMapPlaces } from '@/composables/useMapPlaces'
 import { useMapSchedule } from '@/composables/useMapSchedule'
 import { useSchedule } from '@/composables/useSchedule'
+import { useAppSettings } from '@/composables/useAppSettings'
 
 export function useCampusMap() {
+  const appSettings = useAppSettings()
   const places = useMapPlaces()
   const { campus, meta, campusPlaces, keyword, category, filteredPlaces, clearFilters } = places
   const atlas = ref(null)
@@ -68,7 +70,7 @@ export function useCampusMap() {
     const group = mappedBills.value.groups.find((item) => item.id === selectedId.value)
     return group?.records || []
   })
-  const { insets, measurePanels } = useMapLayout(focusAfterLayout)
+  const { insets, measurePanels } = useMapLayout(focusAfterLayout, appSettings.railDirection)
 
   function openSearch() {
     closeRoute()
@@ -99,7 +101,8 @@ export function useCampusMap() {
     [routeTarget, route, choices, timelineOpen, scheduleVisible, overlay, expanded,
       locationHeadline, locationDetail, billLayer, billPeriod, selectedCell,
       activeScheduleId, () => scheduleCards.value.length, () => Boolean(pinAction.value),
-      () => showingBills.value && mappedBills.value.groups.length],
+      () => showingBills.value && mappedBills.value.groups.length,
+      appSettings.railDirection],
     measurePanels
   )
 

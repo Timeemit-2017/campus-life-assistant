@@ -5,7 +5,7 @@ const DESKTOP_WIDTH = 900
 const DESKTOP_INSETS = { left: 20, right: 76, top: 124, bottom: 45 }
 const MOBILE_INSETS = { left: 8, right: 60, top: 124, bottom: 36 }
 
-export function useMapLayout(onInsetsChange) {
+export function useMapLayout(onInsetsChange, railDirection) {
   const desktop = ref(uni.getSystemInfoSync().windowWidth >= DESKTOP_WIDTH)
   const panelInsets = ref({})
   const insets = computed(() => ({
@@ -35,9 +35,14 @@ export function useMapLayout(onInsetsChange) {
         if (!visible || !screen) return
         const next = {}
         if (timeline) next.bottom = Math.ceil(screen.bottom - timeline.top + 10)
+        const horizontalRail = railDirection?.value === 'horizontal'
         if (desktop.value) {
-          const panel = sheet || rail
+          const panel = sheet || (horizontalRail ? null : rail)
           if (panel) next.left = Math.ceil(panel.right - screen.left + 12)
+          if (horizontalRail && rail?.bottom) {
+            const top = rail.bottom - screen.top
+            if (top > 0) next.top = Math.ceil(top + 10)
+          }
         } else {
           if (sheet) next.bottom = Math.ceil(screen.bottom - sheet.top + 12)
           const top = Math.max(locationCard?.bottom || 0, rail?.bottom || 0) - screen.top

@@ -1,7 +1,10 @@
 <template>
   <view class="map-overlays">
     <view class="search-rail">
-      <view class="search-surface">
+      <view
+        class="search-surface"
+        :style="searchSurfaceStyle"
+      >
         <MapButton
           class="campus-picker"
           :label="'选择校区，当前' + meta.name"
@@ -251,6 +254,21 @@ const emit = defineEmits([
 ])
 
 const resultLimit = ref(20)
+const capsuleGap = ref(0)
+try {
+  const capsule =
+    typeof uni.getMenuButtonBoundingClientRect === 'function'
+      ? uni.getMenuButtonBoundingClientRect()
+      : null
+  if (capsule && Number.isFinite(capsule.left)) {
+    const info = uni.getSystemInfoSync()
+    const width = info.windowWidth || info.screenWidth || 0
+    capsuleGap.value = Math.max(0, Math.ceil(width - capsule.left - 4))
+  }
+} catch {}
+const searchSurfaceStyle = computed(() =>
+  capsuleGap.value ? { marginRight: capsuleGap.value + 'px' } : {}
+)
 
 watch(() => props.results, () => {
   resultLimit.value = 20

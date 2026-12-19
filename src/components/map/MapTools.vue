@@ -11,6 +11,7 @@
         class="tool-button layer-button"
         icon="layers"
         label="地图图层"
+        vertical
         :active="layersOpen"
         @activate="$emit('toggle-layers')"
       >

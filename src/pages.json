@@ -23,18 +23,25 @@
       "style": {
         "navigationBarTitleText": "设置"
       }
-    },
+    }
+  ],
+  "subPackages": [
     {
-      "path": "pages/index/index",
-      "style": {
-        "navigationBarTitleText": "首页概览"
-      }
-    },
-    {
-      "path": "pages/resume/index",
-      "style": {
-        "navigationBarTitleText": "简历投递"
-      }
+      "root": "pages-sub",
+      "pages": [
+        {
+          "path": "index/index",
+          "style": {
+            "navigationBarTitleText": "首页概览"
+          }
+        },
+        {
+          "path": "resume/index",
+          "style": {
+            "navigationBarTitleText": "简历投递"
+          }
+        }
+      ]
     }
   ],
   "tabBar": {
@@ -66,8 +73,6 @@
     "navigationBarTitleText": "校园生活小助手",
     "navigationBarBackgroundColor": "#f7f8fa",
     "backgroundColor": "#edf1f4",
-    "navigationStyle": "custom",
-    "rpxCalcMaxDeviceWidth": 600,
-    "rpxCalcBaseDeviceWidth": 375
+    "navigationStyle": "custom"
   }
 }

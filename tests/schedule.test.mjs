@@ -31,6 +31,7 @@ import {
   normalizeShift,
   occurrenceStatus,
   occurrencesOn,
+  partitionScheduleEntries,
   reminderFor,
   termCourseOccurrences,
   validateEntry
@@ -313,6 +314,32 @@ test('学期课表忽略周次过滤，只保留对应星期的课程', () => {
   assert.equal(termClasses[0].date, laterWeekKey)
   assert.equal(termClasses[0].timeText, '第1-2节 08:00-09:40')
   assert.equal(termClasses[0].startMinutes, 480)
+})
+
+test('清单归档会区分已完成、已过期与手动归档', () => {
+  const now = new Date('2026-12-18T12:00:00')
+  const entries = [
+    { id: 'expired-event', kind: 'event', title: '过期活动', date: '2026-12-18', startTime: '09:00', endTime: '10:00' },
+    { id: 'ongoing-event', kind: 'event', title: '进行中活动', date: '2026-12-18', startTime: '09:00', endTime: '13:00' },
+    { id: 'done-event', kind: 'event', title: '已完成活动', date: '2026-12-18', startTime: '09:00', endTime: '13:00', completedDates: ['2026-12-18'] },
+    { id: 'manual-event', kind: 'event', title: '手动归档活动', date: '2026-12-20', startTime: '09:00', endTime: '10:00', archived: true },
+    { id: 'repeat-event', kind: 'event', title: '每周活动', date: '2026-12-17', startTime: '09:00', endTime: '10:00', repeatWeekly: true },
+    { id: 'expired-exam', kind: 'exam', title: '过期考试', date: '2026-12-18', startTime: '08:00', endTime: '10:00' },
+    { id: 'active-class', kind: 'class', title: '在读课程', weekday: 3, startPeriod: 1, endPeriod: 2, weeks: [1, 2, 3] },
+    { id: 'expired-class', kind: 'class', title: '结课课程', weekday: 3, startPeriod: 1, endPeriod: 2, weeks: [1, 2] },
+    { id: 'done-class', kind: 'class', title: '已完成课程', weekday: 4, startPeriod: 1, endPeriod: 2, weeks: [1], completedDates: ['2026-12-10'] }
+  ]
+  const { active, archived } = partitionScheduleEntries(entries, SETTINGS, now)
+  assert.deepEqual(active.map((item) => item.id).sort(), ['active-class', 'ongoing-event', 'repeat-event'])
+  const reasons = Object.fromEntries(archived.map((item) => [item.id, item.archiveReason]))
+  assert.deepEqual(reasons, {
+    'done-class': 'completed',
+    'done-event': 'completed',
+    'expired-class': 'expired',
+    'expired-event': 'expired',
+    'expired-exam': 'expired',
+    'manual-event': 'manual'
+  })
 })
 
 test('每周重复活动会在后续同一天出现', () => {

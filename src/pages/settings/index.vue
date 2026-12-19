@@ -3,7 +3,7 @@
     <view class="page-heading">
       <text class="page-heading__eyebrow">SETTINGS</text>
       <text class="page-heading__title">设置</text>
-      <text class="page-heading__desc">调整外观、地图日程栏方向与气泡记账分类。</text>
+      <text class="page-heading__desc">调整外观、地图日程栏方向、日程与账号设置及气泡记账分类。</text>
     </view>
 
     <view class="settings-card">
@@ -16,7 +16,7 @@
           v-for="option in themeOptions"
           :key="option.id"
           class="option-card"
-          :class="{ 'is-active': settings.theme === option.id }"
+          :class="{ 'is-active': appSettings.theme === option.id }"
           @tap="chooseTheme(option.id)"
         >
           <view class="theme-preview" :class="'is-' + option.id">
@@ -41,7 +41,7 @@
           v-for="option in railOptions"
           :key="option.id"
           class="option-card is-rail"
-          :class="{ 'is-active': settings.railDirection === option.id }"
+          :class="{ 'is-active': appSettings.railDirection === option.id }"
           @tap="chooseRailDirection(option.id)"
         >
           <view class="rail-preview" :class="'is-' + option.id">
@@ -50,6 +50,32 @@
           <text class="option-card__label">{{ option.label }}</text>
         </button>
       </view>
+    </view>
+
+    <view class="settings-card">
+      <view class="settings-card__head">
+        <text class="settings-card__title">日程与账号设置</text>
+        <text class="settings-card__desc">调整开学第一周、节次时间表、提醒与账号云备份。</text>
+      </view>
+      <ScheduleSettingsPanel
+        :settings="scheduleSettings"
+        :entries="scheduleEntries"
+        @save="saveScheduleSettings"
+        @restore="restoreScheduleBackup"
+      />
+    </view>
+
+    <view class="settings-card">
+      <view class="settings-card__head">
+        <text class="settings-card__title">导入课表</text>
+        <text class="settings-card__desc">从教务系统导出的课表文件或 ICS 导入课程、考试与日程。</text>
+      </view>
+      <button
+        class="import-entry-btn"
+        @tap="importOpen = true"
+      >
+        导入课表
+      </button>
     </view>
 
     <view class="settings-card">
@@ -111,23 +137,43 @@
       </view>
     </view>
 
+    <ScheduleImportPanel
+      v-if="importOpen"
+      :entries="scheduleEntries"
+      :settings="scheduleSettings"
+      @import="handleImport"
+      @close="importOpen = false"
+    />
+
     <AppTabBar current="settings" />
   </view>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 import AppTabBar from '@/components/AppTabBar.vue'
+import ScheduleSettingsPanel from '@/components/schedule/ScheduleSettingsPanel.vue'
+import ScheduleImportPanel from '@/components/schedule/ScheduleImportPanel.vue'
 import { useAppSettings } from '@/composables/useAppSettings'
+import { useSchedule } from '@/composables/useSchedule'
 
 const {
-  settings,
+  settings: appSettings,
   themeClass,
   setTheme,
   setRailDirection,
   setQuickBillCategories,
   resetQuickBillCategories
 } = useAppSettings()
+const {
+  settings: scheduleSettings,
+  entries: scheduleEntries,
+  reload: reloadSchedule,
+  updateSettings,
+  restoreBackup,
+  importEntries
+} = useSchedule()
 
 const themeOptions = [
   { id: 'system', label: '跟随系统' },
@@ -144,9 +190,42 @@ const billTypes = [
 ]
 const categoryType = ref('expense')
 const newCategory = ref('')
+const importOpen = ref(false)
 const currentCategories = computed(
-  () => settings.value.quickBillCategories[categoryType.value] || []
+  () => appSettings.value.quickBillCategories[categoryType.value] || []
 )
+
+function saveScheduleSettings(patch) {
+  if (!updateSettings(patch)) return
+  uni.showToast({ title: '日程设置已保存', icon: 'success' })
+}
+function restoreScheduleBackup(payload) {
+  if (!restoreBackup(payload)) return
+  uni.showToast({ title: '已从云端恢复', icon: 'success' })
+}
+
+function handleImport({ entries: imported, mode, target = 'class', meta = null }) {
+  const result = importEntries(imported, mode, target)
+  if (!result) {
+    uni.showToast({ title: '导入失败，请重试', icon: 'none' })
+    return
+  }
+  let termUpdated = false
+  if (meta?.termStart) {
+    const autoMode = scheduleSettings.value.termStartMode === 'auto'
+    termUpdated = updateSettings({
+      autoTermStart: meta.termStart,
+      autoTermCode: meta.semester || scheduleSettings.value.autoTermCode,
+      autoTermSource: 'ICS'
+    }) && autoMode
+  }
+  importOpen.value = false
+  const parts = [`导入 ${result.added} 条`]
+  if (result.duplicates) parts.push(`跳过重复 ${result.duplicates} 条`)
+  if (result.invalid) parts.push(`无效 ${result.invalid} 条`)
+  if (termUpdated) parts.push('已更新开学日期')
+  uni.showToast({ title: parts.join('，'), icon: 'none', duration: 2600 })
+}
 
 function chooseTheme(theme) {
   setTheme(theme)
@@ -173,7 +252,7 @@ function addCategory() {
     return
   }
   const next = {
-    ...settings.value.quickBillCategories,
+    ...appSettings.value.quickBillCategories,
     [categoryType.value]: [...currentCategories.value, name]
   }
   if (!setQuickBillCategories(next)) return
@@ -185,7 +264,7 @@ function removeCategory(category) {
     return
   }
   const next = {
-    ...settings.value.quickBillCategories,
+    ...appSettings.value.quickBillCategories,
     [categoryType.value]: currentCategories.value.filter((item) => item !== category)
   }
   setQuickBillCategories(next)
@@ -195,6 +274,10 @@ function resetCategories() {
   newCategory.value = ''
   uni.showToast({ title: '已恢复默认分类', icon: 'success' })
 }
+
+onShow(() => {
+  reloadSchedule()
+})
 </script>
 
 <style lang="scss" scoped src="./index.scss"></style>

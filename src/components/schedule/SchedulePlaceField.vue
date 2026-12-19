@@ -72,7 +72,7 @@ function follow() {
     background: $color-bg-card;
   }
 }
-.selected { color: #fff; background: $brand-color; }
+.quick-places__item.selected { color: #fff; background: $brand-color; }
 .match-hint { display: block; }
 .quick-places {
   display: flex;
@@ -80,7 +80,7 @@ function follow() {
   gap: 6px;
   margin-top: 8px;
 }
-.quick-places__item:not(.selected) {
+.quick-places__item {
   padding: 4px 9px;
   border: 1px solid $color-border;
   border-radius: 999px;

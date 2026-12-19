@@ -246,7 +246,7 @@ button {
     background: $color-bg-soft;
   }
 
-  .primary-button:not([disabled]) {
+  .primary-button {
     flex: 1.4;
     background: $brand-color;
     color: #fff;

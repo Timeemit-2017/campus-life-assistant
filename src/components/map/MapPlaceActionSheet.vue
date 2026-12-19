@@ -10,7 +10,7 @@
     />
     <view
       class="pin-sheet__body"
-      :class="{ 'is-anchored': anchored, 'is-above': above }"
+      :class="{ 'is-anchored': anchored, 'is-above': above, 'is-docked': !anchored }"
       :style="sheetStyle"
     >
       <view

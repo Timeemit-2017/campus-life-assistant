@@ -1,17 +1,94 @@
-// The upstream minified ESM distribution avoids pako's C-style #ifdef comments,
-// which uni-app otherwise mistakes for its own platform compilation directives.
-import { PDFDocument } from 'pdf-lib/dist/pdf-lib.esm.min.js'
 import { RESUME_PAGE } from './resumeDocument.js'
+
+const A4_WIDTH = 595.28
+const A4_HEIGHT = 841.89
+const PAGE_PIXEL_WIDTH = RESUME_PAGE.width * 2
+const PAGE_PIXEL_HEIGHT = RESUME_PAGE.height * 2
+
+const ascii = (value) => {
+  const out = new Uint8Array(value.length)
+  for (let i = 0; i < value.length; i += 1) out[i] = value.charCodeAt(i) & 0xff
+  return out
+}
+
+const concatBytes = (parts) => {
+  let total = 0
+  for (const part of parts) total += part.length
+  const out = new Uint8Array(total)
+  let offset = 0
+  for (const part of parts) {
+    out.set(part, offset)
+    offset += part.length
+  }
+  return out
+}
+
+/** Build a minimal PDF containing one DCT/JPEG image per page. */
+function buildImagePdf(jpegPages) {
+  const objects = []
+  const pageIds = jpegPages.map((_, index) => 3 + index * 3)
+  objects[1] = ascii('<< /Type /Catalog /Pages 2 0 R >>')
+  objects[2] = ascii(
+    `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${jpegPages.length} >>`
+  )
+  jpegPages.forEach((jpeg, index) => {
+    const pageId = 3 + index * 3
+    const contentId = pageId + 1
+    const imageId = pageId + 2
+    const content = ascii(`q\n${A4_WIDTH} 0 0 ${A4_HEIGHT} 0 0 cm\n/Im0 Do\nQ`)
+    objects[pageId] = ascii(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4_WIDTH} ${A4_HEIGHT}] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`
+    )
+    objects[contentId] = concatBytes([
+      ascii(`<< /Length ${content.length} >>\nstream\n`),
+      content,
+      ascii('\nendstream')
+    ])
+    objects[imageId] = concatBytes([
+      ascii(
+        `<< /Type /XObject /Subtype /Image /Width ${PAGE_PIXEL_WIDTH} /Height ${PAGE_PIXEL_HEIGHT} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`
+      ),
+      jpeg,
+      ascii('\nendstream')
+    ])
+  })
+
+  const chunks = []
+  let offset = 0
+  const push = (bytes) => {
+    chunks.push(bytes)
+    offset += bytes.length
+  }
+  push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a]))
+  push(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]))
+  const offsets = [0]
+  for (let id = 1; id < objects.length; id += 1) {
+    offsets[id] = offset
+    push(ascii(`${id} 0 obj\n`))
+    push(objects[id])
+    push(ascii('\nendobj\n'))
+  }
+  const xrefOffset = offset
+  push(ascii(`xref\n0 ${objects.length}\n`))
+  push(ascii('0000000000 65535 f \n'))
+  for (let id = 1; id < objects.length; id += 1) {
+    push(ascii(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`))
+  }
+  push(
+    ascii(
+      `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`
+    )
+  )
+  return concatBytes(chunks)
+}
 
 /** Render one page at a time so a long resume never requires all canvas bitmaps in memory. */
 export async function createResumeImagePdf(pages, renderPageImage) {
-  const pdf = await PDFDocument.create()
+  const jpegPages = []
   for (const page of pages) {
-    const image = await pdf.embedPng(await renderPageImage(page))
-    const pdfPage = pdf.addPage([595.28, 841.89])
-    pdfPage.drawImage(image, { x: 0, y: 0, width: 595.28, height: 841.89 })
+    jpegPages.push(await renderPageImage(page))
   }
-  return pdf.save()
+  return buildImagePdf(jpegPages)
 }
 
 function fsCall(manager, method, options) {
@@ -91,9 +168,10 @@ export async function exportMiniProgramPdf(snapshot, canvasId, component) {
             y: 0,
             width: RESUME_PAGE.width,
             height: RESUME_PAGE.height,
-            destWidth: RESUME_PAGE.width * 2,
-            destHeight: RESUME_PAGE.height * 2,
-            fileType: 'png',
+            destWidth: PAGE_PIXEL_WIDTH,
+            destHeight: PAGE_PIXEL_HEIGHT,
+            fileType: 'jpg',
+            quality: 0.92,
             success: resolve,
             fail: reject
           },

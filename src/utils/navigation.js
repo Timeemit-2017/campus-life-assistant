@@ -2,6 +2,7 @@
 let pendingShortcut = null
 let switching = false
 const TAB_PAGES = new Set(['map', 'ledger', 'schedule', 'settings'])
+const SUB_PAGES = { index: 'pages-sub/index/index', resume: 'pages-sub/resume/index' }
 
 export function switchAppTab(tab, shortcut = null) {
   if (switching) return
@@ -9,7 +10,7 @@ export function switchAppTab(tab, shortcut = null) {
   pendingShortcut = shortcut && { ...shortcut, tab }
 
   const options = {
-    url: `/pages/${tab}/index`,
+    url: SUB_PAGES[tab] ? `/${SUB_PAGES[tab]}` : `/pages/${tab}/index`,
     fail() {
       pendingShortcut = null
       uni.showToast({ title: '页面打开失败，请重试', icon: 'none' })

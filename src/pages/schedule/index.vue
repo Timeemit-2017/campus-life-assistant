@@ -5,20 +5,6 @@
         <text class="page-heading__eyebrow">SCHEDULE</text>
         <text class="page-heading__title">日程课表</text>
       </view>
-      <view class="schedule-heading__actions">
-        <button
-          class="schedule-heading__action is-primary"
-          @tap="importOpen = true"
-        >
-          导入课表
-        </button>
-        <button
-          class="schedule-heading__action"
-          @tap="settingsOpen = true"
-        >
-          日程设置
-        </button>
-      </view>
     </view>
 
     <view class="term-bar">
@@ -79,7 +65,8 @@
         @tap="viewMode = tab.id"
       >
         {{ tab.label }}
-        <text v-if="tab.id === 'list' && entries.length">{{ entries.length }}</text>
+        <text v-if="tab.id === 'list' && activeEntries.length">{{ activeEntries.length }}</text>
+        <text v-if="tab.id === 'archive' && archivedEntries.length">{{ archivedEntries.length }}</text>
       </button>
     </view>
 
@@ -98,12 +85,18 @@
       @today="goToday" @date="selectDate"
     />
     <ScheduleList
-      v-else :entries="entries" :conflicts="conflicts" :settings="settings"
-      @edit="openEdit" @add="chooseCreate" @sample="useSample" @import="importOpen = true"
+      v-else-if="viewMode === 'list'"
+      :entries="activeEntries" :conflicts="conflicts" :settings="settings"
+      @edit="openEdit" @add="chooseCreate" @sample="useSample"
+    />
+    <ScheduleArchive
+      v-else
+      :entries="archivedEntries" :settings="settings"
+      @edit="openEdit" @back="viewMode = 'list'"
     />
 
     <ScheduleAgenda
-      v-if="viewMode !== 'list'"
+      v-if="viewMode === 'week' || viewMode === 'month'"
       :label="dayLabel"
       :items="dayOccurrences"
       :now="now"
@@ -134,23 +127,6 @@
       @delete="handleDelete"
     />
 
-    <ScheduleSettingsPanel
-      v-if="settingsOpen"
-      :settings="settings"
-      :entries="entries"
-      @save="handleSettingsSave"
-      @restore="handleRestore"
-      @close="settingsOpen = false"
-    />
-
-    <ScheduleImportPanel
-      v-if="importOpen"
-      :entries="entries"
-      :settings="settings"
-      @import="handleImport"
-      @close="importOpen = false"
-    />
-
     <ScheduleShiftPanel
       v-if="shiftOpen"
       :source-date="selectedDate"
@@ -174,12 +150,11 @@ import { onHide, onShow } from '@dcloudio/uni-app'
 import AppTabBar from '@/components/AppTabBar.vue'
 import ScheduleNext from '@/components/schedule/ScheduleNext.vue'
 import ScheduleList from '@/components/schedule/ScheduleList.vue'
+import ScheduleArchive from '@/components/schedule/ScheduleArchive.vue'
 import ScheduleWeek from '@/components/schedule/ScheduleWeek.vue'
 import ScheduleMonth from '@/components/schedule/ScheduleMonth.vue'
 import ScheduleAgenda from '@/components/schedule/ScheduleAgenda.vue'
 import ScheduleEditor from '@/components/schedule/ScheduleEditor.vue'
-import ScheduleSettingsPanel from '@/components/schedule/ScheduleSettingsPanel.vue'
-import ScheduleImportPanel from '@/components/schedule/ScheduleImportPanel.vue'
 import ScheduleShiftPanel from '@/components/schedule/ScheduleShiftPanel.vue'
 import { useSchedule } from '@/composables/useSchedule'
 import { useAppSettings } from '@/composables/useAppSettings'
@@ -193,18 +168,20 @@ const schedule = useSchedule()
 const {
   settings, entries, shifts, selectedDate, now, dates, weekNumber, weekRangeLabel, dayLabel,
   termStartLabel, weekOccurrences, dayOccurrences, termOccurrences, nextItem, reminder, conflicts,
+  activeEntries, archivedEntries,
   reload, removeShift, selectDate, shiftWeek, goToday, startClock, stopClock
 } = schedule
 const {
-  viewMode, editorOpen, editorMode, editorEntry, settingsOpen, importOpen, shiftOpen, shiftPresetIds,
-  chooseCreate, openEdit, handleSave, handleDelete, handleSettingsSave, handleRestore, handleImport,
+  viewMode, editorOpen, editorMode, editorEntry, shiftOpen, shiftPresetIds,
+  chooseCreate, openEdit, handleSave, handleDelete,
   dayClassIds, openShift, openShiftForItem, handleShift, openExtra, showOnMap, navigate, useSample
 } = useScheduleActions(schedule)
 
 const tabs = [
   { id: 'week', label: '课表' },
   { id: 'month', label: '月历' },
-  { id: 'list', label: '清单' }
+  { id: 'list', label: '清单' },
+  { id: 'archive', label: '归档' }
 ]
 const dismissedReminder = ref('')
 const reminderKey = computed(() =>

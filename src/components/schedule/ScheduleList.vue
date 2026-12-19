@@ -5,12 +5,6 @@
       <view class="list-toolbar__actions">
         <button
           class="list-toolbar__btn"
-          @tap="$emit('import')"
-        >
-          导入
-        </button>
-        <button
-          class="list-toolbar__btn"
           @tap="$emit('sample')"
         >
           填入示例
@@ -87,7 +81,7 @@ import { WEEKDAY_SHORT as weekdayShort, periodWindow } from '@/utils/xmuSchedule
 import { kindMeta, weekdayLabel, weeksToText } from '@/utils/schedule'
 
 const props = defineProps({ entries: Array, conflicts: Array, settings: Object })
-defineEmits(['import', 'sample', 'add', 'edit'])
+defineEmits(['sample', 'add', 'edit'])
 
 const sortedEntries = computed(() => {
   const order = { class: 0, exam: 1, event: 2 }

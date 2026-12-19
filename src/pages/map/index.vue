@@ -24,7 +24,6 @@
         :overlay-pins="pinAction || bubbleClosing ? [] : calendar.schedulePins"
         :selected-overlay-id="calendar.activeScheduleId"
         @select="selection.onPlacePinTap"
-        @longpress="recordAtPlace"
         @select-cell="selectCell"
         @select-overlay="calendar.openSchedulePin"
         @tap-blank="selection.onBlankTap"
@@ -294,7 +293,7 @@ const {
   pinAction, choices, routeTarget, route, expanded, activeBills,
   places, gps, calendar, bills, selection,
   openSearch, toggleOverlay, switchCampus, setCategory, copyShuttleLink, onMarkerTap, choose,
-  toggleBills, closeBills, selectCell, recordAtPlace, showPlaceBills, saveQuickLedger, openLedgerDetail
+  toggleBills, closeBills, selectCell, showPlaceBills, saveQuickLedger, openLedgerDetail
 } = useCampusMap()
 
 watch(

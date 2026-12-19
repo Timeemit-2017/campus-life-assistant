@@ -29,6 +29,9 @@
   &:focus-within { border-color: $brand-color; }
 }
 .campus-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: $brand-deep;
   min-height: 42px;
   font-size: 14px;
@@ -71,6 +74,10 @@
 .filter-chip {
   height: 38px;
   padding: 8px 11px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: $color-bg-card;
   border: 1px solid $color-border;
   border-radius: 20px;
@@ -79,6 +86,10 @@
   font-weight: 550;
   white-space: nowrap;
   flex-shrink: 0;
+}
+/* “更多”在横向滚动区外，补上与 .filter-row 相同的上下留白以对齐整行 */
+.quick-filters > .filter-chip {
+  margin: 5px 0;
 }
 .filter-chip.is-active {
   background: $brand-color;
@@ -123,7 +134,7 @@
   font-size: 14px;
 }
 @media (hover: hover) {
-  .filter-chip:not(.is-active):hover,
+  .filter-chip:hover,
   .match-row:hover, .more-filters button:hover, .campus-option:hover {
     background: $brand-color-light;
     color: $brand-deep;

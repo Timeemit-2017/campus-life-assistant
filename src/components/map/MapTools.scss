@@ -1,7 +1,7 @@
 .map-tools {
   position: absolute;
   right: 12px;
-  top: 155px;
+  top: calc(155px + var(--status-bar-height, 0px));
   z-index: 12;
   display: flex;
   flex-direction: column;
@@ -11,7 +11,11 @@
 .tool-button {
   width: 44px;
   min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-direction: column;
+  box-sizing: border-box;
   border-radius: 12px;
   background: $color-bg-card;
   box-shadow: 0 3px 16px rgba(42, 60, 78, 0.14);
@@ -139,7 +143,7 @@
 }
 @media (max-width: 899px) {
   .map-tools {
-    top: 128px;
+    top: calc(128px + var(--status-bar-height, 0px));
   }
   .locate-button {
     order: -1;
@@ -152,7 +156,7 @@
     max-height: calc(100% - 184px);
   }
   .map-tools {
-    top: 137px;
+    top: calc(137px + var(--status-bar-height, 0px));
     gap: 6px;
   }
   .overview-button {

@@ -1,31 +1,17 @@
 <template>
-  <view
-    class="settings-mask"
-    @tap.self="$emit('close')"
-  >
-    <view class="settings-sheet">
-      <view class="settings-head">
-        <text class="settings-head__title">日程与账号设置</text>
-        <button
-          class="plain-button settings-head__close"
-          aria-label="关闭设置"
-          @tap="$emit('close')"
-        >
-          ×
-        </button>
-      </view>
-
-      <view class="tabs">
-        <button
-          v-for="(label, key) in tabs"
-          :key="key"
-          :class="{ 'is-active': tab === key }"
-          @tap="tab = key"
-        >
-          {{ label }}
-        </button>
-      </view>
-      <scroll-view v-show="tab === 'term'" class="settings-body" scroll-y>
+  <view class="schedule-settings">
+    <view class="tabs">
+      <button
+        v-for="(label, key) in tabs"
+        :key="key"
+        :class="{ 'is-active': tab === key }"
+        @tap="tab = key"
+      >
+        {{ label }}
+      </button>
+    </view>
+    <view class="settings-body">
+      <view v-show="tab === 'term'">
         <view class="settings-block">
           <text class="settings-block__title">开学第一周</text>
           <view class="term-mode">
@@ -134,34 +120,28 @@
           </button>
           <!-- #endif -->
         </view>
-
-      </scroll-view>
-      <scroll-view v-show="tab === 'reminder'" class="settings-body" scroll-y>
+      </view>
+      <view v-show="tab === 'reminder'">
         <ReminderSettings
           :minutes="draft.reminderMinutes"
           :quiet="draft.quietHours"
           @change-minutes="(key, value) => draft.reminderMinutes[key] = value"
           @change-quiet="(key, value) => draft.quietHours[key] = value"
         />
-      </scroll-view>
-      <scroll-view v-show="tab === 'account'" class="settings-body" scroll-y>
-        <AccountSettings :settings="settings" :entries="entries" @restore="emit('restore', $event)" />
-      </scroll-view>
-
-      <view class="settings-foot">
-        <button
-          class="settings-btn"
-          @tap="$emit('close')"
-        >
-          取消
-        </button>
-        <button
-          class="settings-btn is-primary"
-          @tap="save"
-        >
-          保存设置
-        </button>
       </view>
+      <view v-show="tab === 'account'">
+        <AccountSettings :settings="settings" :entries="entries" @restore="emit('restore', $event)" />
+      </view>
+    </view>
+
+    <view class="settings-foot">
+      <text class="settings-hint">修改后点击保存生效</text>
+      <button
+        class="settings-btn is-primary"
+        @tap="save"
+      >
+        保存日程设置
+      </button>
     </view>
   </view>
 </template>
@@ -184,7 +164,7 @@ const props = defineProps({
   settings: { type: Object, default: () => createDefaultSettings() },
   entries: { type: Array, default: () => [] }
 })
-const emit = defineEmits(['save', 'close', 'restore'])
+const emit = defineEmits(['save', 'restore'])
 
 const tabs = { term: '学期与节次', reminder: '提醒', account: '账号与数据' }
 const tab = ref('term')

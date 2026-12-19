@@ -1,16 +1,16 @@
 <template>
   <view class="timeline">
     <view class="summary">
-      <MapButton :icon="expanded ? 'chevron' : 'calendar'" :size="16" @activate="$emit('toggle')">
+      <MapButton class="summary-item" :icon="expanded ? 'chevron' : 'calendar'" :size="16" @activate="$emit('toggle')">
         {{ date.slice(5).replace('-', '/') }} · 周{{ weekdays[dates.indexOf(date)] }}
         {{ period ? '第' + period + '节' : '全天' }}
       </MapButton>
-      <picker mode="selector" :range="labels" :value="kinds.indexOf(kind)" @change="$emit('kind', kinds[$event.detail.value])">
+      <picker class="summary-item" mode="selector" :range="labels" :value="kinds.indexOf(kind)" @change="$emit('kind', kinds[$event.detail.value])">
         <view class="kind">{{ labels[kinds.indexOf(kind)] }} ▾</view>
       </picker>
-      <MapButton v-if="expanded" label="上周" icon="back" :size="16" @activate="$emit('week', -1)" />
-      <MapButton v-if="expanded" @activate="$emit('today')">今天</MapButton>
-      <MapButton v-if="expanded" label="下周" class="next" icon="back" :size="16" @activate="$emit('week', 1)" />
+      <MapButton v-if="expanded" class="summary-item" label="上周" icon="back" :size="16" @activate="$emit('week', -1)" />
+      <MapButton v-if="expanded" class="summary-item" @activate="$emit('today')">今天</MapButton>
+      <MapButton v-if="expanded" label="下周" class="next summary-item" icon="back" :size="16" @activate="$emit('week', 1)" />
     </view>
     <template v-if="expanded">
       <view class="days">
@@ -58,9 +58,10 @@ const labels = ['全部', '课程', '考试', '活动']
   font-size: 12px;
   box-sizing: border-box;
   box-shadow: 0 4px 18px rgba(27, 63, 104, .18);
+  pointer-events: auto;
 }
 .summary, .days { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.summary > * { min-height: 32px; display: flex; align-items: center; padding: 0 4px; }
+.summary > .summary-item { min-height: 32px; display: flex; align-items: center; padding: 0 4px; }
 .next { transform: rotate(180deg); }
 .kind { color: $brand-deep; }
 .days { border-top: 1px solid $color-border; padding: 4px 0; }

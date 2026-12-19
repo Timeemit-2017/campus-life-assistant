@@ -1,6 +1,7 @@
 import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 
+const MIN_SCALE = 0.35
 const MAX_SCALE = 12
 
 export function useAtlasViewport(props, emit) {
@@ -32,12 +33,16 @@ export function useAtlasViewport(props, emit) {
     const scaledWidth = baseWidth.value * value
     const scaledHeight = baseHeight.value * value
     return {
-      x: Math.max(width.value - scaledWidth, Math.min(0, x)),
-      y: Math.max(height.value - scaledHeight, Math.min(0, y))
+      x: scaledWidth <= width.value
+        ? (width.value - scaledWidth) / 2
+        : Math.max(width.value - scaledWidth, Math.min(0, x)),
+      y: scaledHeight <= height.value
+        ? (height.value - scaledHeight) / 2
+        : Math.max(height.value - scaledHeight, Math.min(0, y))
     }
   }
   function zoom(factor, x = focusCenter.value.x, y = focusCenter.value.y) {
-    const nextScale = Math.max(1, Math.min(MAX_SCALE, scale.value * factor))
+    const nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale.value * factor))
     const ratio = nextScale / scale.value
     offset.value = boundOffset(
       x - (x - offset.value.x) * ratio,
@@ -118,6 +123,8 @@ export function useAtlasViewport(props, emit) {
   let drag = null
   let moved = false
   let pinch = null
+  let multiTouchSequence = false
+  let blockLongPressUntil = 0
   let viewportBox = { left: 0, top: 0 }
   let viewportElement = null
   function refreshBox(e) {
@@ -150,22 +157,32 @@ export function useAtlasViewport(props, emit) {
     }
     offset.value = boundOffset(drag.ox + dx, drag.oy + dy)
   }
+  function blockLongPress(duration = 800) {
+    blockLongPressUntil = Date.now() + duration
+  }
   function touchStart(e) {
     refreshBox(e)
     moved = false
-    if (e.touches.length === 2) {
+    if (e.touches.length >= 2) {
+      // 双指一开始就视为手势，避免缩放过程中误触发 pin 的长按记账或点击。
+      multiTouchSequence = true
+      blockLongPress()
+      moved = true
       drag = null
       pinch = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       )
     } else if (e.touches.length) {
+      if (multiTouchSequence) moved = true
       const touch = e.touches[0]
       drag = { x: touch.clientX, y: touch.clientY, ox: offset.value.x, oy: offset.value.y }
     }
   }
   function touchMove(e) {
-    if (e.touches.length === 2 && pinch) {
+    if (e.touches.length >= 2 && pinch) {
+      multiTouchSequence = true
+      blockLongPress()
       const [first, second] = e.touches
       const distance = Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)
       emit('interact')
@@ -215,27 +232,34 @@ export function useAtlasViewport(props, emit) {
   }
   // 标记会阻止 tap 冒泡。不要在 mouseup/touchend 时提前弹出空白选点。
   function tapBlank(e) {
-    if (moved) return
+    if (moved || pinch || multiTouchSequence || Date.now() < blockLongPressUntil) return
     const point = blankTapPayload(e)
     if (point) emit('tap-blank', point)
   }
   function longPressBlank(e) {
-    if (moved) return
+    if (moved || pinch || multiTouchSequence || Date.now() < blockLongPressUntil) return
     const point = blankTapPayload(e)
     if (point) emit('nearby', point)
     moved = true
   }
-  function endDrag() {
+  function endDrag(e) {
     drag = null
     pinch = null
+    const remaining = e?.touches?.length ?? 0
+    // 多指手势结束后继续屏蔽一小段时间，防止抬指时残留的 tap/longpress 落到图钉上。
+    if (multiTouchSequence) {
+      blockLongPress()
+      if (remaining === 0) multiTouchSequence = false
+    }
   }
   // 拖动或长按后，所有图层都应忽略紧随其后的点击。
   function handleTap(event, item) {
-    if (!moved) emit(event, item, anchorForPoint(item))
-    moved = false
+    if (moved || pinch || multiTouchSequence || Date.now() < blockLongPressUntil) return
+    emit(event, item, anchorForPoint(item))
   }
   function longPressPin(pin) {
-    if (!moved) emit('longpress', pin)
+    if (moved || pinch || multiTouchSequence || Date.now() < blockLongPressUntil) return
+    emit('longpress', pin)
     moved = true
   }
   function onWheel(e) {

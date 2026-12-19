@@ -5,14 +5,13 @@ import { findPlaceById } from '@/utils/xmuMapData'
 
 export function useScheduleActions(schedule) {
   const {
-    settings, dayOccurrences, shifts, findEntry, selectDate, upsert, addShift, remove, updateSettings,
-    fillSample, restoreBackup, importEntries
+    settings, dayOccurrences, shifts, findEntry, selectDate, upsert, addShift, remove,
+    fillSample, importEntries
   } = schedule
   const viewMode = ref('week')
   const editorOpen = ref(false)
   const editorMode = ref('create')
   const editorEntry = ref(null)
-  const settingsOpen = ref(false)
   const importOpen = ref(false)
   const shiftOpen = ref(false)
   const shiftPresetIds = ref([])
@@ -94,22 +93,9 @@ export function useScheduleActions(schedule) {
     uni.showToast({ title: '已删除', icon: 'success' })
   }
 
-  function handleSettingsSave(patch) {
-    if (!updateSettings(patch)) return
-    settingsOpen.value = false
-    uni.showToast({ title: '设置已保存', icon: 'success' })
-  }
-
   function useSample() {
     if (fillSample()) uni.showToast({ title: '已填入示例课表', icon: 'success' })
     viewMode.value = 'week'
-  }
-
-  function handleRestore(payload) {
-    if (!restoreBackup(payload)) return
-    settingsOpen.value = false
-    viewMode.value = 'week'
-    uni.showToast({ title: '已从云端恢复', icon: 'success' })
   }
 
   function handleImport({ entries: imported, mode, target = 'class', meta = null }) {
@@ -159,8 +145,8 @@ export function useScheduleActions(schedule) {
   }
 
   return {
-    viewMode, editorOpen, editorMode, editorEntry, settingsOpen, importOpen, shiftOpen, shiftPresetIds,
-    chooseCreate, openEdit, handleSave, handleDelete, handleSettingsSave, handleRestore, handleImport,
+    viewMode, editorOpen, editorMode, editorEntry, importOpen, shiftOpen, shiftPresetIds,
+    chooseCreate, openEdit, handleSave, handleDelete, handleImport,
     dayClassIds, openShift, openShiftForItem, handleShift, openExtra, showOnMap, navigate, useSample
   }
 }

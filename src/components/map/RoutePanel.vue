@@ -9,7 +9,7 @@
         v-model="keyword" class="origin" placeholder="搜索起点" maxlength="40"
         @input="origin = null"
       />
-      <MapButton icon="target" :size="16" @activate="locate">我的位置</MapButton>
+      <MapButton class="route-btn" icon="target" :size="16" @activate="locate">我的位置</MapButton>
     </view>
     <view v-if="!origin" class="origins">
       <button v-for="place in candidates" :key="place.id" @tap="select(place)">{{ place.name }}</button>
@@ -18,7 +18,7 @@
     <view class="row">
       <button :class="{ active: mode === 'walk' }" @tap="mode = 'walk'">步行</button>
       <button :class="{ active: mode === 'bike' }" @tap="mode = 'bike'">骑行</button>
-      <MapButton icon="route" :size="16" @activate="navigate">外部导航</MapButton>
+      <MapButton class="route-btn" icon="route" :size="16" @activate="navigate">外部导航</MapButton>
     </view>
     <text v-if="route" class="estimate">约 {{ route.meters }} 米 · {{ route.minutes }} 分钟</text>
     <text v-if="route">{{ route.online ? '高德路线' : '校园路网估算' }}，虚线为接驳段{{ mode === 'bike' ? '，请遵守限骑标识' : '' }}</text>
@@ -110,6 +110,12 @@ watch([origin, mode], async ([start, travel]) => {
   overflow-y: auto;
 }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.route-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+}
 .heading, .estimate { display: block; font-size: 16px; font-weight: 700; color: $brand-deep; }
 .origin { background: $color-bg-soft; border-radius: 8px; padding: 8px; min-width: 0; flex: 1; }
 .origins { max-height: 115px; margin-bottom: 8px; overflow-y: auto; }

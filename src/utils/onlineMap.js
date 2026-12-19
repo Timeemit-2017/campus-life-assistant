@@ -7,7 +7,7 @@ async function query(data) {
   if (!onlineMapEnabled || typeof uniCloud === 'undefined') throw new Error('在线地图未配置')
   const account = loadAccount()
   if (account?.provider === 'wechat') data.code = await wechatLoginCode()
-  else if (account?.provider !== 'phone') throw new Error('请先在日程设置中登录')
+  else if (account?.provider !== 'phone') throw new Error('请先在设置中登录')
   let response
   try {
     response = await uniCloud.callFunction({ name: 'campus-map', data })

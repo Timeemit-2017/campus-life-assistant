@@ -24,6 +24,7 @@ import {
   makeId,
   normalizeShift,
   occurrencesOn,
+  partitionScheduleEntries,
   reminderFor,
   saveScheduleEntries,
   saveScheduleSettings,
@@ -85,6 +86,11 @@ export function useSchedule() {
   )
   const reminder = computed(() => reminderFor(nextItem.value, settings.value, now.value))
   const conflicts = computed(() => findConflicts(entries.value))
+  const partitionedEntries = computed(() =>
+    partitionScheduleEntries(entries.value, settings.value, now.value)
+  )
+  const activeEntries = computed(() => partitionedEntries.value.active)
+  const archivedEntries = computed(() => partitionedEntries.value.archived)
 
   function reload() {
     settings.value = loadScheduleSettings()
@@ -271,6 +277,8 @@ export function useSchedule() {
     upcomingOccurrences,
     reminder,
     conflicts,
+    activeEntries,
+    archivedEntries,
     reload,
     upsert,
     remove,

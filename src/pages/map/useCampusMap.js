@@ -1,7 +1,7 @@
 import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { STORAGE_KEYS, setStorage } from '@/utils/storage'
-import { consumeTabShortcut, switchAppTab } from '@/utils/navigation'
+import { consumeTabShortcut } from '@/utils/navigation'
 import { CAMPUS_META } from '@/utils/xmuMapData'
 import { useMapSelection } from '@/composables/useMapSelection'
 import { useMapPosition } from '@/composables/useMapPosition'
@@ -218,10 +218,6 @@ export function useCampusMap() {
     expanded.value = true
   }
 
-  function recordAtPlace(place) {
-    switchAppTab('ledger', { action: 'record', placeId: place.id })
-  }
-
   function showPlaceBills() {
     const ids = activeBills.value.map((item) => item.id)
     closePinAction()
@@ -254,6 +250,6 @@ export function useCampusMap() {
     bills: reactive(bills),
     selection: reactive(selection),
     openSearch, toggleOverlay, switchCampus, setCategory, copyShuttleLink, onMarkerTap, choose,
-    toggleBills, closeBills, selectCell, recordAtPlace, showPlaceBills, saveQuickLedger, openLedgerDetail
+    toggleBills, closeBills, selectCell, showPlaceBills, saveQuickLedger, openLedgerDetail
   }
 }

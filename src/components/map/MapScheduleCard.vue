@@ -2,7 +2,7 @@
   <view
     ref="cardRef"
     class="schedule-card"
-    :class="['is-' + item.kind, { 'is-collapsed': collapsed }]"
+    :class="['is-' + item.kind, { 'is-collapsed': collapsed, 'is-expanded': !collapsed }]"
     :role="collapsed ? 'button' : undefined"
     :aria-label="collapsed ? '展开日程：' + item.title : undefined"
   >
@@ -163,6 +163,7 @@ onUpdated(() => {
   pointer-events: auto;
   width: 100%;
   min-height: var(--schedule-card-height, 112px);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   padding: 12px 14px;

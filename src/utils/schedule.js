@@ -18,6 +18,7 @@ import {
   parseDateKey,
   periodRangeLabel,
   periodWindow,
+  startOfWeek,
   timeToMinutes,
   weekNumberFor
 } from './xmuSchedule.js'
@@ -197,6 +198,85 @@ export function occurrencesOn(key, entries = [], settings, shifts = []) {
 
 export function isCompleted(item) {
   return Boolean(item.completed || item.completedDates?.includes(item.date))
+}
+
+function classOccurrenceDates(entry, settings) {
+  const weeks = Array.isArray(entry.weeks) ? entry.weeks.filter(Number.isFinite) : []
+  const weekday = Number(entry.weekday)
+  if (!weeks.length || !isValidDateKey(settings?.termStart)) return []
+  if (!(weekday >= 1 && weekday <= 7)) return []
+  const start = startOfWeek(settings.termStart)
+  return [...new Set(weeks)]
+    .sort((a, b) => a - b)
+    .map((week) => addDays(start, (week - 1) * 7 + (weekday - 1)))
+}
+
+function entryEndMs(entry) {
+  if (!isValidDateKey(entry.date)) return null
+  const date = parseDateKey(entry.date)
+  if (!date) return null
+  const endMinutes = entry.kind === 'event' && entry.allDay ? 1440 : timeToMinutes(entry.endTime)
+  if (endMinutes === null) return null
+  return date.getTime() + endMinutes * 60000
+}
+
+/**
+ * 判断日程是否应归档：手动归档、已完成或已过期。
+ * 返回归档原因，供清单过滤和已归档界面展示。
+ */
+export function entryArchiveInfo(entry, settings, now = new Date()) {
+  if (!entry) return { archived: false, reason: '', label: '' }
+  if (entry.archived === true) return { archived: true, reason: 'manual', label: '已归档' }
+
+  const nowMs = now instanceof Date ? now.getTime() : Number(now)
+  const completedDates = new Set(entry.completedDates || [])
+
+  if (entry.kind === 'class') {
+    const dates = classOccurrenceDates(entry, settings)
+    if (dates.length && dates.every((date) => completedDates.has(date))) {
+      return { archived: true, reason: 'completed', label: '已完成' }
+    }
+    const lastDate = dates[dates.length - 1]
+    const window = periodWindow(entry.startPeriod, entry.endPeriod, settings)
+    const lastDateValue = lastDate ? parseDateKey(lastDate) : null
+    if (lastDateValue && window && Number.isFinite(nowMs)) {
+      const endMs = lastDateValue.getTime() + window.endMinutes * 60000
+      if (endMs <= nowMs) return { archived: true, reason: 'expired', label: '已过期' }
+    }
+    return { archived: false, reason: '', label: '' }
+  }
+
+  if (entry.kind === 'exam' || entry.kind === 'event') {
+    // 每周重复活动会持续产生未来日程，除非手动归档，否则不算过期。
+    if (entry.kind === 'event' && entry.repeatWeekly) {
+      return { archived: false, reason: '', label: '' }
+    }
+    if (entry.completed === true || completedDates.has(entry.date)) {
+      return { archived: true, reason: 'completed', label: '已完成' }
+    }
+    const endMs = entryEndMs(entry)
+    if (endMs !== null && Number.isFinite(nowMs) && endMs <= nowMs) {
+      return { archived: true, reason: 'expired', label: '已过期' }
+    }
+  }
+
+  return { archived: false, reason: '', label: '' }
+}
+
+/** 把日程拆分为清单中的进行中条目与已归档条目。 */
+export function partitionScheduleEntries(entries = [], settings, now = new Date()) {
+  const active = []
+  const archived = []
+  for (const entry of entries) {
+    if (!entry) continue
+    const info = entryArchiveInfo(entry, settings, now)
+    if (info.archived) {
+      archived.push({ ...entry, archiveReason: info.reason, archiveLabel: info.label })
+    } else {
+      active.push(entry)
+    }
+  }
+  return { active, archived }
 }
 
 /** 学期课表：忽略周次过滤，展示该日期的全部课程。 */

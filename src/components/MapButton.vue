@@ -1,7 +1,7 @@
 <template>
   <button
     class="plain-button map-button"
-    :class="{ 'is-active': active }"
+    :class="{ 'is-active': active, 'is-vertical': vertical }"
     :aria-label="label"
     :title="label"
     :aria-pressed="toggle ? active : undefined"
@@ -24,6 +24,7 @@ defineProps({
   icon: String,
   active: Boolean,
   toggle: Boolean,
+  vertical: Boolean,
   disabled: Boolean,
   size: { type: Number, default: 21 },
   color: { type: String, default: '#48606d' }
@@ -36,7 +37,12 @@ defineEmits(['activate'])
   align-items: center;
   justify-content: center;
   gap: 7px;
+  line-height: 1.2;
   box-sizing: border-box;
+}
+.map-button.is-vertical {
+  flex-direction: column;
+  gap: 2px;
 }
 .map-button[disabled] {
   opacity: 0.5;

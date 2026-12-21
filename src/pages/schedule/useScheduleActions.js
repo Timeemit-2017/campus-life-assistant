@@ -1,11 +1,12 @@
 import { computed, ref } from 'vue'
 import { createEntry, isShiftSource } from '@/utils/schedule'
 import { showScheduleOnMap, switchAppTab } from '@/utils/navigation'
+import { isoWeekday, weekNumberFor } from '@/utils/xmuSchedule'
 import { findPlaceById } from '@/utils/xmuMapData'
 
 export function useScheduleActions(schedule) {
   const {
-    settings, dayOccurrences, shifts, findEntry, selectDate, upsert, addShift, remove,
+    settings, selectedDate, dayOccurrences, shifts, findEntry, selectDate, upsert, addShift, remove,
     fillSample, importEntries
   } = schedule
   const viewMode = ref('week')
@@ -16,8 +17,22 @@ export function useScheduleActions(schedule) {
   const shiftOpen = ref(false)
   const shiftPresetIds = ref([])
 
+  function defaultWeeksForDate(date) {
+    const week = weekNumberFor(date, settings.value.termStart)
+    const end = Math.min(30, Math.max(16, week > 0 ? week : 16))
+    return Array.from({ length: end }, (_, index) => index + 1)
+  }
+
+  function createDefaultEntry(kind = 'class') {
+    const date = selectedDate.value
+    if (kind === 'class') {
+      return createEntry(kind, { weekday: isoWeekday(date), weeks: defaultWeeksForDate(date) }, new Date())
+    }
+    return createEntry(kind, { date }, new Date())
+  }
+
   function openCreate(kind = 'class') {
-    editorEntry.value = createEntry(kind, {}, new Date())
+    editorEntry.value = createDefaultEntry(kind)
     editorMode.value = 'create'
     editorOpen.value = true
   }

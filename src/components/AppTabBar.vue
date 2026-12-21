@@ -22,6 +22,7 @@
         v-for="item in tabs"
         :key="item.key"
         class="plain-button app-nav__item"
+        tabindex="0"
         :class="{ 'is-active': current === item.key }"
         :aria-current="current === item.key ? 'page' : undefined"
         @tap="switchPage(item)"

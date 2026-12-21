@@ -1,6 +1,7 @@
 <template>
   <button
     class="plain-button map-button"
+    tabindex="0"
     :class="{ 'is-disabled': disabled, 'is-active': active, 'is-vertical': vertical }"
     :aria-label="label"
     :title="label"

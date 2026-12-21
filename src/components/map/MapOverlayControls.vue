@@ -27,6 +27,7 @@
           aria-label="搜索校园地点"
           confirm-type="search"
           @focus="$emit('focus-search')"
+          @keydown="onSearchKeydown"
           @confirm="selectFirstResult"
         />
         <MapButton
@@ -125,9 +126,10 @@
         </view>
         <scroll-view v-if="results.length" class="match-scroll" scroll-y>
           <MapButton
-            v-for="place in results.slice(0, resultLimit)"
+            v-for="(place, index) in results.slice(0, resultLimit)"
             :key="place.id"
             class="match-row"
+            :class="{ 'is-keyboard-active': index === activeResultIndex }"
             :icon="icons[place.cat]"
             :color="colors[place.cat]"
             :size="18"
@@ -256,15 +258,38 @@ let searchPlaceholder = '搜楼栋、食堂、宿舍'
 searchPlaceholder = '搜索地点'
 // #endif
 const resultLimit = ref(20)
+const activeResultIndex = ref(0)
 
 watch(() => props.results, () => {
   resultLimit.value = 20
+  activeResultIndex.value = 0
 })
 
 function selectFirstResult() {
   if (!props.keyword && props.category === '全部') return
-  const [first] = props.results
-  if (first) emit('select-place', first)
+  const place = props.results[activeResultIndex.value] || props.results[0]
+  if (place) emit('select-place', place)
+}
+
+function onSearchKeydown(event) {
+  const key = event.key
+  if (key === 'Escape') {
+    event.preventDefault()
+    emit('update:keyword', '')
+    emit('close-overlay')
+    return
+  }
+  if (!props.results.length) return
+  if (key === 'ArrowDown') {
+    event.preventDefault()
+    activeResultIndex.value = Math.min(props.results.length - 1, activeResultIndex.value + 1)
+  } else if (key === 'ArrowUp') {
+    event.preventDefault()
+    activeResultIndex.value = Math.max(0, activeResultIndex.value - 1)
+  } else if (key === 'Enter') {
+    event.preventDefault()
+    selectFirstResult()
+  }
 }
 
 const searchModel = computed({

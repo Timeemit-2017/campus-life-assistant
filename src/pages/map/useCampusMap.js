@@ -168,13 +168,19 @@ export function useCampusMap() {
   onHide(leaveMap)
   onUnmounted(leaveMap)
 
-  function applyCampus(key) {
+  function applyCampus(key, preserveQuery = false) {
     closeRoute()
     choices.value = []
+    const savedKeyword = keyword.value
+    const savedCategory = category.value
     campus.value = key
     Object.assign(mapCenter, CAMPUS_META[key])
     clearFilters()
     clearSelection()
+    if (preserveQuery) {
+      keyword.value = savedKeyword
+      category.value = savedCategory
+    }
     following.value = false
     activeScheduleId.value = ''
   }
@@ -183,7 +189,7 @@ export function useCampusMap() {
     if (key === campus.value) return
     if (!setStorage(STORAGE_KEYS.MAP_CAMPUS, key))
       return uni.showToast({ title: '校区保存失败，请重试', icon: 'none' })
-    applyCampus(key)
+    applyCampus(key, true)
   }
   function setCategory(cat) {
     closeRoute()

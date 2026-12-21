@@ -260,6 +260,7 @@
         :settings="calendar.scheduleSettings"
         :entries="calendar.scheduleEntries"
         mode="create"
+        :default-date="calendar.selectedDate"
         @save="calendar.handleScheduleSave"
         @close="calendar.editorOpen = false"
         @delete="calendar.editorOpen = false"

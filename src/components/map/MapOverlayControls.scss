@@ -123,6 +123,11 @@
 .match-scroll { max-height: min(32vh, 280px, calc(100vh - var(--map-inset, var(--header-inset, 0px)) - 270px)); }
 .match-row {
   width: 100%;
+  &.is-keyboard-active,
+  &.is-keyboard-active:hover {
+    background: -color-light;
+    color: -deep;
+  }
   min-height: 44px;
   padding: 8px;
   border-radius: 8px;

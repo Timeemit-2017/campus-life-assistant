@@ -108,9 +108,19 @@ export function useLedger(findPlaceById) {
     form.category = getBillCategories(type)[0]
   }
 
+  function dateInMonth(month, baseDate) {
+    const today = getTodayStr()
+    if (month === today.slice(0, 7)) return today
+    const [year, monthNumber] = month.split('-').map(Number)
+    const maxDay = new Date(year, monthNumber, 0).getDate()
+    const day = isValidDate(baseDate) ? Math.min(Number(baseDate.slice(8, 10)), maxDay) : 1
+    return `${month}-${String(day).padStart(2, '0')}`
+  }
+
   function shiftMonth(delta) {
     if (categoryFilter.value === '其余分类') categoryFilter.value = ''
     currentMonth.value = getMonthStr(delta, currentMonth.value)
+    if (!editingId.value) form.date = dateInMonth(currentMonth.value, form.date)
     clearDateRange()
     clearMapFilter()
   }

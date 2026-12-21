@@ -123,6 +123,7 @@
       :settings="settings"
       :entries="entries"
       :mode="editorMode"
+      :default-date="selectedDate"
       @save="handleSave"
       @close="editorOpen = false"
       @delete="handleDelete"

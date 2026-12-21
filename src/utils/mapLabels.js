@@ -66,6 +66,7 @@ export function layoutMapLabels(points, {
       locationLabelLayout(location, { width, insets })
     )
   }
+  const compact = width <= 480
   const ordered = points.map(point => ({ point, level: rank(point, selectedId) }))
     .sort((a, b) => a.level - b.level)
   const pins = []
@@ -78,7 +79,7 @@ export function layoutMapLabels(points, {
       x: point.screenX - radius, y: point.screenY - radius, w: radius * 2, h: radius * 2
     }
     if (!selected && !inside(mark, frame)) continue
-    if (!selected && occupied.some(box => overlaps(mark, box, detail ? 5 : 12))) continue
+    if (!selected && occupied.some(box => overlaps(mark, box, detail ? 5 : compact ? 18 : 12))) continue
     const eligible = selected || (showLabels && (prominent || detail || level === 5))
     const label = eligible && area.w > 0 && area.h >= 24
       ? placeLabel(point, area, occupied, selected ? 19 : radius + 2, selected)

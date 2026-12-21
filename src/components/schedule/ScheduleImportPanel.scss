@@ -5,12 +5,18 @@
   position: fixed;
   inset: 0;
   z-index: 220;
-  background: rgba(31, 43, 54, 0.42);
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
+.import-mask__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 43, 54, 0.42);
+}
 .import-sheet {
+  position: relative;
+  z-index: 1;
   @include enter-panel(import-enter, 24px);
   width: 100%;
   height: 92vh;

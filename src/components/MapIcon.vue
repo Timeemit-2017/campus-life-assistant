@@ -1,6 +1,7 @@
 <template>
   <image
     :src="uri"
+    class="map-icon"
     :class="{ 'map-icon-adaptive': color !== '#fff' && color !== '#ffffff' }"
     mode="aspectFit"
     :style="{ width: size + 'px', height: size + 'px' }"
@@ -53,6 +54,13 @@ const uri = computed(
     )
 )
 </script>
+
+<style scoped>
+.map-icon {
+  display: block;
+  flex-shrink: 0;
+}
+</style>
 <style scoped>
 .theme-dark .map-icon-adaptive {
   filter: brightness(1.8) saturate(.75);

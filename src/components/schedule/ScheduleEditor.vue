@@ -121,6 +121,15 @@
           <view class="field-grid">
             <view class="field">
               <text class="field__label">日期</text>
+              <!-- #ifdef H5 -->
+              <button
+                class="plain-button field__picker"
+                @tap="pickDateH5"
+              >
+                {{ draft.date }} ▾
+              </button>
+              <!-- #endif -->
+              <!-- #ifndef H5 -->
               <picker
                 mode="date"
                 :value="draft.date"
@@ -128,6 +137,7 @@
               >
                 <view class="field__picker">{{ draft.date }} ▾</view>
               </picker>
+              <!-- #endif -->
             </view>
             <view
               v-if="draft.kind === 'event'"
@@ -295,7 +305,8 @@ const props = defineProps({
   entry: { type: Object, required: true },
   settings: { type: Object, required: true },
   entries: { type: Array, default: () => [] },
-  mode: { type: String, default: 'create' }
+  mode: { type: String, default: 'create' },
+  defaultDate: { type: String, default: '' }
 })
 const emit = defineEmits(['save', 'close', 'delete'])
 

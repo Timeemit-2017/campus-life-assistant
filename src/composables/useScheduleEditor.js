@@ -3,8 +3,12 @@ import {
   WEEKDAY_LABELS,
   WEEKDAY_SHORT,
   createDefaultSettings,
+  dateKey,
+  isValidDateKey,
+  isoWeekday,
   normalizePeriods,
-  periodRangeLabel
+  periodRangeLabel,
+  weekNumberFor
 } from '@/utils/xmuSchedule'
 import {
   EVENT_COLORS,
@@ -81,21 +85,34 @@ export function useScheduleEditor(props, emit) {
       : []
   )
 
+  function baseDate() {
+    return props.defaultDate && isValidDateKey(props.defaultDate)
+      ? props.defaultDate
+      : dateKey(new Date())
+  }
+  function defaultWeeksForDate(date) {
+    const week = weekNumberFor(date, props.settings?.termStart)
+    const end = Math.min(30, Math.max(16, week > 0 ? week : 16))
+    return Array.from({ length: end }, (_, index) => index + 1)
+  }
+
   function switchKind(kind) {
     if (props.mode === 'edit' || draft.kind === kind) return
     submitted.value = false
-    replaceDraft(
-      createEntry(
-        kind,
-        {
-          id: draft.id,
-          title: draft.title,
-          locationText: draft.locationText,
-          note: draft.note
-        },
-        new Date()
-      )
-    )
+    const date = isValidDateKey(draft.date) ? draft.date : baseDate()
+    const patch = {
+      id: draft.id,
+      title: draft.title,
+      locationText: draft.locationText,
+      note: draft.note
+    }
+    if (kind === 'class') {
+      patch.weekday = isoWeekday(date)
+      patch.weeks = defaultWeeksForDate(date)
+    } else {
+      patch.date = date
+    }
+    replaceDraft(createEntry(kind, patch, new Date()))
   }
   function applyWeeks() {
     draft.weeks = normalizeWeeks(weeksInput.value)
@@ -163,6 +180,31 @@ export function useScheduleEditor(props, emit) {
     })
   }
 
+  function pickDateH5() {
+    // #ifdef H5
+    if (typeof document === 'undefined') return
+    const input = document.createElement('input')
+    input.type = 'date'
+    input.value = isValidDateKey(draft.date) ? draft.date : baseDate()
+    input.style.position = 'fixed'
+    input.style.opacity = '0'
+    input.style.pointerEvents = 'none'
+    const cleanup = () => setTimeout(() => input.remove(), 300)
+    input.addEventListener('change', () => {
+      if (input.value) draft.date = input.value
+      cleanup()
+    })
+    input.addEventListener('blur', cleanup, { once: true })
+    document.body.appendChild(input)
+    try {
+      if (typeof input.showPicker === 'function') input.showPicker()
+      else input.click()
+    } catch {
+      input.click()
+    }
+    // #endif
+  }
+
   function toggleArchive() {
     emit('save', { ...normalizedDraft.value, archived: !draft.archived })
   }
@@ -171,6 +213,6 @@ export function useScheduleEditor(props, emit) {
     draft, weeksInput, submitted, errors, conflicts, kindOptions, weekdayLabels, weekdayShort,
     eventColors, periodOptions, startPeriodIndex, endPeriodIndex, weekdayIndex, periodSummary,
     switchKind, applyWeeks, onWeekdayChange, onStartPeriodChange, onEndPeriodChange,
-    toggleAllDay, save, confirmDelete, toggleArchive
+    toggleAllDay, save, confirmDelete, toggleArchive, pickDateH5
   }
 }

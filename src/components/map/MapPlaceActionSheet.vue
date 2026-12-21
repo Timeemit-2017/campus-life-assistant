@@ -124,10 +124,11 @@
         </view>
         <view class="pin-quick__chips">
           <button
-            v-for="cat in ledgerCategories"
+            v-for="(cat, index) in ledgerCategories"
             :key="ledgerForm.type + '-' + cat"
             class="plain-button pin-quick__chip"
             :class="{ 'is-active': ledgerForm.category === cat }"
+            :style="{ animationDelay: (140 + index * 25) + 'ms' }"
             @tap="ledgerForm.category = cat"
           >
             {{ cat }}

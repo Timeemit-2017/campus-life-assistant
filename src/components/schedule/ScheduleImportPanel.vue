@@ -1,8 +1,9 @@
 <template>
-  <view
-    class="import-mask"
-    @tap.self="$emit('close')"
-  >
+  <view class="import-mask">
+    <view
+      class="import-mask__backdrop"
+      @tap="$emit('close')"
+    />
     <view class="import-sheet" @tap.stop>
       <view class="import-head">
         <view>

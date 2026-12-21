@@ -3,8 +3,33 @@ import assert from 'node:assert/strict'
 import { runInNewContext } from 'node:vm'
 import { buildBookmark } from '../scripts/xmuBookmark.mjs'
 import { parseScheduleImport } from '../src/utils/scheduleImport.js'
+import { isBookmark } from '../src/utils/xmuBookmarkImport.js'
 
 const bookmark = await buildBookmark()
+
+test('手机直接粘贴的网址编码课表与微信中转的原文解析一致', () => {
+  const payload = JSON.stringify(['20261', [
+    ['课程（下）', 2, 3, 4, '111111111111111100000000000000', '教学楼（1号楼）C206', '甲', '001'],
+    ['C++ 100% %20', 5, 1, 4, '001111', null, '甲,乙', '002']
+  ]])
+  const raw = 'XMU1:' + payload
+  const expected = parseScheduleImport(raw)
+  assert.equal(expected.entries.length, 2)
+  assert.equal(expected.entries[1].title, 'C++ 100% %20')
+  for (const value of ['xmu1:' + encodeURI(payload), encodeURIComponent(raw), 'xMu1:' + payload]) {
+    assert.ok(isBookmark(value))
+    assert.deepEqual(parseScheduleImport('  ' + value + '\n'), expected)
+    assert.equal(parseScheduleImport(value, { mode: 'exam' }).entries.length, 0)
+  }
+})
+
+test('损坏的编码只提示重新复制，不当成普通表格导入', () => {
+  for (const value of ['xmu1:%5B%22%E5%A4', 'xmu1:%5b%ZZ', 'XMU1:%5B%2220261%22,']) {
+    const result = parseScheduleImport(value)
+    assert.equal(result.entries.length, 0)
+    assert.match(result.errors[0].message, /重新复制/)
+  }
+})
 async function run({ origin = 'https://jw.xmu.edu.cn', choice = '2', denied = false, page = '' } = {}) {
   const result = { urls: [], alerts: [] }
   const row = { KCMC: '物理', XQ: 2, KSJCDM: '3', JSJCDM: '4', ZCBH: '010101', JASMC: '教室A', XH: 'private-id' }

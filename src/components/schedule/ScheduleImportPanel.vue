@@ -242,7 +242,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import ScheduleEditor from './ScheduleEditor.vue'
-import { BOOKMARK_PREFIX } from '@/utils/xmuBookmarkImport'
+import { isBookmark } from '@/utils/xmuBookmarkImport'
 import { useScheduleFile } from '@/composables/useScheduleFile'
 import { WEEKDAY_SHORT, periodAtOrDefault, periodRangeLabel } from '@/utils/xmuSchedule'
 import { findConflicts, makeId, kindMeta, weeksToText } from '@/utils/schedule'
@@ -280,7 +280,7 @@ const isCalendarFile = computed(() => /\.ics$/i.test(fileName.value) && /BEGIN:V
 const mergeMode = ref('merge')
 const importMode = ref('class')
 const mobile = ref(true)
-const hasBookmark = computed(() => text.value.trim().startsWith(BOOKMARK_PREFIX) && !!parsed.value.meta)
+const hasBookmark = computed(() => isBookmark(text.value.trim()) && !!parsed.value.meta)
 
 function notify(title) {
   uni.showToast({ title, icon: 'none' })
@@ -298,7 +298,7 @@ function pasteBookmark() {
     success: ({ data }) => {
       if (importMode.value !== 'class' || busy.value) return
       const value = String(data || '').trim()
-      if (!value.startsWith(BOOKMARK_PREFIX)) {
+      if (!isBookmark(value)) {
         return notify(value.startsWith('javascript:') ? '请先在教务页面运行书签' : '未找到书签课表，请重新复制')
       }
       const result = parseScheduleImport(value)

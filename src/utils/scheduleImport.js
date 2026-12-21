@@ -1,5 +1,5 @@
 import { parseIcsImport } from './ics.js'
-import { BOOKMARK_PREFIX, parseBookmark } from './xmuBookmarkImport.js'
+import { isBookmark, parseBookmark } from './xmuBookmarkImport.js'
 import { parseCourseJson, parseCourseRows } from './scheduleCourseImport.js'
 import { parseExamJson, parseExamRows } from './scheduleExamImport.js'
 
@@ -43,7 +43,7 @@ export function parseScheduleImport(text, options = {}) {
   if (!source)
     return { entries: [], errors: [{ line: 0, message: '内容为空' }], stats: { rows: 0, courses: 0 } }
 
-  if (source.startsWith(BOOKMARK_PREFIX)) {
+  if (isBookmark(source)) {
     try {
       if (mode === 'class') return parseBookmark(source)
     } catch {}

@@ -1,9 +1,16 @@
 import { XMU_TERM_CALENDAR } from './xmuSchedule.js'
 
-export const BOOKMARK_PREFIX = 'XMU1:'
+const prefix = /^XMU1(?::|%3A)/i
+
+export function isBookmark(source) {
+  return prefix.test(source)
+}
 
 export function parseBookmark(source) {
-  const [semester, rows] = JSON.parse(source.slice(BOOKMARK_PREFIX.length))
+  // 部分手机把 XMU1: 当作网址，复制时会小写协议名并转义 JSON。
+  // 只解码转义的数组，避免改写原始课程名里的 %、+ 或 %20。
+  const payload = source.replace(prefix, '').trim()
+  const [semester, rows] = JSON.parse(/^%5B/i.test(payload) ? decodeURIComponent(payload) : payload)
   if (typeof semester !== 'string' || !/^\d{4}(?:-\d{4}-)?[123]$/.test(semester) ||
       !Array.isArray(rows) || !rows.length || rows.length > 3000) throw Error('课表格式异常')
   const code = semester.replace(/-\d{4}-/, '')

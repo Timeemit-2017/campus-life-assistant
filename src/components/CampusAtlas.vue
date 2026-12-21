@@ -80,7 +80,7 @@
               color="#fff"
             />
           </view>
-          <text
+          <view
             v-if="pin.label"
             class="atlas-label"
             :style="{
@@ -89,8 +89,8 @@
               width: pin.label.w + 'px'
             }"
           >
-            {{ pin.name }}
-          </text>
+            <text class="atlas-label__text">{{ pin.name }}</text>
+          </view>
         </button>
         <button
           v-for="pin in schedule"

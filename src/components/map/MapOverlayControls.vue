@@ -152,7 +152,6 @@
         class="more-filters"
       >
         <MapButton @activate="switchAppTab('index')">首页概览</MapButton>
-        <MapButton @activate="switchAppTab('resume')">简历投递</MapButton>
         <MapButton
           v-for="cat in extraCategories"
           :key="cat"
@@ -171,7 +170,7 @@
       class="modal-shade"
       @tap.self="$emit('close-overlay')"
     >
-      <view class="shuttle-card">
+      <view class="shuttle-card" @tap.stop>
         <view class="sheet-heading">
           <text>校车信息</text>
           <MapButton

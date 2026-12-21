@@ -125,7 +125,7 @@
         <view class="pin-quick__chips">
           <button
             v-for="cat in ledgerCategories"
-            :key="cat"
+            :key="ledgerForm.type + '-' + cat"
             class="plain-button pin-quick__chip"
             :class="{ 'is-active': ledgerForm.category === cat }"
             @tap="ledgerForm.category = cat"

@@ -34,12 +34,6 @@
           "style": {
             "navigationBarTitleText": "首页概览"
           }
-        },
-        {
-          "path": "resume/index",
-          "style": {
-            "navigationBarTitleText": "简历投递"
-          }
         }
       ]
     }

@@ -92,21 +92,28 @@
 }
 .atlas-label {
   position: absolute;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   height: 24px;
   max-width: 240px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   padding: 0 4px;
   border-radius: 6px;
   color: #29405b;
   text-shadow: -1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 1px -1px 0 #fff, 0 0 5px white;
   font-size: 12px;
-  line-height: 24px;
+  line-height: 1.2;
   font-weight: 600;
   text-align: center;
+}
+.atlas-label__text {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .atlas-pin.is-major {
   z-index: 2;

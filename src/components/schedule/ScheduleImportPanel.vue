@@ -3,7 +3,7 @@
     class="import-mask"
     @tap.self="$emit('close')"
   >
-    <view class="import-sheet">
+    <view class="import-sheet" @tap.stop>
       <view class="import-head">
         <view>
           <text class="import-head__eyebrow">COURSE IMPORT</text>

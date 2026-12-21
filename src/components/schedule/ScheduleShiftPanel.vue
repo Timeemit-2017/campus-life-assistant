@@ -3,7 +3,7 @@
     class="shift-mask"
     @tap.self="$emit('close')"
   >
-    <view class="shift-sheet">
+    <view class="shift-sheet" @tap.stop>
       <view class="shift-head">
         <view>
           <text class="shift-head__eyebrow">RESCHEDULE</text>

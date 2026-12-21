@@ -22,7 +22,7 @@
           <text class="welcome__line">从容一点。</text>
         </text>
         <text class="welcome__desc">
-          双校区导览、日常记账与求职简历，
+          双校区导览与日常记账，
           <text class="welcome__line">一站式打理校园日常。</text>
         </text>
         <button
@@ -174,37 +174,6 @@
           <text>收支明细 →</text>
         </view>
       </button>
-      <button
-        class="plain-button overview-card"
-        @tap="switchAppTab('resume', { action: 'applications' })"
-      >
-        <view class="card-top">
-          <text>求职进行中</text>
-          <image
-            :src="ICONS.send"
-            mode="aspectFit"
-          />
-        </view>
-        <text class="overview-card__amount">
-          {{ overview.activeJobs }}
-          <text class="unit">项投递</text>
-        </text>
-        <text class="overview-card__hint">
-          {{
-            overview.offerJobs ? '已收获 ' + overview.offerJobs + ' 份 Offer' : '记录投递状态与进度'
-          }}
-        </text>
-        <view class="overview-card__foot">
-          <text>
-            {{
-              overview.resumeScore === null
-                ? '简历待完善'
-                : '简历评分 ' + overview.resumeScore + ' 分'
-            }}
-          </text>
-          <text>投递看板 →</text>
-        </view>
-      </button>
     </view>
 
     <view class="discover-grid">
@@ -241,30 +210,6 @@
             <text class="spot__arrow">↗</text>
           </button>
         </view>
-      </view>
-      <view class="resume-card">
-        <view class="resume-card__top">
-          <text class="eyebrow">RESUME & JOBS</text>
-          <image
-            :src="ICONS.sparkle"
-            mode="aspectFit"
-          />
-        </view>
-        <text class="resume-card__title">
-          简历与投递
-          <text class="welcome__line">统一整理</text>
-        </text>
-        <text class="resume-card__desc">
-          提供三套 A4 简历模板与 PDF 导出，
-          <text class="welcome__line">并追踪每一次投递进展。</text>
-        </text>
-        <button
-          class="plain-button resume-card__button"
-          @tap="switchAppTab('resume', { action: 'builder' })"
-        >
-          编辑简历
-          <text>→</text>
-        </button>
       </view>
     </view>
     <AppTabBar current="index" />
@@ -316,22 +261,6 @@ const quickActions = [
     action: 'shuttle',
     bg: '#dfece7',
     icon: ICONS.bus
-  },
-  {
-    label: '简历美化',
-    desc: '选模板，生成简历',
-    tab: 'resume',
-    action: 'builder',
-    bg: '#e6e4f0',
-    icon: ICONS.sparkle
-  },
-  {
-    label: '新增投递',
-    desc: '跟进求职新进展',
-    tab: 'resume',
-    action: 'tracker',
-    bg: '#efe6dc',
-    icon: ICONS.send
   }
 ]
 const campusHotSpots = computed(() =>

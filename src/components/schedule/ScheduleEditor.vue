@@ -3,7 +3,7 @@
     class="editor-mask"
     @tap.self="$emit('close')"
   >
-    <view class="editor-sheet">
+    <view class="editor-sheet" @tap.stop>
       <view class="editor-head">
         <view class="editor-head__copy">
           <text class="editor-head__eyebrow">{{ mode === 'create' ? 'NEW' : 'EDIT' }}</text>

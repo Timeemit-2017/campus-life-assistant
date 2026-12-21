@@ -34,12 +34,6 @@
           />
         </view>
         <text class="app-nav__label">{{ item.label }}</text>
-        <text
-          v-if="item.key === 'resume' && activeBadge > 0"
-          class="app-nav__badge"
-        >
-          {{ activeBadge > 99 ? '99+' : activeBadge }}
-        </text>
         <text class="app-nav__arrow">›</text>
       </button>
     </view>
@@ -51,20 +45,12 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import { ICONS, NAV_ICONS } from '@/utils/icons'
 import { switchAppTab } from '@/utils/navigation'
-import { loadJobApplications, summarizeJobApplications } from '@/utils/resume'
 
 const props = defineProps({
-  current: { type: String, required: true },
-  badgeCount: { type: Number, default: -1 }
+  current: { type: String, required: true }
 })
-const activeBadge = computed(() =>
-  props.badgeCount >= 0
-    ? props.badgeCount
-    : summarizeJobApplications(loadJobApplications()).activeCount
-)
 const tabs = [
   { key: 'map', label: '世界', icon: NAV_ICONS.map },
   { key: 'ledger', label: '账单管理', icon: NAV_ICONS.ledger },

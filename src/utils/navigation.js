@@ -2,7 +2,7 @@
 let pendingShortcut = null
 let switching = false
 const TAB_PAGES = new Set(['map', 'ledger', 'schedule', 'settings'])
-const SUB_PAGES = { index: 'pages-sub/index/index', resume: 'pages-sub/resume/index' }
+const SUB_PAGES = { index: 'pages-sub/index/index' }
 
 export function switchAppTab(tab, shortcut = null) {
   if (switching) return

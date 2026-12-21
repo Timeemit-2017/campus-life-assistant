@@ -22,16 +22,16 @@ function rank(point, selectedId) {
   return priority[point.cat] ?? 10
 }
 
-function placeLabel(point, area, occupied, gap) {
+function placeLabel(point, area, occupied, gap, selected = false) {
   const textWidth = [...point.name].reduce(
     (sum, char) => sum + (char.codePointAt(0) <= 0x7f ? 8 : 13.5), 0
   )
   const w = Math.min(230, area.w, Math.ceil(textWidth + 12))
   const h = 24
   const offsets = [
-    [gap, -h / 2], [-gap - w, -h / 2],
-    [-w / 2, gap], [-w / 2, -gap - h]
+    [gap, -h / 2], [-gap - w, -h / 2]
   ]
+  if (selected) offsets.push([-w / 2, gap], [-w / 2, -gap - h])
   for (const [dx, dy] of offsets) {
     const box = { x: point.screenX + dx, y: point.screenY + dy, w, h, dx, dy }
     if (inside(box, area) && !occupied.some(other => overlaps(box, other))) return box
@@ -81,7 +81,7 @@ export function layoutMapLabels(points, {
     if (!selected && occupied.some(box => overlaps(mark, box, detail ? 5 : 12))) continue
     const eligible = selected || (showLabels && (prominent || detail || level === 5))
     const label = eligible && area.w > 0 && area.h >= 24
-      ? placeLabel(point, area, occupied, selected ? 19 : radius + 2)
+      ? placeLabel(point, area, occupied, selected ? 19 : radius + 2, selected)
       : null
     if (showLabels && !detail && !prominent && !label) continue
     occupied.push(mark)

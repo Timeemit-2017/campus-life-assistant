@@ -5,15 +5,15 @@ import { buildBookmark } from '../scripts/xmuBookmark.mjs'
 import { parseScheduleImport } from '../src/utils/scheduleImport.js'
 
 const bookmark = await buildBookmark()
-async function run({ origin = 'https://jw.xmu.edu.cn', choice = '2', denied = false } = {}) {
+async function run({ origin = 'https://jw.xmu.edu.cn', choice = '2', denied = false, page = '' } = {}) {
   const result = { urls: [], alerts: [] }
   const row = { KCMC: '物理', XQ: 2, KSJCDM: '3', JSJCDM: '4', ZCBH: '010101', JASMC: '教室A', XH: 'private-id' }
   const payload = [
     { datas: { kfdxnxqcx: { rows: [{ XNXQDM: '20252' }, { XNXQDM: '2026-2027-1' }] } } },
-    { datas: { getCurrentUser: { user_id: 'private-id' } } },
     { data: { pkjgList: [{ ...row, JSXM: '甲' }, { ...row, JSXM: '乙' }, { ...row, XQ: 0 }] } }
   ]
   runInNewContext(decodeURIComponent(bookmark.slice('javascript:'.length)), {
+    document: { body: { innerText: page } },
     location: { origin }, URLSearchParams,
     alert: msg => result.alerts.push(msg),
     prompt(msg, initial) {
@@ -26,12 +26,24 @@ async function run({ origin = 'https://jw.xmu.edu.cn', choice = '2', denied = fa
     } } },
     async fetch(url, options) {
       result.urls.push([url, options])
+      if (url.endsWith('getCurrentUser.do')) return { ok: true, json: () => ({ datas: { getCurrentUser: { user_id: 'private-id' } } }) }
       return { ok: true, json: () => payload.shift() }
     }
   })
   await new Promise(resolve => setImmediate(resolve))
   return result
 }
+
+test('书签读取页眉学号，重复显示不影响导入，多个不同学号则中止', async () => {
+  const page = '学 号: 20260000123456 姓名：示例\n学号：20260000123456'
+  const r = await run({ page })
+  assert.equal(r.urls.length, 2)
+  assert.equal(r.urls[1][1].body.get('XH'), '20260000123456')
+  assert.doesNotMatch(r.copy, /20260000123456/)
+  const ambiguous = await run({ page: page + '\n学号：20260000123457' })
+  assert.equal(ambiguous.urls.length, 1)
+  assert.equal(ambiguous.copy, undefined)
+})
 
 test('手机书签只查询同源课表，按学期解析双周课程并合并教师', async () => {
   assert.match(bookmark, /^javascript:\S+$/)

@@ -7,7 +7,7 @@ import { parseScheduleImport } from '../src/utils/scheduleImport.js'
 
 const script = readFileSync(new URL('../docs/userscript/xmu-jw-ics.user.js', import.meta.url), 'utf8')
 
-async function runExport({ pick = '2', approve = true, user = 'student-test' } = {}) {
+async function runExport({ pick = '2', approve = true, user = 'student-test', page = '' } = {}) {
   const result = { requests: [], alerts: [], buttons: [] }
   const course = { KCMC: '大学英语', XQ: '3', KSJCDM: '3', JSJCDM: '4', ZCBH: '10101', JASMC: '南强二 301' }
   const responses = {
@@ -25,7 +25,7 @@ async function runExport({ pick = '2', approve = true, user = 'student-test' } =
     location: new URL('https://jw.xmu.edu.cn/gsapp/sys/wdkbapp/index.do'),
     document: {
       getElementById() {},
-      body: { appendChild(el) { if (el.id) result.buttons.push(el.id) } },
+      body: { innerText: page, appendChild(el) { if (el.id) result.buttons.push(el.id) } },
       createElement: () => ({
         style: {}, addEventListener(_, fn) { click = fn }, remove() {},
         click() { result.file = this.download; result.blob = resolveObjectURL(this.href) }
@@ -81,7 +81,18 @@ test('取消选学期、无法确认登录用户或拒绝下载均不会导出',
   assert.deepEqual(cancelled.alerts, [])
   const loggedOut = await runExport({ user: '' })
   assert.equal(loggedOut.requests.length, 2)
-  assert.match(loggedOut.alerts[0], /重新登录/)
+  assert.match(loggedOut.alerts[0], /未识别到学号/)
   const declined = await runExport({ approve: false })
   for (const result of [cancelled, loggedOut, declined]) assert.equal(result.file, undefined)
+})
+
+test('学生课表页已显示学号，即使身份接口没有 user_id 也能导出', async () => {
+  const r = await runExport({ page: '院系：示例学院  学号：\n 20260000123456 姓名：示例', user: '' })
+  assert.deepEqual(r.alerts, [])
+  assert.equal(r.requests.length, 3)
+  for (const { url, options } of r.requests.slice(1)) {
+    assert.match(url.pathname, /\/wdkcb\//)
+    assert.equal(new URLSearchParams(options.body).get('XH'), '20260000123456')
+  }
+  assert.doesNotMatch(await r.blob.text(), /20260000123456/)
 })

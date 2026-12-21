@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         厦大教务课表导出 ICS
 // @namespace    campus-life-assistant
-// @version      1.1.0
+// @version      1.1.1
 // @description  在厦门大学教务课表页导出 .ics，供校园生活助手导入；使用当前登录态，不读取或保存密码
 // @match        https://jw.xmu.edu.cn/gsapp/sys/wdkbapp/*
 // @match        https://jw.xmu.edu.cn/jwapp/sys/studentWdksapApp/*
@@ -85,7 +85,7 @@
           }, 2500)
         })
         .catch((error) => {
-          if (error !== CANCELLED) alert(`导出失败：${error.message}\n\n请确认已登录并停留在「我的课表」页面；也可改用复制表格导入。`)
+          if (error !== CANCELLED) alert('导出失败：' + error.message)
           button.disabled = false
           button.textContent = '导出课表 ICS'
         })
@@ -213,9 +213,14 @@
   }
 
   async function resolveStudentId() {
+    // 课表页会直接显示学号。部分账号能看到课表，但用户接口不返回 user_id。
+    const text = document.body.innerText || ''
+    const ids = new Set(Array.from(text.matchAll(/学\s*号\s*[:：]\s*(\d{8,18})(?![\d*])/g), m => m[1]))
+    if (ids.size === 1) return [...ids][0]
+    if (ids.size > 1) throw new Error('页面显示多个学号，请打开本人的「我的课表」')
     const data = await post('/jwapp/sys/jwai/api/user/getCurrentUser.do')
     const id = data?.datas?.getCurrentUser?.user_id
-    if (!id || !String(id).trim()) throw new Error('无法确认当前登录用户，请重新登录教务系统')
+    if (!id || !String(id).trim()) throw new Error('未识别到学号，请等「我的课表」右上角显示学号后再导出')
     return String(id).trim()
   }
 

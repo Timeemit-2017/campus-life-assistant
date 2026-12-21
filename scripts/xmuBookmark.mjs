@@ -20,8 +20,10 @@ async function readTimetable() {
     if (choice === null) return
     const term = terms[Number(choice) - 1]?.XNXQDM
     if (!term) return alert('学期无效，请重试')
-    const id = (await post('/jwapp/sys/jwai/api/user/getCurrentUser.do')).datas.getCurrentUser.user_id
-    if (!id) throw Error()
+    const ids = new Set(Array.from(document.body.innerText.matchAll(/学\s*号\s*[:：]\s*(\d{8,18})(?![\d*])/g), m => m[1]))
+    if (ids.size > 1) return alert('多个学号')
+    const id = [...ids][0] || (await post('/jwapp/sys/jwai/api/user/getCurrentUser.do')).datas?.getCurrentUser?.user_id
+    if (!id) return alert('未识别到学号')
     const data = await post(base + 'wdkcb/queryXspkjg.do', { XH: id, XNXQDM: term })
     const rows = data.pkjgList ?? data.data.pkjgList
     if (!Array.isArray(rows)) throw Error()
@@ -35,12 +37,13 @@ async function readTimetable() {
       prompt('请长按全选复制，回小夏粘贴', text)
     }
   } catch {
-    alert('请重新登录并打开「我的课表」')
+    alert('课表读取失败，请检查教务页面')
   }
 }
 
 export async function buildBookmark() {
   const { code } = await transformWithEsbuild('void (' + readTimetable.toString() + ')()', 'bookmark.js',
     { minify: true, target: 'es2020', charset: 'utf8' })
-  return 'javascript:' + encodeURI(code.trim()).replace(/#/g, '%23')
+  // 保留中文，避免把每个汉字膨胀成 9 个字符而导致书签被截断。
+  return 'javascript:' + code.trim().replace(/[^\u4e00-\u9fff]+/g, s => encodeURI(s).replace(/#/g, '%23'))
 }

@@ -7,7 +7,7 @@
 }
 .search-rail {
   position: absolute;
-  top: calc(14px + var(--header-inset, var(--status-bar-height, 0px)));
+  top: calc(14px + var(--map-inset, var(--header-inset, var(--status-bar-height, 0px))));
   left: 12px;
   right: 12px;
   z-index: 20;
@@ -120,7 +120,7 @@
   color: $color-text-regular;
   .overlay-action { height: 34px; width: 34px; }
 }
-.match-scroll { max-height: min(32vh, 280px, calc(100vh - var(--header-inset, 0px) - 270px)); }
+.match-scroll { max-height: min(32vh, 280px, calc(100vh - var(--map-inset, var(--header-inset, 0px)) - 270px)); }
 .match-row {
   width: 100%;
   min-height: 44px;
@@ -219,7 +219,7 @@
 }
 @media (min-width: 900px) {
   .search-rail {
-    top: calc(20px + var(--header-inset, 0px));
+    top: calc(20px + var(--map-inset, var(--header-inset, 0px)));
     left: 24px;
     right: 88px;
     max-width: 804px;
@@ -244,3 +244,21 @@
   .search-surface { gap: 6px; padding: 0 10px; }
   .search-input { font-size: 13px; }
 }
+
+/* #ifdef MP-WEIXIN */
+.search-rail {
+  top: calc(14px + var(--map-inset, var(--header-inset, 0px)));
+}
+.search-surface {
+  box-sizing: border-box;
+  height: 42px;
+  // 搜索框左边距 12px，与右侧胶囊间隔 8px。
+  width: calc(var(--capsule-left, 100vw) - 20px);
+  max-width: min(100%, 360px);
+  padding: 0 10px;
+  gap: 6px;
+}
+.search-input { height: 40px; font-size: 13px; }
+.campus-picker { min-height: 40px; gap: 3px; }
+.campus-menu { top: 42px; }
+/* #endif */

@@ -2,7 +2,7 @@
 .map-tools {
   position: absolute;
   right: 12px;
-  top: calc(155px + var(--header-inset, var(--status-bar-height, 0px)));
+  top: calc(155px + var(--map-inset, var(--header-inset, var(--status-bar-height, 0px))));
   z-index: 12;
   display: flex;
   flex-direction: column;
@@ -51,7 +51,7 @@
   @include enter-panel(layers-enter, -6px);
   position: absolute;
   z-index: 23;
-  top: calc(205px + var(--header-inset, 0px));
+  top: calc(205px + var(--map-inset, var(--header-inset, 0px)));
   right: 67px;
   width: 210px;
   background: $color-bg-card;
@@ -59,7 +59,7 @@
   border-radius: 17px;
   box-shadow: 0 8px 30px rgba(42, 60, 78, 0.18);
   pointer-events: auto;
-  max-height: calc(100% - 260px - var(--header-inset, 0px));
+  max-height: calc(100% - 260px - var(--map-inset, var(--header-inset, 0px)));
   overflow-y: auto;
 }
 .popover-title {
@@ -130,7 +130,7 @@
 @media (min-width: 900px) {
   .map-tools {
     right: 24px;
-    top: calc(24px + var(--header-inset, 0px));
+    top: calc(24px + var(--map-inset, var(--header-inset, 0px)));
     gap: 12px;
   }
   .tool-button {
@@ -138,14 +138,14 @@
     min-height: 46px;
   }
   .layers-popover {
-    top: calc(75px + var(--header-inset, 0px));
+    top: calc(75px + var(--map-inset, var(--header-inset, 0px)));
     right: 83px;
-    max-height: calc(100% - 128px - var(--header-inset, 0px));
+    max-height: calc(100% - 128px - var(--map-inset, var(--header-inset, 0px)));
   }
 }
 @media (max-width: 899px) {
   .map-tools {
-    top: calc(128px + var(--header-inset, var(--status-bar-height, 0px)));
+    top: calc(128px + var(--map-inset, var(--header-inset, var(--status-bar-height, 0px))));
   }
   .locate-button {
     order: -1;
@@ -153,12 +153,12 @@
 }
 @media (max-height: 700px) and (max-width: 899px) {
   .layers-popover {
-    top: calc(126px + var(--header-inset, 0px));
+    top: calc(126px + var(--map-inset, var(--header-inset, 0px)));
     right: 61px;
-    max-height: calc(100% - 184px - var(--header-inset, 0px));
+    max-height: calc(100% - 184px - var(--map-inset, var(--header-inset, 0px)));
   }
   .map-tools {
-    top: calc(137px + var(--header-inset, var(--status-bar-height, 0px)));
+    top: calc(137px + var(--map-inset, var(--header-inset, var(--status-bar-height, 0px))));
     gap: 6px;
   }
   .overview-button {

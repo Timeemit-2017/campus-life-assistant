@@ -1,6 +1,6 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
-import { headerInset } from './useAppSettings'
+import { mapInset } from './useAppSettings'
 
 const DESKTOP_WIDTH = 900
 const DESKTOP_INSETS = { left: 20, right: 76, bottom: 45 }
@@ -11,7 +11,7 @@ export function useMapLayout(onInsetsChange, railDirection) {
   const panelInsets = ref({})
   const insets = computed(() => ({
     ...(desktop.value ? DESKTOP_INSETS : MOBILE_INSETS),
-    top: 124 + headerInset.value,
+    top: 124 + mapInset.value,
     ...panelInsets.value
   }))
   let visible = false
@@ -50,7 +50,7 @@ export function useMapLayout(onInsetsChange, railDirection) {
           // 竖排时定位提示在底部，不能把整张地图算作顶部遮挡。
           const belowRail = rail && !horizontalRail
           const top = Math.max(belowRail ? 0 : locationCard?.bottom || 0, rail?.bottom || 0) - screen.top
-          if (top > 0) next.top = Math.max(124 + headerInset.value, Math.ceil(top + 10))
+          if (top > 0) next.top = Math.max(124 + mapInset.value, Math.ceil(top + 10))
           if (belowRail && locationCard) {
             next.bottom = Math.max(next.bottom || 0, Math.ceil(screen.bottom - locationCard.top + 10))
           }

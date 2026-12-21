@@ -9,23 +9,39 @@ import {
   saveAppSettings
 } from '../utils/appSettings.js'
 
-// 自定义导航栏需要给微信右上角的菜单按钮留出整行空间。
-function readHeaderInset() {
+// 普通页面避开整颗胶囊，地图搜索框与胶囊共用一行。
+function readHeader() {
   // #ifdef MP-WEIXIN
-  if (typeof uni === 'undefined') return 0
+  if (typeof uni === 'undefined') return {}
   try {
-    const bottom = uni.getMenuButtonBoundingClientRect?.()?.bottom
-    if (Number.isFinite(bottom) && bottom > 0) return Math.ceil(bottom)
+    const { top, bottom, left } = uni.getMenuButtonBoundingClientRect()
+    if (Number.isFinite(bottom) && bottom > 0) {
+      const inset = Math.ceil(bottom)
+      if (Number.isFinite(top) && bottom > top && Number.isFinite(left) && left > 0) {
+        return { inset, center: (top + bottom) / 2, left }
+      }
+      return { inset }
+    }
   } catch {}
   try {
-    return (uni.getWindowInfo?.().statusBarHeight || 20) + 44
-  } catch { return 64 }
+    return { inset: (uni.getWindowInfo?.().statusBarHeight || 20) + 44 }
+  } catch { return { inset: 64 } }
   // #endif
-  return 0
+  return {}
 }
 
-export const headerInset = ref(readHeaderInset())
-const headerStyle = computed(() => headerInset.value ? { '--header-inset': headerInset.value + 'px' } : {})
+const header = ref(readHeader())
+const headerStyle = computed(() => header.value.inset ? { '--header-inset': header.value.inset + 'px' } : {})
+// 搜索栏默认上边距 14px，微信端搜索框高 42px。
+export const mapInset = computed(() => header.value.center
+  ? Math.max(0, header.value.center - 14 - 21)
+  : header.value.inset || 0
+)
+const mapHeaderStyle = computed(() => header.value.center ? {
+  ...headerStyle.value,
+  '--map-inset': mapInset.value + 'px',
+  '--capsule-left': header.value.left + 'px'
+} : headerStyle.value)
 
 const settings = ref(loadAppSettings())
 const systemDark = ref(detectSystemDark())
@@ -44,7 +60,7 @@ export function initAppSettings() {
   if (initialized) return
   initialized = true
   // #ifdef MP-WEIXIN
-  if (typeof uni !== 'undefined') uni.onWindowResize?.(() => { headerInset.value = readHeaderInset() })
+  if (typeof uni !== 'undefined') uni.onWindowResize?.(() => { header.value = readHeader() })
   // #endif
   syncDocumentTheme()
   // #ifdef H5
@@ -108,6 +124,7 @@ export function useAppSettings() {
     settings,
     themeClass,
     headerStyle,
+    mapHeaderStyle,
     railDirection,
     reload,
     update,

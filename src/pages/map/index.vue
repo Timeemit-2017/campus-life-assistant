@@ -1,6 +1,6 @@
 <template>
   <view
-    class="navigation-screen" :style="headerStyle"
+    class="navigation-screen" :style="mapHeaderStyle"
     :class="[themeClass, 'rail-' + railDirection, { 'has-schedule-rail': calendar.scheduleCards.length > 0 && !pinAction && !bubbleClosing }]"
   >
     <view class="map-stage">
@@ -286,7 +286,7 @@ import MapTimeline from '@/components/map/MapTimeline.vue'
 import { useAppSettings } from '@/composables/useAppSettings'
 import { useCampusMap } from './useCampusMap'
 
-const { themeClass, headerStyle, railDirection } = useAppSettings()
+const { themeClass, mapHeaderStyle, railDirection } = useAppSettings()
 const bubbleClosing = ref(false)
 const {
   atlas, overlay, labels, nativeMap, selectedId, following, insets, zoomLevel,

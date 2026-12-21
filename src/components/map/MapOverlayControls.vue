@@ -15,6 +15,7 @@
         </MapButton>
         <view class="search-divider" />
         <MapIcon
+          v-if="!keyword"
           name="search"
           :size="20"
           color="#75838e"
@@ -22,7 +23,7 @@
         <input
           v-model="searchModel"
           class="search-input"
-          placeholder="搜楼栋、食堂、宿舍"
+          :placeholder="searchPlaceholder"
           aria-label="搜索校园地点"
           confirm-type="search"
           @focus="$emit('focus-search')"
@@ -250,6 +251,10 @@ const emit = defineEmits([
   'bills'
 ])
 
+let searchPlaceholder = '搜楼栋、食堂、宿舍'
+// #ifdef MP-WEIXIN
+searchPlaceholder = '搜索地点'
+// #endif
 const resultLimit = ref(20)
 
 watch(() => props.results, () => {

@@ -132,7 +132,7 @@ function isClassEvent(event) {
 }
 
 function parseTeacher(event) {
-  const fromProperty = String(event.x['X-XMU-TEACHER'] || '').trim()
+  const fromProperty = unescapeText(event.x['X-XMU-TEACHER']).trim()
   if (fromProperty) return fromProperty
   const matched = /(?:教师|老师)[:：]\s*([^\n;]+)/.exec(event.description || '')
   return matched ? matched[1].trim() : ''

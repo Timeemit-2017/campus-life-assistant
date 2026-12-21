@@ -219,7 +219,7 @@ function handleImport({ entries: imported, mode, target = 'class', meta = null }
     termUpdated = updateSettings({
       autoTermStart: meta.termStart,
       autoTermCode: meta.semester || scheduleSettings.value.autoTermCode,
-      autoTermSource: 'ICS'
+      autoTermSource: meta.source || 'ICS'
     }) && autoMode
   }
   importOpen.value = false

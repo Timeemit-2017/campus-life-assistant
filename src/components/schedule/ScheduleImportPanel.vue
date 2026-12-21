@@ -23,7 +23,29 @@
         scroll-y
         :show-scrollbar="false"
       >
-        <view class="import-guide">
+        <view v-if="importMode === 'class'" class="import-kind-tabs import-method">
+          <button class="import-kind-tabs__item" :class="{ 'is-active': mobile }" @tap="mobile = true">手机书签</button>
+          <button class="import-kind-tabs__item" :class="{ 'is-active': !mobile }" @tap="mobile = false">电脑脚本</button>
+        </view>
+        <view v-if="mobile && importMode === 'class'" class="import-guide">
+          <text class="import-guide__title">小夏获取课表 · 无需安装扩展</text>
+          <text class="import-guide__item">1. 首次使用，复制下方代码。在手机浏览器收藏任意网页，编辑书签，名称改为「小夏获取课表」，网址全部替换为代码并保存。</text>
+          <text class="import-guide__item">2. 在同一浏览器登录 jw.xmu.edu.cn，打开「我的课表」。从书签中运行「小夏获取课表」，按提示选择学期。</text>
+          <text class="import-guide__item">3. 复制成功后返回这里，粘贴并核对课表。</text>
+          <view class="bookmark-actions">
+            <button class="import-kind-tabs__item" @tap="copyBookmark">复制书签代码</button>
+            <button class="import-kind-tabs__item is-active" :disabled="busy" @tap="pasteBookmark">粘贴课表并预览</button>
+          </view>
+          <text class="import-guide__note">只在厦大教务运行。若点击无反应，可在地址栏输入书签名，点选书签建议。浏览器不支持时可改用文件导入。</text>
+        </view>
+        <view v-else class="import-guide">
+          <text class="import-guide__title">厦大教务 · 浏览器脚本导入</text>
+          <!-- #ifdef H5 -->
+          <view class="import-guide__links">
+            <a href="/xmu-jw-ics.user.js" target="_blank" rel="noopener noreferrer">安装导出脚本</a>
+            <a href="https://jw.xmu.edu.cn/" target="_blank" rel="noopener noreferrer">打开厦大教务 ↗</a>
+          </view>
+          <!-- #endif -->
           <text
             v-for="(step, index) in instructions"
             :key="step"
@@ -31,7 +53,7 @@
           >
             {{ index + 1 }}. {{ step }}
           </text>
-          <text class="import-guide__note">Excel 在网页版读取首张表。重新修改原文将重置核对结果。</text>
+          <text class="import-guide__note">只在学校网站登录。也可直接粘贴表格，修改原文会重置核对结果。</text>
         </view>
 
         <view class="import-kind-tabs">
@@ -69,11 +91,12 @@
           </view>
         </view>
         <textarea
+          v-if="!isCalendarFile && !hasBookmark"
           v-model="text"
           class="import-textarea"
           name="schedule-import-text"
           maxlength="30000"
-          :placeholder="importMode === 'exam' ? '粘贴考试安排，或选择 CSV / ICS 文件\n表头：课程名称、考试日期、开始时间、结束时间、考试地点' : '粘贴表格，或选择 CSV / HTML / ICS 文件\nICS 可由 docs/userscript/xmu-jw-ics.user.js 在教务课表页导出'"
+          :placeholder="importMode === 'exam' ? '粘贴考试安排，或选择 CSV / ICS 文件\n表头：课程名称、考试日期、开始时间、结束时间、考试地点' : '粘贴课程表，或在下方选择脚本导出的 ICS 文件\n表头：课程名称、星期、节次、周次、地点、教师'"
         />
         <!-- #ifdef H5 -->
         <button
@@ -101,6 +124,12 @@
           已读取：{{ fileName }}
         </text>
 
+        <text v-if="hasBookmark && !parsed.meta?.termStart" class="import-guide__item">
+          {{ parsed.meta.semester }} 学期 · 请在课表设置中核对开学日期
+        </text>
+        <text v-if="parsed.meta?.termStart" class="import-guide__item">
+          {{ parsed.meta.semester }} 学期 · 第一周周一 {{ parsed.meta.termStart }}
+        </text>
         <view class="import-stats">
           <text class="import-stats__main">
             待确认 {{ rows.length }} 条 · 重复 {{ previewMerge.duplicates }} 条
@@ -213,6 +242,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import ScheduleEditor from './ScheduleEditor.vue'
+import { BOOKMARK_PREFIX } from '@/utils/xmuBookmarkImport'
 import { useScheduleFile } from '@/composables/useScheduleFile'
 import { WEEKDAY_SHORT, periodAtOrDefault, periodRangeLabel } from '@/utils/xmuSchedule'
 import { findConflicts, makeId, kindMeta, weeksToText } from '@/utils/schedule'
@@ -246,8 +276,41 @@ const {
   chooseMessageFile,
   // #endif
 } = useScheduleFile(text)
+const isCalendarFile = computed(() => /\.ics$/i.test(fileName.value) && /BEGIN:VCALENDAR/i.test(text.value))
 const mergeMode = ref('merge')
 const importMode = ref('class')
+const mobile = ref(true)
+const hasBookmark = computed(() => text.value.trim().startsWith(BOOKMARK_PREFIX) && !!parsed.value.meta)
+
+function notify(title) {
+  uni.showToast({ title, icon: 'none' })
+}
+function copyBookmark() {
+  uni.setClipboardData({
+    data: __XMU_BOOKMARK__,
+    showToast: false,
+    success: () => notify('已复制，请编辑浏览器书签'),
+    fail: () => notify('请允许写入剪贴板后重试')
+  })
+}
+function pasteBookmark() {
+  uni.getClipboardData({
+    success: ({ data }) => {
+      if (importMode.value !== 'class' || busy.value) return
+      const value = String(data || '').trim()
+      if (!value.startsWith(BOOKMARK_PREFIX)) {
+        return notify(value.startsWith('javascript:') ? '请先在教务页面运行书签' : '未找到书签课表，请重新复制')
+      }
+      const result = parseScheduleImport(value)
+      if (!result.entries.length) return notify(result.errors[0]?.message || '没有可导入的课程')
+      mergeMode.value = 'merge'
+      fileName.value = ''
+      text.value = value
+      notify('已识别 ' + result.entries.length + ' 条，请下滑核对')
+    },
+    fail: () => notify('请允许粘贴，或长按输入框粘贴')
+  })
+}
 const instructions = computed(() =>
   importMode.value === 'exam' ? IMPORT_EXAM_INSTRUCTIONS : IMPORT_INSTRUCTIONS
 )

@@ -110,7 +110,7 @@ export function useScheduleActions(schedule) {
       termUpdated = updateSettings({
         autoTermStart: meta.termStart,
         autoTermCode: meta.semester || settings.value.autoTermCode,
-        autoTermSource: 'ICS'
+        autoTermSource: meta.source || 'ICS'
       }) && autoMode
     }
     importOpen.value = false

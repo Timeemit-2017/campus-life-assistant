@@ -76,9 +76,32 @@
   background: $color-bg-card;
   box-shadow: $shadow-card;
 }
+.import-guide__title {
+  display: block;
+  font-size: 14px;
+  color: $brand-deep;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+/* #ifdef H5 */
+.import-guide__links {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+  a {
+    text-decoration: none;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: $brand-deep;
+    background: $brand-color-light;
+    border-radius: 10px;
+    &:first-child { background: $brand-color; color: white; }
+  }
+}
+/* #endif */
 .import-guide__item {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
   color: $color-text-regular;
 }
@@ -108,6 +131,14 @@
     background: $brand-color;
     color: #fff;
   }
+}
+.import-method {
+  margin: 0 0 10px;
+}
+.bookmark-actions {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 8px;
 }
 .import-input-head {
   display: flex;

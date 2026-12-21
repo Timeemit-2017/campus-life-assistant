@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         厦大教务课表导出 ICS
 // @namespace    campus-life-assistant
-// @version      1.0.0
+// @version      1.1.0
 // @description  在厦门大学教务课表页导出 .ics，供校园生活助手导入；使用当前登录态，不读取或保存密码
 // @match        https://jw.xmu.edu.cn/gsapp/sys/wdkbapp/*
 // @match        https://jw.xmu.edu.cn/jwapp/sys/studentWdksapApp/*
@@ -25,8 +25,8 @@
   'use strict'
 
   const APP_ENTRY = '/gsapp/sys/wdkbapp'
+  const CANCELLED = new Error('已取消')
   const EXAM_APP_ID = '4768687067472349'
-  const EXAM_ENTRY = '/jwapp/sys/studentWdksapApp/*default/index.do'
   const EXAM_API = '/jwapp/sys/studentWdksapApp/modules/wdksap'
   // 厦大官方校历第一周周一（来源：dblab 校历）
   const TERM_MONDAYS = {
@@ -85,7 +85,7 @@
           }, 2500)
         })
         .catch((error) => {
-          alert(`导出失败：${error.message}\n\n请确认已登录并停留在「我的课表」页面；也可改用复制表格导入。`)
+          if (error !== CANCELLED) alert(`导出失败：${error.message}\n\n请确认已登录并停留在「我的课表」页面；也可改用复制表格导入。`)
           button.disabled = false
           button.textContent = '导出课表 ICS'
         })
@@ -126,7 +126,7 @@
           }, 2500)
         })
         .catch((error) => {
-          alert(`导出失败：${error.message}\n\n请确认已登录教务，并先打开一次「考试安排」页面。`)
+          if (error !== CANCELLED) alert(`导出失败：${error.message}\n\n请确认已登录教务，并先打开一次「考试安排」页面。`)
           button.disabled = false
           button.textContent = '导出考试 ICS'
         })
@@ -137,7 +137,7 @@
   async function post(path, params = {}) {
     const response = await fetch(path, {
       method: 'POST',
-      credentials: 'include',
+      credentials: 'same-origin', mode: 'same-origin',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
         'X-Requested-With': 'XMLHttpRequest'
@@ -156,13 +156,11 @@
   async function postExam(path, params = {}) {
     const response = await fetch(path, {
       method: 'POST',
-      credentials: 'include',
+      credentials: 'same-origin', mode: 'same-origin',
       headers: {
         Accept: 'application/json, text/javascript, */*; q=0.01',
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
         'X-Requested-With': 'XMLHttpRequest',
-        Referer: `https://jw.xmu.edu.cn${EXAM_ENTRY}`,
-        Origin: 'https://jw.xmu.edu.cn'
       },
       body: new URLSearchParams(params).toString()
     })
@@ -201,25 +199,24 @@
     let index = 0
     if (rows.length > 1) {
       const menu = rows
-        .slice(0, 8)
         .map((row, i) => `${i + 1}. ${row.XNXQDM_DISPLAY || row.XNXQDM}`)
         .join('\n')
       const picked = prompt(`选择要导出的学期：\n${menu}`, '1')
+      if (picked === null) throw CANCELLED
       const value = Number(picked)
-      if (Number.isInteger(value) && value >= 1 && value <= Math.min(rows.length, 8)) index = value - 1
+      if (!Number.isInteger(value) || value < 1 || value > rows.length) throw new Error('请选择列表中的学期序号')
+      index = value - 1
     }
-    return { semester: rows[index].XNXQDM, display: rows[index].XNXQDM_DISPLAY || rows[index].XNXQDM }
+    const semester = String(rows[index].XNXQDM || '').trim()
+    if (!semester) throw new Error('教务系统未提供学期编号')
+    return { semester, display: rows[index].XNXQDM_DISPLAY || semester }
   }
 
   async function resolveStudentId() {
-    try {
-      const data = await post('/jwapp/sys/jwai/api/user/getCurrentUser.do')
-      const id = data?.datas?.getCurrentUser?.user_id
-      if (id) return String(id)
-    } catch {}
-    const input = prompt('未能自动读取学号，请手动输入学号', '')
-    if (!input) throw new Error('缺少学号')
-    return input.trim()
+    const data = await post('/jwapp/sys/jwai/api/user/getCurrentUser.do')
+    const id = data?.datas?.getCurrentUser?.user_id
+    if (!id || !String(id).trim()) throw new Error('无法确认当前登录用户，请重新登录教务系统')
+    return String(id).trim()
   }
 
   async function resolvePeriods(studentId, semester) {
@@ -232,11 +229,11 @@
         const start = toClock(row.KSSJ)
         const end = toClock(row.JSSJ)
         // 教务字典里可能包含 12:00-14:00 的午休时段，不是教学节次。
-        if (index >= 1 && start && end && toMinutes(end) - toMinutes(start) <= 90)
+        if (Number.isInteger(index) && index >= 1 && start && end && start < end && toMinutes(end) - toMinutes(start) <= 90)
           map[index] = [start, end]
       }
     } catch {}
-    return Object.keys(map).length ? map : FALLBACK_PERIODS
+    return { ...FALLBACK_PERIODS, ...map }
   }
 
   async function exportIcs() {
@@ -248,18 +245,24 @@
       XH: studentId,
       XNXQDM: semester
     })
-    const rows = data?.pkjgList || []
+    const rows = data?.pkjgList ?? data?.data?.pkjgList
+    if (!Array.isArray(rows)) throw new Error('未识别教务返回的课表格式，请检查登录状态或使用表格导入')
     if (!rows.length) throw new Error('当前学期没有排课数据')
 
     const groups = new Map()
+    const skipped = []
     for (const row of rows) {
       const title = String(row.KCMC || '').trim()
       const weekday = Number(row.XQ)
       const startPeriod = Number(row.KSJCDM)
       const endPeriod = Number(row.JSJCDM || row.KSJCDM)
       const weeks = parseWeekMask(row.ZCBH)
-      if (!title || weekday < 1 || weekday > 7 || !weeks.length) continue
-      if (!periods[startPeriod]) continue
+      if (!title || !Number.isInteger(weekday) || weekday < 1 || weekday > 7 || !weeks.length || weeks.at(-1) > 30 ||
+          !periods[startPeriod] || !periods[endPeriod] || startPeriod > endPeriod ||
+          periods[startPeriod][0] >= periods[endPeriod][1]) {
+        skipped.push(title || '未命名课程')
+        continue
+      }
       const key = [row.KCDM, title, weekday, startPeriod, endPeriod, row.ZCBH].join('|')
       const group = groups.get(key) || {
         key,
@@ -301,7 +304,7 @@
       const room = [...group.rooms].join(' / ')
       const teacher = [...group.teachers].join(', ')
       for (const week of group.weeks) {
-        if (count >= MAX_EVENTS) break
+        if (count >= MAX_EVENTS) throw new Error('课次过多，已停止生成以避免漏课')
         const date = addDays(termStart, (week - 1) * 7 + (group.weekday - 1))
         const dtStart = `${date.replace(/-/g, '')}T${window[0].replace(':', '')}00`
         const dtEnd = `${date.replace(/-/g, '')}T${endWindow[1].replace(':', '')}00`
@@ -335,19 +338,14 @@
       }
     }
     lines.push('END:VCALENDAR')
-    if (!count) throw new Error('没有可导出的课程')
-
-    const content = lines.map(foldLine).join('\r\n') + '\r\n'
+    if (!count) throw new Error('未能识别课程的星期、节次或周次，请核对教务页面')
+    const warning = skipped.length
+      ? `\n注意：有 ${skipped.length} 条排课无法识别，将跳过：${skipped.slice(0, 5).join('、')}。请手动核对。`
+      : ''
+    const names = new Set([...groups.values()].map(group => group.title))
+    if (!confirm(`${display} · 第一周周一 ${termStart}\n${names.size} 门课，共 ${count} 次上课。${warning}\n\n下载 ICS 后，发给微信文件传输助手，在小夏「设置 → 导入课表」中选择该文件。`)) throw CANCELLED
     const fileName = `xmu-timetable-${semester}.ics`
-    const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = fileName
-    document.body.appendChild(anchor)
-    anchor.click()
-    anchor.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 2000)
+    downloadIcs(lines.map(foldLine).join('\r\n') + '\r\n', fileName)
     return fileName
   }
 
@@ -355,7 +353,7 @@
     const { semester, display } = await resolveSemester()
     const fullTerm = fullExamTerm(semester)
 
-    const appShow = await fetch(`/appShow?appId=${EXAM_APP_ID}`, { credentials: 'include' })
+    const appShow = await fetch(`/appShow?appId=${EXAM_APP_ID}`, { credentials: 'same-origin', mode: 'same-origin' })
     if (appShow.url && appShow.url.includes('403.html')) {
       throw new Error('当前账号没有考试应用权限')
     }
@@ -444,29 +442,16 @@
   }
 
   function askTermStart(semester) {
-    const key = 'cla-xmu-ics-term-start'
-    const known = TERM_MONDAYS[semester]
-    if (known) {
-      localStorage.setItem(key, known)
-      return known
-    }
-    const saved = localStorage.getItem(key)
-    const suggestion = saved || mondayOf(new Date())
-    const input = prompt('请输入开学第一周周一（YYYY-MM-DD）', suggestion)
-    if (!input) throw new Error('需要开学日期才能生成日历时间')
+    const short = semester.replace(/^(\d{4})-\d{4}-([123])$/, '$1$2')
+    const key = 'cla-xmu-ics-term-start-' + short
+    const suggestion = localStorage.getItem(key) || TERM_MONDAYS[short] || ''
+    const input = prompt('请核对开学第一周周一（YYYY-MM-DD）', suggestion)
+    if (input === null) throw CANCELLED
     const value = input.trim()
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(new Date(`${value}T00:00:00`).getTime()))
-      throw new Error('日期格式应为 YYYY-MM-DD')
-    const monday = mondayOf(new Date(`${value}T00:00:00`))
-    localStorage.setItem(key, monday)
-    return monday
-  }
-
-  function mondayOf(date) {
-    const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    const day = copy.getDay() === 0 ? 7 : copy.getDay()
-    copy.setDate(copy.getDate() - (day - 1))
-    return formatDate(copy)
+    const date = new Date(value + 'T00:00:00')
+    if (formatDate(date) !== value || date.getDay() !== 1) throw new Error('请填写有效的周一日期，例如 2026-09-07')
+    localStorage.setItem(key, value)
+    return value
   }
 
   function addDays(key, amount) {
@@ -483,7 +468,8 @@
 
   function parseWeekMask(mask) {
     const weeks = []
-    const text = String(mask || '')
+    const text = String(mask || '').trim()
+    if (!/^[01]+$/.test(text)) return []
     for (let index = 0; index < text.length; index += 1) {
       if (text[index] === '1') weeks.push(index + 1)
     }
@@ -493,7 +479,9 @@
   function toClock(value) {
     if (value === null || value === undefined) return null
     const text = String(value).trim()
-    if (/^\d{1,2}:\d{2}$/.test(text)) return text.padStart(5, '0')
+    const clock = /^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?$/.exec(text)
+    if (clock && Number(clock[1]) < 24) return clock[1].padStart(2, '0') + ':' + clock[2]
+    if (!/^(?:[01]?\d|2[0-3])[0-5]\d$/.test(text)) return null
     const digits = text.replace(/\D/g, '')
     if (digits.length === 3) return `${digits.slice(0, 1).padStart(2, '0')}:${digits.slice(1)}`
     if (digits.length === 4) return `${digits.slice(0, 2)}:${digits.slice(2)}`
@@ -541,6 +529,7 @@
     return value.toString(36)
   }
 
-  addButton()
-  addExamButton()
+  const appId = new URL(location.href).searchParams.get('appId')
+  if (location.pathname.startsWith(APP_ENTRY + '/') || appId === '4979568947762216') addButton()
+  if (location.pathname.startsWith('/jwapp/sys/studentWdksapApp/') || appId === EXAM_APP_ID) addExamButton()
 })()

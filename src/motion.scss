@@ -1,0 +1,16 @@
+// 只在进场期间改变 transform，避免影响弹层内的固定定位。
+@mixin enter-panel($name, $offset: 16px, $scale: 1) {
+  animation: $name 220ms cubic-bezier(.2, .75, .24, 1) backwards;
+  @keyframes #{$name} {
+    from { opacity: 0; transform: translateY($offset) scale($scale); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+@mixin selection-feedback {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 160ms, border-color 160ms, color 160ms, transform 120ms;
+    &:active { transform: scale(.97); }
+  }
+}

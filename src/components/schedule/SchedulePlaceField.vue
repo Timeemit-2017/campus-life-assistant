@@ -2,6 +2,7 @@
   <view class="location-field">
     <text>地点</text>
     <input
+      class="location-input"
       v-if="!draft.followLocation"
       :value="draft.locationText"
       maxlength="60"
@@ -64,7 +65,7 @@ function follow() {
 .location-field {
   margin-bottom: 14px;
   font-size: 13px;
-  input {
+  .location-input {
     margin-top: 6px;
     padding: 11px;
     border: 1px solid $color-border;

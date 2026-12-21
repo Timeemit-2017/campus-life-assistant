@@ -85,11 +85,16 @@ function requireCurrentLogin(start) {
   if (start !== revision) throw new Error('本次登录已取消')
 }
 
+// CLI 未关联服务空间时，SDK 也会提供始终报错的 callFunction 占位方法。
+export function cloudAvailable() {
+  if (typeof uniCloud === 'undefined' || typeof uniCloud.callFunction !== 'function') return false
+  return typeof uniCloud.init !== 'function' || Boolean(uniCloud.config?.spaceId || uniCloud._isDefault)
+}
+
 export async function initializeAccount() {
   const profile = ensureAccount()
   // #ifdef MP-WEIXIN
-  if (typeof uni.login === 'function' && typeof uniCloud !== 'undefined' &&
-      typeof uniCloud.callFunction === 'function' && profile.provider !== 'phone') {
+  if (typeof uni.login === 'function' && cloudAvailable() && profile.provider !== 'phone') {
     try {
       return await loginWithWechat()
     } catch {
@@ -130,7 +135,7 @@ export async function wechatLoginCode() {
 
 // #ifdef MP-WEIXIN
 async function exchangeWechatCode(start) {
-  if (typeof uniCloud === 'undefined' || typeof uniCloud.callFunction !== 'function') {
+  if (!cloudAvailable()) {
     throw new Error('微信登录尚未配置，可继续使用本地账号')
   }
   const code = await wechatLoginCode()
@@ -145,8 +150,7 @@ async function exchangeWechatCode(start) {
 // #endif
 
 export function phoneLoginEnabled() {
-  return import.meta.env?.VITE_PHONE_LOGIN === 'true' && typeof uniCloud !== 'undefined' &&
-    typeof uniCloud.importObject === 'function' && typeof uniCloud.callFunction === 'function'
+  return import.meta.env?.VITE_PHONE_LOGIN === 'true' && cloudAvailable() && typeof uniCloud.importObject === 'function'
 }
 
 export function phoneLoginService(cloud) {

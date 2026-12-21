@@ -1,4 +1,7 @@
+@use '@/motion.scss' as *;
 .editor-mask {
+  box-sizing: border-box;
+  padding-top: var(--header-inset, 0px);
   position: fixed;
   inset: 0;
   z-index: 320;
@@ -8,8 +11,10 @@
   justify-content: center;
 }
 .editor-sheet {
+  @include enter-panel(editor-enter, 24px);
   width: 100%;
   height: 90vh;
+  max-height: 100%;
   background: $color-bg-page;
   border-radius: 24px 24px 0 0;
   display: flex;
@@ -173,7 +178,7 @@
   color: $color-warning;
   font-size: 11px;
   line-height: 1.7;
-  text {
+  .editor-message {
     display: block;
   }
 }
@@ -185,7 +190,7 @@
   color: $color-error;
   font-size: 11px;
   line-height: 1.7;
-  text {
+  .editor-message {
     display: block;
   }
 }

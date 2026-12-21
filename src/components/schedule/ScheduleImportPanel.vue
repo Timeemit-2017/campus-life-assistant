@@ -91,7 +91,7 @@
           从聊天记录选择 CSV / HTML / ICS 文件
         </button>
         <!-- #endif -->
-        <button class="import-file-btn" :disabled="busy" @tap="screenshot">
+        <button :class="{ 'is-disabled': busy }" class="import-file-btn" :disabled="busy" @tap="screenshot">
           {{ busy ? '正在读取…' : '选择截图识别' }}
         </button>
         <text
@@ -118,12 +118,13 @@
           class="import-errors"
         >
           <text
+            class="import-error-line"
             v-for="error in parsed.errors.slice(0, 5)"
             :key="error.line + error.message"
           >
             第 {{ error.line }} 行：{{ error.message }}
           </text>
-          <text v-if="parsed.errors.length > 5">…还有 {{ parsed.errors.length - 5 }} 行异常</text>
+          <text class="import-error-line" v-if="parsed.errors.length > 5">…还有 {{ parsed.errors.length - 5 }} 行异常</text>
         </view>
 
         <view
@@ -153,7 +154,7 @@
         </text>
 
         <view v-if="conflicts.length" class="import-errors">
-          <text v-for="pair in conflicts" :key="pair.aId + pair.bId">
+          <text class="import-error-line" v-for="pair in conflicts" :key="pair.aId + pair.bId">
             时间冲突：{{ pair.aTitle }} / {{ pair.bTitle }} · {{ pair.periodText }}
           </text>
         </view>
@@ -193,6 +194,7 @@
           取消
         </button>
         <button
+          :class="{ 'is-disabled': !canImport }"
           class="import-btn is-primary"
           :disabled="!canImport"
           @tap="submit"

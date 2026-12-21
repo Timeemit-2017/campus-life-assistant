@@ -28,6 +28,8 @@
   "quickapp": {},
   "mp-weixin": {
     "appid": "wxc1bf622157706c2c",
+    "mergeVirtualHostAttributes": true,
+    "darkmode": true,
     "lazyCodeLoading": "requiredComponents",
     "optimization": {
       "subPackages": true

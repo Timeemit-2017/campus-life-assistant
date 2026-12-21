@@ -26,6 +26,7 @@
         编辑
       </button>
       <button
+        :class="{ 'is-disabled': !nextItem.place || travelLoading }"
         class="next-card__btn"
         :disabled="!nextItem.place || travelLoading"
         @tap="estimateTravel"
@@ -33,6 +34,7 @@
         {{ travelLoading ? '定位中…' : '出行建议' }}
       </button>
       <button
+        :class="{ 'is-disabled': !nextItem.place }"
         class="next-card__btn"
         :disabled="!nextItem.place"
         @tap="$emit('map', nextItem)"
@@ -40,6 +42,7 @@
         地图查看
       </button>
       <button
+        :class="{ 'is-disabled': !nextItem.place }"
         class="next-card__btn is-primary"
         :disabled="!nextItem.place"
         @tap="$emit('navigate', nextItem)"
@@ -182,7 +185,7 @@ watch([() => props.nextItem.id, () => props.nextItem.date, () => props.nextItem.
   color: $color-text-regular;
   font-size: 22rpx;
   line-height: 1.5;
-  &[disabled] {
+  &.is-disabled {
     opacity: 0.45;
   }
   &.is-primary {

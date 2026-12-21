@@ -1,5 +1,5 @@
 <template>
-  <view class="page schedule-page" :class="themeClass">
+  <view class="page schedule-page" :class="themeClass" :style="headerStyle">
     <view class="page-heading schedule-heading">
       <view class="schedule-heading__copy">
         <text class="page-heading__eyebrow">SCHEDULE</text>
@@ -62,6 +62,7 @@
         v-for="tab in tabs" :key="tab.id"
         class="mode-tabs__item"
         :class="{ 'is-active': viewMode === tab.id }"
+        :aria-pressed="viewMode === tab.id"
         @tap="viewMode = tab.id"
       >
         {{ tab.label }}
@@ -163,7 +164,7 @@ import { holidayFor } from '@/utils/holidays'
 import { addDays } from '@/utils/xmuSchedule'
 import { useScheduleActions } from './useScheduleActions'
 
-const { themeClass } = useAppSettings()
+const { themeClass, headerStyle } = useAppSettings()
 const schedule = useSchedule()
 const {
   settings, entries, shifts, selectedDate, now, dates, weekNumber, weekRangeLabel, dayLabel,

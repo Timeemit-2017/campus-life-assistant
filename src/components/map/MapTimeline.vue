@@ -15,6 +15,7 @@
     <template v-if="expanded">
       <view class="days">
         <button
+          class="timeline-btn"
           v-for="(day, i) in dates" :key="day" :class="{ selected: day === date, exam: exams.includes(day) }"
           @tap="$emit('date', day)"
         >
@@ -22,8 +23,9 @@
         </button>
       </view>
       <view class="periods">
-        <button :class="{ selected: !period }" @tap="$emit('period', 0)">全天</button>
+        <button class="timeline-btn" :class="{ selected: !period }" @tap="$emit('period', 0)">全天</button>
         <button
+          class="timeline-btn"
           v-for="slot in periods" :key="slot.index" :class="{ selected: slot.index === period }"
           @tap="$emit('period', slot.index)"
         >第{{ slot.index }}节 · {{ slot.start }}</button>
@@ -65,9 +67,9 @@ const labels = ['全部', '课程', '考试', '活动']
 .next { transform: rotate(180deg); }
 .kind { color: $brand-deep; }
 .days { border-top: 1px solid $color-border; padding: 4px 0; }
-button { font-size: 12px; background: transparent; padding: 7px 3px; border-radius: 8px; color: inherit; }
-button::after { border: 0; }
-.days button { flex: 1; }
+.timeline-btn { font-size: 12px; background: transparent; padding: 7px 3px; border-radius: 8px; color: inherit; }
+.timeline-btn::after { border: 0; }
+.days .timeline-btn { flex: 1; }
 .exam { color: $color-error; box-shadow: inset 0 -2px $color-error; }
 .periods {
   width: 430px;
@@ -76,6 +78,6 @@ button::after { border: 0; }
   white-space: nowrap;
   scrollbar-width: thin;
 }
-.periods button { display: inline-block; padding: 6px 10px; margin-right: 3px; }
+.periods .timeline-btn { display: inline-block; padding: 6px 10px; margin-right: 3px; }
 .selected { background: $brand-color; color: white; }
 </style>

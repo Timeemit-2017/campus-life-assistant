@@ -1,7 +1,8 @@
+@use '@/motion.scss' as *;
 .page {
   min-height: 100vh;
-  padding: calc(28rpx + var(--status-bar-height, 0px)) 32rpx
-    calc(180rpx + env(safe-area-inset-bottom));
+  padding: calc(28rpx + var(--header-inset, var(--status-bar-height, 0px))) 32rpx
+    calc(140px + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 .schedule-heading {
@@ -63,8 +64,8 @@
   color: #dce6ee;
 }
 .term-bar__start {
-  flex-shrink: 0;
-  font-size: 20rpx;
+  max-width: 48%;
+  font-size: 22rpx;
   color: #dce6ee;
   text-align: right;
   line-height: 1.5;
@@ -133,7 +134,7 @@
 }
 .reminder-bar__action {
   background: $color-warning;
-  color: #fff;
+  color: $color-bg-card;
 }
 .reminder-bar__dismiss {
   color: $color-warning;
@@ -141,24 +142,30 @@
 }
 .mode-tabs {
   display: flex;
-  gap: $space-sm;
+  gap: 6rpx;
+  padding: 6rpx;
+  border-radius: 24rpx;
+  background: $color-bg-elevated;
   margin-bottom: $space-base;
 }
 .mode-tabs__item {
+  @include selection-feedback;
+  min-width: 0;
+  line-height: 1.45;
   flex: 1;
   margin: 0;
   padding: 16rpx 0;
-  border: 2rpx solid $color-border;
-  border-radius: 999rpx;
-  background: $color-bg-card;
+  border: 0;
+  border-radius: 19rpx;
+  background: transparent;
   color: $color-text-regular;
   font-size: 24rpx;
   font-weight: 700;
   text-align: center;
   &.is-active {
-    border-color: $brand-color;
-    background: $brand-color;
-    color: #fff;
+    box-shadow: $shadow-card;
+    background: $color-bg-card;
+    color: $brand-deep;
   }
   text {
     margin-left: 6rpx;
@@ -169,7 +176,9 @@
 .schedule-fab {
   position: fixed;
   right: 30rpx;
-  bottom: calc(130rpx + env(safe-area-inset-bottom));
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  padding: 0;
+  @include selection-feedback;
   z-index: 95;
   width: 96rpx;
   height: 96rpx;

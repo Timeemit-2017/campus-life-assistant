@@ -33,6 +33,7 @@
       </view>
       <view class="day-browser__ticks">
         <text
+          class="tick-label"
           v-for="mark in hourMarks"
           :key="'tick-' + mark"
           :style="{ left: (mark / 24) * 100 + '%' }"
@@ -246,7 +247,7 @@ const statusColor = computed(() => {
   position: relative;
   height: 15px;
   margin-top: 2px;
-  text {
+  .tick-label {
     position: absolute;
     top: 0;
     transform: translateX(-50%);

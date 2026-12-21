@@ -33,7 +33,7 @@
           :aria-label="'消费格网：' + cell.names.join('、') + '，' + cell.count + '笔，' + cell.amount.toFixed(2) + '元'"
           @tap.stop="handleTap('select-cell', cell)"
         >
-          <text>{{ heatMetric === 'count' ? cell.count + '笔' : '¥' + cell.amount.toFixed(2) }}</text>
+          <text class="atlas-label">{{ heatMetric === 'count' ? cell.count + '笔' : '¥' + cell.amount.toFixed(2) }}</text>
         </button>
         <view
           v-for="(segment, index) in segments" :key="'route-' + index"
@@ -144,7 +144,7 @@
         class="map-scale"
         :style="{ width: ruler.pixels + 'px', bottom: Math.max(24, insets.bottom) + 'px' }"
       >
-        <text>{{ ruler.meters }} 米</text>
+        <text class="atlas-label">{{ ruler.meters }} 米</text>
       </view>
       <view
         v-else

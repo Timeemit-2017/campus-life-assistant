@@ -33,7 +33,7 @@
 @media (max-width: 899px) {
   .navigation-screen.has-schedule-rail .location-status {
     left: 12px;
-    top: calc(220px + var(--status-bar-height, 0px));
+    top: calc(220px + var(--header-inset, var(--status-bar-height, 0px)));
   }
   .navigation-screen.rail-vertical.has-schedule-rail .location-status {
     top: auto;
@@ -48,7 +48,7 @@
   position: absolute;
   left: 12px;
   right: 70px;
-  top: calc(128px + var(--status-bar-height, 0px));
+  top: calc(128px + var(--header-inset, var(--status-bar-height, 0px)));
   z-index: 14;
   max-width: 370px;
   background: $color-bg-card;
@@ -63,7 +63,7 @@
   position: absolute;
   left: 12px;
   right: 70px;
-  top: calc(128px + var(--status-bar-height, 0px));
+  top: calc(128px + var(--header-inset, var(--status-bar-height, 0px)));
   z-index: 17;
   max-width: 380px;
   display: flex;
@@ -173,10 +173,12 @@
   .sheet-grip {
     display: none;
   }
+  /* #ifdef H5 */
   .navigation-screen {
     left: 216px;
     bottom: 0;
   }
+  /* #endif */
   .destination-sheet {
     top: auto;
     max-height: calc(100% - 225px);
@@ -189,7 +191,7 @@
   .location-status {
     left: auto;
     right: 86px;
-    top: 24px;
+    top: calc(24px + var(--header-inset, 0px));
     width: auto;
     min-width: 220px;
     max-width: 360px;
@@ -197,7 +199,7 @@
   .map-schedule-rail {
     left: 24px;
     right: auto;
-    top: 136px;
+    top: calc(136px + var(--header-inset, 0px));
     width: 340px;
     max-width: 340px;
   }
@@ -232,7 +234,7 @@
     max-height: 56%;
   }
   .location-status {
-    top: calc(124px + var(--status-bar-height, 0px));
+    top: calc(124px + var(--header-inset, var(--status-bar-height, 0px)));
     padding: 7px 10px;
   }
 }

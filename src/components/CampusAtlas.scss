@@ -55,7 +55,7 @@
   box-shadow: 0 1px 1px #fff;
   color: #243e54;
   pointer-events: none;
-  text {
+  .atlas-label {
     position: absolute;
     bottom: 2px;
     width: 100%;
@@ -267,6 +267,7 @@
 .atlas-overlay-pin.is-ongoing, .atlas-overlay-pin.is-active { z-index: 9; }
 .atlas-overlay-pin.is-ongoing .atlas-overlay-pin__body {
   animation: atlas-schedule-pulse 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 .atlas-overlay-pin.is-active .atlas-overlay-pin__body {
   box-shadow:
@@ -313,5 +314,5 @@
   color: #16251c;
   font-size: 11px;
   overflow: hidden;
-  text { padding: 2px 4px; background: #ffffffcc; border-radius: 3px; }
+  .atlas-label { padding: 2px 4px; background: #ffffffcc; border-radius: 3px; }
 }

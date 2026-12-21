@@ -1,18 +1,15 @@
 <template>
-  <view
-    id="record-form"
-    class="card entry-card"
-  >
+  <view class="card entry-card">
     <view class="card-head">
       <text class="card-head__title">{{ editingId ? '编辑账单' : '记一笔' }}</text>
-      <button v-if="editingId" class="filter-tag" @tap="resetForm()">取消编辑</button>
+      <button v-if="editingId" class="bill-btn filter-tag" @tap="resetForm()">取消编辑</button>
       <text v-else class="card-hint">只保存在本机</text>
     </view>
     <view class="type-tabs">
       <button
         v-for="type in entryTypes"
         :key="type.key"
-        class="type-tabs__item"
+        class="bill-btn type-tabs__item"
         :class="{ 'is-active': form.type === type.key }"
         @tap="switchType(type.key)"
       >
@@ -24,7 +21,7 @@
       <button
         v-for="cat in activeCategories"
         :key="cat"
-        class="cat-pill"
+        class="bill-btn cat-pill"
         :class="{ 'is-active': form.category === cat }"
         @tap="form.category = cat"
       >
@@ -34,7 +31,7 @@
         />
         <text>{{ cat }}</text>
       </button>
-      <button v-if="form.type === 'expense'" class="cat-pill" @tap="addCategory">＋ 自定义</button>
+      <button v-if="form.type === 'expense'" class="bill-btn cat-pill" @tap="addCategory">＋ 自定义</button>
     </view>
 
     <view class="form-row">
@@ -90,7 +87,7 @@
       />
     </view>
     <button
-      class="submit-btn"
+      class="bill-btn submit-btn"
       @tap="submitRecord"
     >
       {{ editingId ? '保存修改' : `保存${BILL_TYPE_LABELS[form.type]}` }}
@@ -108,6 +105,7 @@ const entryTypes = props.ledger.filters.filter(filter => filter.key !== 'all')
 </script>
 
 <style scoped lang="scss">
+@use '@/motion.scss' as *;
 @import '@/pages/ledger/controls.scss';
 .card-hint {
   color: $color-text-secondary;
@@ -118,6 +116,7 @@ const entryTypes = props.ledger.filters.filter(filter => filter.key !== 'all')
   gap: $space-sm;
   margin-bottom: $space-base;
   &__item {
+    @include selection-feedback;
     flex: 1;
     text-align: center;
     padding: 12rpx 0;
@@ -139,6 +138,7 @@ const entryTypes = props.ledger.filters.filter(filter => filter.key !== 'all')
   margin-bottom: $space-base;
 }
 .cat-pill {
+  @include selection-feedback;
   display: inline-flex;
   align-items: center;
   gap: 8rpx;
@@ -170,6 +170,7 @@ const entryTypes = props.ledger.filters.filter(filter => filter.key !== 'all')
   margin-top: $space-sm;
 }
 .submit-btn {
+  @include selection-feedback;
   margin-top: 24rpx;
   height: 82rpx;
   line-height: 82rpx;

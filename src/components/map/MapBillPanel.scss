@@ -33,7 +33,7 @@
   border-radius: 10px;
   background: $color-bg-soft;
 
-  button {
+  .bill-mode {
     flex: 1;
     padding: 9px 0;
     font-size: 14px;
@@ -68,7 +68,7 @@
 .bill-warning { color: $color-error; }
 
 .heat-key {
-  button {
+  .bill-mode {
     padding: 6px;
     font-size: 12px;
     border-radius: 7px;
@@ -92,13 +92,13 @@
   align-items: baseline;
   margin: 16px 0 8px;
 
-  text:first-child {
+  .bill-detail:first-child {
     font-size: 26px;
     font-weight: 750;
   }
 }
 
-.bill-total text:last-child, .bill-place text:last-child {
+.bill-total .bill-detail:last-child, .bill-place .bill-detail:last-child {
   color: $color-text-secondary;
   font-size: 12px;
   white-space: nowrap;
@@ -116,7 +116,7 @@
   border-bottom: 1px solid $color-bg-soft;
   font-size: 14px;
 
-  text:first-child { text-align: left; }
+  .bill-detail:first-child { text-align: left; }
 }
 
 .bill-empty {

@@ -2,7 +2,7 @@
   <view class="bill-place-picker">
     <view class="place-line">
       <button
-        class="place-trigger"
+        class="bill-btn place-trigger"
         @tap="open = !open"
       >
         <text v-if="snapshot" class="place-label">地图选点</text>
@@ -11,7 +11,7 @@
       </button>
       <button
         v-if="selectedName"
-        class="clear-place"
+        class="bill-btn clear-place"
         aria-label="清除位置"
         @tap="choose(null)"
       >
@@ -30,6 +30,7 @@
       />
       <view class="campus-tabs">
         <button
+          class="bill-btn"
           v-for="item in campuses"
           :key="item.key"
           :class="{ active: campus === item.key }"
@@ -37,34 +38,35 @@
         >
           {{ item.label }}
         </button>
-        <button @tap="choose(null)">不设位置</button>
+        <button class="bill-btn" @tap="choose(null)">不设位置</button>
       </view>
       <scroll-view
         scroll-y
         class="place-results"
       >
         <template v-if="onlineMapEnabled && keyword.trim().length >= 2">
-          <button :disabled="busy" @tap="searchOnline">{{ busy ? '查询中…' : '用此关键词查询高德' }}</button>
-          <text v-if="message" class="no-results">{{ message }}</text>
-          <button v-for="item in online" :key="'online-' + item.id" @tap="choose(item.id)">
-            <text>{{ item.name }}</text>
-            <text>靠近高德地点「{{ item.source }}」</text>
+          <button class="bill-btn" :disabled="busy" @tap="searchOnline">{{ busy ? '查询中…' : '用此关键词查询高德' }}</button>
+          <text v-if="message" class="place-result-label no-results">{{ message }}</text>
+          <button class="bill-btn" v-for="item in online" :key="'online-' + item.id" @tap="choose(item.id)">
+            <text class="place-result-label">{{ item.name }}</text>
+            <text class="place-result-label">靠近高德地点「{{ item.source }}」</text>
           </button>
         </template>
         <button
+          class="bill-btn"
           v-for="place in choices"
           :key="place.id"
           @tap="choose(place.id)"
         >
-          <text>{{ place.name }}</text>
-          <text>{{ place.cat }} · {{ place.zone }}</text>
+          <text class="place-result-label">{{ place.name }}</text>
+          <text class="place-result-label">{{ place.cat }} · {{ place.zone }}</text>
         </button>
-        <text v-if="!choices.length && !online.length && !message" class="no-results">没有匹配的校园地点，可暂不设置。</text>
-        <text v-else-if="!keyword" class="no-results">输入名称查找更多地点</text>
+        <text v-if="!choices.length && !online.length && !message" class="place-result-label no-results">没有匹配的校园地点，可暂不设置。</text>
+        <text v-else-if="!keyword" class="place-result-label no-results">输入名称查找更多地点</text>
       </scroll-view>
     </view>
     <view v-else-if="suggestions.length" class="campus-tabs">
-      <button v-for="place in suggestions" :key="place.id" @tap="choose(place.id)">
+      <button class="bill-btn" v-for="place in suggestions" :key="place.id" @tap="choose(place.id)">
         {{ place.name }} · {{ place.campus === 'siming' ? '思明' : '翔安' }}
       </button>
     </view>
@@ -137,7 +139,7 @@ function choose(id) {
 </script>
 
 <style scoped lang="scss">
-button {
+.bill-btn {
   margin: 0;
   font-size: 13px;
   line-height: 1.6;
@@ -200,7 +202,7 @@ button {
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 0;
-  button {
+  .bill-btn {
     padding: 4px 12px;
     background: $color-bg-card;
     color: $color-text-secondary;
@@ -212,7 +214,7 @@ button {
 }
 .place-results {
   height: 180px;
-  button {
+  .bill-btn {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -221,7 +223,7 @@ button {
     color: $color-text-primary;
     background: transparent;
     border-bottom: 1px solid $color-border;
-    text:last-child {
+    .place-result-label:last-child {
       color: $color-text-secondary;
       font-size: 12px;
     }

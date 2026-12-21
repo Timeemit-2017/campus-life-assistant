@@ -33,8 +33,8 @@
       >
         <text>{{ displayBillScope }}</text>
         <view v-for="bill in displayBills.slice(0, 3)" :key="bill.id" class="pin-bills__row">
-          <text>{{ bill.date.slice(5) }} · {{ bill.note || bill.merchant || bill.category }}</text>
-          <text>{{ BILL_TYPE_LABELS[bill.type] }} ¥{{ Number(bill.amount).toFixed(2) }}</text>
+          <text class="pin-bill-label">{{ bill.date.slice(5) }} · {{ bill.note || bill.merchant || bill.category }}</text>
+          <text class="pin-bill-label">{{ BILL_TYPE_LABELS[bill.type] }} ¥{{ Number(bill.amount).toFixed(2) }}</text>
         </view>
         <button class="plain-button pin-bills__more" @tap="$emit('records')">
           查看全部 {{ displayBills.length }} 笔账单 →
@@ -153,7 +153,7 @@
           v-for="action in actions"
           :key="action.key"
           class="plain-button pin-sheet__btn"
-          :class="{ 'is-primary': action.primary, 'is-active': action.active }"
+          :class="{ 'is-disabled': action.disabled, 'is-primary': action.primary, 'is-active': action.active }"
           :disabled="action.disabled"
           @tap="onAction(action)"
         >
@@ -200,7 +200,7 @@ const ARROW_INSET = 24
 const ICON_INK = '#1a5ba8'
 const ICON_ON_PRIMARY = '#ffffff'
 
-const viewport = ref(uni.getSystemInfoSync())
+const viewport = ref(uni.getWindowInfo?.() || uni.getSystemInfoSync())
 function resize({ size }) {
   viewport.value = size
 }

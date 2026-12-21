@@ -63,6 +63,7 @@ function switchPage(item) {
 </script>
 
 <style lang="scss" scoped>
+@use '@/motion.scss' as *;
 .app-nav {
   position: fixed;
   left: 0;
@@ -71,6 +72,7 @@ function switchPage(item) {
   z-index: 99;
   background: $color-bg-card;
   border-top: 1px solid $color-border;
+  box-shadow: 0 -3px 16px rgba(25, 54, 88, .05);
   padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
@@ -85,7 +87,10 @@ function switchPage(item) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 51px;
+  height: 51px;
+  padding: 0;
+  margin: 0;
+  line-height: 1.3;
   gap: 2px;
   color: $color-text-regular;
   border-radius: 18rpx;
@@ -109,7 +114,7 @@ function switchPage(item) {
 }
 .app-nav__icon-wrap {
   padding: 3px 14px;
-  border-radius: 20rpx;
+  border-radius: 20px;
   display: flex;
 }
 .app-nav__icon {
@@ -124,6 +129,7 @@ function switchPage(item) {
   color: $brand-deep;
   font-weight: 700;
   .app-nav__icon-wrap {
+    @include enter-panel(nav-enter, 3px, .92);
     background: $brand-color-light;
   }
 }
@@ -193,7 +199,7 @@ function switchPage(item) {
     flex-direction: row;
     justify-content: flex-start;
     gap: 12px;
-    min-height: 48px;
+    height: 48px;
     padding: 0 14px;
     border-radius: 12px;
   }

@@ -3,6 +3,7 @@
     <text>图标 · {{ EVENT_ICONS[draft.icon] }}</text>
     <view class="icons">
       <button
+        class="event-option"
         v-for="(title, icon) in EVENT_ICONS"
         :key="icon"
         :aria-label="title"
@@ -18,11 +19,11 @@
     <view v-if="expanded" class="records">
       <input v-model="keyword" placeholder="按日期、商户或分类搜索" />
       <scroll-view scroll-y class="results">
-        <button v-for="row in records" :key="row.id" @tap="toggle(row.id)">
+        <button class="event-option" v-for="row in records" :key="row.id" @tap="toggle(row.id)">
           {{ linkedIds.has(row.id) ? '✓' : '○' }}
           {{ row.date }} · {{ row.merchant || row.category }} · ¥{{ row.amount }}
         </button>
-        <button v-if="limit < matches.length" @tap="limit += 30">显示更多</button>
+        <button class="event-option" v-if="limit < matches.length" @tap="limit += 30">显示更多</button>
         <text v-if="!records.length">暂无匹配账单</text>
       </scroll-view>
       <button v-if="linkedCount" class="link" @tap="draft.billIds = []">解除全部关联</button>
@@ -70,9 +71,9 @@ function toggle(id) {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 5px;
-  button { height: 36px; background: $color-bg-card; border-radius: 8px; }
+  .event-option { height: 36px; background: $color-bg-card; border-radius: 8px; }
   .selected { background: $brand-color; }
 }
-.link, .results button { padding: 8px 0; color: $brand-deep; font-size: 13px; text-align: left; }
+.link, .results .event-option { padding: 8px 0; color: $brand-deep; font-size: 13px; text-align: left; }
 .results { height: 150px; }
 </style>

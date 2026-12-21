@@ -10,6 +10,7 @@
 
     <view class="bill-segments">
       <MapButton
+        class="bill-mode"
         v-for="item in modes"
         :key="item.key"
         :active="mode === item.key"
@@ -43,10 +44,10 @@
       结束日期不能早于开始日期
     </text>
     <view v-if="mode === 'heat'" class="heat-key">
-      <MapButton :active="metric === 'amount'" toggle @activate="emit('update:metric', 'amount')">
+      <MapButton class="bill-mode" :active="metric === 'amount'" toggle @activate="emit('update:metric', 'amount')">
         消费金额
       </MapButton>
-      <MapButton :active="metric === 'count'" toggle @activate="emit('update:metric', 'count')">
+      <MapButton class="bill-mode" :active="metric === 'count'" toggle @activate="emit('update:metric', 'count')">
         消费笔数
       </MapButton>
       <view class="heat-gradient" />
@@ -54,8 +55,8 @@
     </view>
 
     <view class="bill-total">
-      <text>¥{{ total.toFixed(2) }}</text>
-      <text>{{ count }} 笔 · {{ groups.length }} 个地点</text>
+      <text class="bill-detail">¥{{ total.toFixed(2) }}</text>
+      <text class="bill-detail">{{ count }} 笔 · {{ groups.length }} 个地点</text>
     </view>
     <view v-if="selectedCell" class="cell-detail">
       <view class="bill-heading">
@@ -75,10 +76,10 @@
         class="bill-place"
         @activate="emit('select', group)"
       >
-        <text>{{ group.name }}</text>
-        <text>¥{{ group.amount.toFixed(2) }} · {{ group.count }} 笔 →</text>
+        <text class="bill-detail">{{ group.name }}</text>
+        <text class="bill-detail">¥{{ group.amount.toFixed(2) }} · {{ group.count }} 笔 →</text>
       </MapButton>
-      <text v-if="groups.length > maxPlaces" class="bill-caption">
+      <text v-if="groups.length > maxPlaces" class="bill-detail bill-caption">
         地图上另有 {{ groups.length - maxPlaces }} 个地点
       </text>
     </view>

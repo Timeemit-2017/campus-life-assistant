@@ -1,9 +1,9 @@
 <template>
-  <view class="page settings-page" :class="themeClass">
+  <view class="page settings-page" :class="themeClass" :style="headerStyle">
     <view class="page-heading">
       <text class="page-heading__eyebrow">SETTINGS</text>
       <text class="page-heading__title">设置</text>
-      <text class="page-heading__desc">调整外观、地图日程栏方向、日程与账号设置及气泡记账分类。</text>
+      <text class="page-heading__desc">管理外观、日程、账号和快捷记账分类。</text>
     </view>
 
     <view class="settings-card">
@@ -17,6 +17,7 @@
           :key="option.id"
           class="option-card"
           :class="{ 'is-active': appSettings.theme === option.id }"
+          :aria-pressed="appSettings.theme === option.id"
           @tap="chooseTheme(option.id)"
         >
           <view class="theme-preview" :class="'is-' + option.id">
@@ -42,6 +43,7 @@
           :key="option.id"
           class="option-card is-rail"
           :class="{ 'is-active': appSettings.railDirection === option.id }"
+          :aria-pressed="appSettings.railDirection === option.id"
           @tap="chooseRailDirection(option.id)"
         >
           <view class="rail-preview" :class="'is-' + option.id">
@@ -161,6 +163,7 @@ import { useSchedule } from '@/composables/useSchedule'
 const {
   settings: appSettings,
   themeClass,
+  headerStyle,
   setTheme,
   setRailDirection,
   setQuickBillCategories,

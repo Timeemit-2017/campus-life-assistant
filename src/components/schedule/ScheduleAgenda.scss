@@ -186,7 +186,7 @@
   color: $color-text-regular;
   font-size: 11px;
   line-height: 1.5;
-  &[disabled] {
+  &.is-disabled {
     opacity: 0.45;
   }
   &.is-primary {

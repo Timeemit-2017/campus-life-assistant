@@ -4,7 +4,7 @@
       <text class="settings-block__title">提前提醒（分钟）</text>
       <view class="settings-grid">
         <view v-for="(name, key) in kinds" :key="key" class="settings-field">
-          <text>{{ name }}</text>
+          <text class="field-label">{{ name }}</text>
           <input
             :value="minutes[key]"
             type="number"
@@ -20,11 +20,11 @@
     <view class="settings-block">
       <button class="settings-toggle" @tap="emit('change-quiet', 'enabled', !quiet.enabled)">
         <text>免打扰时段</text>
-        <view class="settings-switch" :class="{ on: quiet.enabled }"><view /></view>
+        <view class="settings-switch" :class="{ on: quiet.enabled }"><view class="switch-knob" /></view>
       </button>
       <view v-if="quiet.enabled" class="settings-grid is-time">
         <view v-for="(name, key) in times" :key="key" class="settings-field">
-          <text>{{ name }}</text>
+          <text class="field-label">{{ name }}</text>
           <picker
             mode="time"
             :value="quiet[key]"
@@ -101,7 +101,7 @@ async function enableNotifications() {
 .settings-field {
   flex: 1;
   min-width: 0;
-  text {
+  .field-label {
     display: block;
     font-size: 12px;
     color: $color-text-secondary;
@@ -128,7 +128,7 @@ async function enableNotifications() {
   padding: 2px;
   box-sizing: border-box;
   transition: background 0.18s;
-  view {
+  .switch-knob {
     width: 18px;
     height: 18px;
     border-radius: 50%;
@@ -137,7 +137,7 @@ async function enableNotifications() {
   }
   &.on {
     background: $brand-color;
-    view {
+    .switch-knob {
       transform: translateX(18px);
     }
   }

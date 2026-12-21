@@ -2,6 +2,7 @@
   <view class="schedule-settings">
     <view class="tabs">
       <button
+        class="settings-tab"
         v-for="(label, key) in tabs"
         :key="key"
         :class="{ 'is-active': tab === key }"

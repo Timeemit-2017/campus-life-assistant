@@ -136,6 +136,7 @@ defineExpose({ close })
 </script>
 
 <style scoped lang="scss">
+@use '@/motion.scss' as *;
 .twp {
   flex: 1;
   min-width: 0;
@@ -162,7 +163,7 @@ defineExpose({ close })
 .twp__layer {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 400;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -175,9 +176,12 @@ defineExpose({ close })
   background: rgba(31, 43, 54, 0.42);
 }
 .twp__card {
+  @include enter-panel(time-enter, 8px, .96);
   position: relative;
   width: 100%;
   max-width: 280px;
+  max-height: 100%;
+  overflow-y: auto;
   box-sizing: border-box;
   padding: 16px 18px 14px;
   border-radius: 18px;

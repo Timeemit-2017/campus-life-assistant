@@ -83,6 +83,7 @@
             编辑
           </button>
           <button
+            :class="{ 'is-disabled': !item.place }"
             class="agenda-action"
             :disabled="!item.place"
             @tap.stop="$emit('map', item)"
@@ -90,6 +91,7 @@
             地图
           </button>
           <button
+            :class="{ 'is-disabled': !item.place }"
             class="agenda-action is-primary"
             :disabled="!item.place"
             @tap.stop="$emit('navigate', item)"

@@ -1,7 +1,7 @@
 <template>
   <button
     class="plain-button map-button"
-    :class="{ 'is-active': active, 'is-vertical': vertical }"
+    :class="{ 'is-disabled': disabled, 'is-active': active, 'is-vertical': vertical }"
     :aria-label="label"
     :title="label"
     :aria-pressed="toggle ? active : undefined"
@@ -19,6 +19,7 @@
 </template>
 <script setup>
 import MapIcon from './MapIcon.vue'
+defineOptions({ options: { virtualHost: true, styleIsolation: 'shared' } })
 defineProps({
   label: String,
   icon: String,
@@ -44,7 +45,7 @@ defineEmits(['activate'])
   flex-direction: column;
   gap: 2px;
 }
-.map-button[disabled] {
+.map-button.is-disabled {
   opacity: 0.5;
 }
 </style>

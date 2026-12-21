@@ -1,5 +1,5 @@
 <template>
-  <view class="page home-page" :class="themeClass">
+  <view class="page home-page" :class="themeClass" :style="headerStyle">
     <view class="home-top">
       <view>
         <text class="home-top__brand">校园生活助手</text>
@@ -235,7 +235,7 @@ import {
   loadScheduleShifts
 } from '@/utils/schedule'
 
-const { themeClass } = useAppSettings()
+const { themeClass, headerStyle } = useAppSettings()
 const overview = ref(getHomeOverview())
 const nextSchedule = ref(null)
 const now = ref(new Date())

@@ -9,6 +9,24 @@ import {
   saveAppSettings
 } from '../utils/appSettings.js'
 
+// 自定义导航栏需要给微信右上角的菜单按钮留出整行空间。
+function readHeaderInset() {
+  // #ifdef MP-WEIXIN
+  if (typeof uni === 'undefined') return 0
+  try {
+    const bottom = uni.getMenuButtonBoundingClientRect?.()?.bottom
+    if (Number.isFinite(bottom) && bottom > 0) return Math.ceil(bottom)
+  } catch {}
+  try {
+    return (uni.getWindowInfo?.().statusBarHeight || 20) + 44
+  } catch { return 64 }
+  // #endif
+  return 0
+}
+
+export const headerInset = ref(readHeaderInset())
+const headerStyle = computed(() => headerInset.value ? { '--header-inset': headerInset.value + 'px' } : {})
+
 const settings = ref(loadAppSettings())
 const systemDark = ref(detectSystemDark())
 let initialized = false
@@ -25,6 +43,9 @@ function handleSystemThemeChange(isDark) {
 export function initAppSettings() {
   if (initialized) return
   initialized = true
+  // #ifdef MP-WEIXIN
+  if (typeof uni !== 'undefined') uni.onWindowResize?.(() => { headerInset.value = readHeaderInset() })
+  // #endif
   syncDocumentTheme()
   // #ifdef H5
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -86,6 +107,7 @@ export function useAppSettings() {
   return {
     settings,
     themeClass,
+    headerStyle,
     railDirection,
     reload,
     update,

@@ -3,7 +3,7 @@
     <view class="heading">
       <text class="title">支出趋势</text>
       <view class="tabs">
-      <button v-for="tab in periods" :key="tab.key" :class="{ active: tab.key === period }" @tap="period = tab.key">
+      <button class="bill-btn" v-for="tab in periods" :key="tab.key" :class="{ active: tab.key === period }" @tap="period = tab.key">
           {{ tab.label }}
         </button>
       </view>
@@ -14,14 +14,14 @@
     </view>
     <view class="bars">
       <button
-        v-for="(item, i) in trend" :key="item.start" class="bar"
+        v-for="(item, i) in trend" :key="item.start" class="bill-btn bar"
         :class="{ selected: selected === i }" :aria-label="item.start + '起支出' + item.amount + '元'"
         @tap="selected = i"
       >
         <view class="bar-body">
           <view class="bar-value" :style="{ height: item.percent + '%' }" />
         </view>
-        <text>{{ period !== 'day' || i % 5 === 0 ? item.label : '' }}</text>
+        <text class="bar-label">{{ period !== 'day' || i % 5 === 0 ? item.label : '' }}</text>
       </button>
     </view>
     <text v-if="selection" class="caption">
@@ -34,7 +34,7 @@
         <view class="center">{{ slices[0].percent }}%</view>
       </view>
       <view class="legend">
-        <button v-for="slice in slices" :key="slice.name" @tap="emit('drill', slice)">
+        <button class="bill-btn" v-for="slice in slices" :key="slice.name" @tap="emit('drill', slice)">
           <view class="legend__row">
             <view class="dot" :style="{ background: slice.color }" />
             <text class="name">{{ slice.name }}</text>
@@ -105,7 +105,7 @@ function selectAngle(event) {
 </script>
 
 <style lang="scss" scoped>
-button {
+.bill-btn {
   margin: 0; padding: 0; border-radius: 0; font-size: inherit; line-height: 1.5;
   color: inherit; background: transparent;
   &::after { border: 0; }
@@ -118,13 +118,13 @@ button {
 .caption { display: block; min-height: 18px; }
 .tabs {
   display: flex; background: $color-bg-soft; border-radius: 8px;
-  button { padding: 5px 12px; border-radius: 8px; }
+  .bill-btn { padding: 5px 12px; border-radius: 8px; }
   .active { background: $brand-color; color: #fff; }
 }
 .bars { display: flex; margin-top: 16px; }
 .bar {
   flex: 1; min-width: 0; overflow: visible; font-size: 11px; color: $color-text-secondary;
-  text { display: block; height: 18px; }
+  .bar-label { display: block; height: 18px; }
 }
 .bar-body { height: 98px; display: flex; justify-content: center; align-items: flex-end; border-bottom: 1px solid $color-border; margin-bottom: 6px; }
 .bar-value { background: #a8c4ca; width: 70%; max-width: 28px; border-radius: 4px 4px 0 0; }
@@ -134,7 +134,7 @@ button {
 .center { background: $color-bg-card; width: 76px; height: 76px; line-height: 76px; text-align: center; font-size: 18px; font-weight: 700; border-radius: 50%; }
 .legend {
   flex: 1; min-width: 0;
-  button { width: 100%; text-align: left; padding: 5px 0; }
+  .bill-btn { width: 100%; text-align: left; padding: 5px 0; }
 }
 .legend__row { display: flex; align-items: center; gap: 6px; }
 .legend__track {

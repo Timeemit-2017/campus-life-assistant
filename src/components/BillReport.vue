@@ -1,6 +1,6 @@
 <template>
   <view class="report">
-    <button class="make-report" :disabled="busy" @tap="render">
+    <button class="bill-btn make-report" :disabled="busy" @tap="render">
       {{ busy ? '正在绘制…' : '生成月度报告' }}
     </button>
     <canvas class="report-canvas" canvas-id="monthlyReport" id="monthlyReport" />
@@ -8,13 +8,13 @@
       <image class="poster" mode="widthFix" :src="url" @tap="preview" />
       <view class="report-actions">
         <!-- #ifdef H5 -->
-        <button v-if="shareable" @tap="share">分享长图</button>
-        <button @tap="download">下载长图</button>
+        <button class="bill-btn" v-if="shareable" @tap="share">分享长图</button>
+        <button class="bill-btn" @tap="download">下载长图</button>
         <!-- #endif -->
         <!-- #ifndef H5 -->
-        <button @tap="preview">预览与分享长图</button>
+        <button class="bill-btn" @tap="preview">预览与分享长图</button>
         <!-- #endif -->
-        <button @tap="url = ''">收起</button>
+        <button class="bill-btn" @tap="url = ''">收起</button>
       </view>
     </template>
   </view>
@@ -106,7 +106,7 @@ async function share() {
 .report-canvas { position: fixed; left: -1000px; top: 0; width: 360px; height: 540px; pointer-events: none; }
 .poster { display: block; width: 100%; max-width: 360px; margin: 12px auto; border-radius: 8px; }
 .report-actions { display: flex; gap: 10px; }
-button {
+.bill-btn {
   margin: 0; flex: 1; font-size: 14px; line-height: 2.8; background: $brand-color-light; color: $brand-color;
   &::after { border: 0; }
 }

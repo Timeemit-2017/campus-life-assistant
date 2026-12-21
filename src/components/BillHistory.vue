@@ -6,14 +6,14 @@
         <button
           v-for="f in filters"
           :key="f.key"
-          class="filter-tag"
+          class="bill-btn filter-tag"
           :class="{ 'is-active': listFilter === f.key }"
           @tap="listFilter = f.key"
         >
           {{ f.label }}
         </button>
         <button
-          class="export-btn"
+          class="bill-btn export-btn"
           @tap="copyExport"
         >
           导出本月
@@ -28,6 +28,7 @@
         aria-label="搜索账单"
       />
       <picker
+        class="category-picker"
         :range="availableCategories"
         :value="categoryIndex"
         @change="selectCategory"
@@ -43,7 +44,7 @@
       <picker mode="date" :value="dateRange.end || dateRange.start || currentMonth + '-01'" :start="dateRange.start || '1900-01-01'" @change="dateRange.end = $event.detail.value">
         <view class="date-btn">{{ dateRange.end || '结束日期' }}</view>
       </picker>
-      <button v-if="dateRange.start || dateRange.end" class="filter-tag" @tap="clearDateRange">清除</button>
+      <button v-if="dateRange.start || dateRange.end" class="bill-btn filter-tag" @tap="clearDateRange">清除</button>
     </view>
     <view
       v-if="allMonths"
@@ -51,7 +52,7 @@
     >
       <text>{{ filterDescription }}</text>
       <button
-        class="filter-tag"
+        class="bill-btn filter-tag"
         @tap="clearMapFilter"
       >
         清除范围
@@ -75,14 +76,14 @@
       </text>
       <button
         v-if="!records.length"
-        class="empty-box__btn"
+        class="bill-btn empty-box__btn"
         @tap="fillSampleLedger"
       >
         体验示例账单
       </button>
       <button
         v-else
-        class="empty-box__btn"
+        class="bill-btn empty-box__btn"
         @tap="clearFilters"
       >
         查看全部
@@ -111,14 +112,14 @@
           </text>
           <button
             v-if="item.placeId != null || item.place"
-            class="bill-location"
+            class="bill-btn bill-location"
             @tap="showOnMap(item)"
           >
             ⌖ {{ placeName(item.placeId, item.place) }} ↗
           </button>
           <button
             v-else
-            class="bill-location is-missing"
+            class="bill-btn bill-location is-missing"
             @tap="emit('edit', item)"
           >
             ＋ 补充位置
@@ -133,9 +134,9 @@
           {{ BILL_SIGNS[item.type] }}¥{{ Number(item.amount).toFixed(2) }}
         </text>
         <text v-if="item.type === 'neutral'" class="neutral-label">不计收支</text>
-        <button class="bill-item__edit" @tap.stop="emit('edit', item)">编辑</button>
+        <button class="bill-btn bill-item__edit" @tap.stop="emit('edit', item)">编辑</button>
         <button
-          class="bill-item__del"
+          class="bill-btn bill-item__del"
           @tap.stop="confirmDelete(item)"
         >
           删除
@@ -144,7 +145,7 @@
     </view>
     <button
       v-if="visibleRecords.length < filteredList.length"
-      class="empty-box__btn load-more"
+      class="bill-btn empty-box__btn load-more"
       @tap="visibleCount += 50"
     >
       再显示 50 笔（已显示 {{ visibleRecords.length }} / {{ filteredList.length }}）

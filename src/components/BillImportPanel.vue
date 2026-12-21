@@ -5,7 +5,7 @@
         <text class="eyebrow">IMPORT</text>
         <text class="title">导入账单</text>
       </view>
-      <button @tap="$emit('close')">收起</button>
+      <button class="bill-btn" @tap="$emit('close')">收起</button>
     </view>
 
     <BillImportSource v-show="!reviewing && !result" @parsed="start" />
@@ -22,20 +22,20 @@
       <text class="note">重复率 {{ stats.rate }}% · 已排除 {{ stats.skipped }} 笔关闭/失败交易</text>
 
       <view v-if="stats.errors" id="review-errors" class="error-list">
-        <button :disabled="editing !== null" @tap="showErrors = !showErrors">
+        <button class="bill-btn" :disabled="editing !== null" @tap="showErrors = !showErrors">
           {{ showErrors ? '收起' : '查看' }}异常行（未修正将跳过）
         </button>
         <template v-if="showErrors">
           <view v-for="error in visibleErrors" :key="error.line" class="row-error">
-            <text>第 {{ error.line }} 行 · {{ error.message }}</text>
-            <text>{{ error.preview }}</text>
+            <text class="error-line">第 {{ error.line }} 行 · {{ error.message }}</text>
+            <text class="error-line">{{ error.preview }}</text>
             <BillCorrection
               v-if="editing === error.line"
               :row="error.draft"
               @save="saveEdit"
               @cancel="editing = null"
             />
-            <button v-else :disabled="editing !== null" @tap="editing = error.line">
+            <button class="bill-btn" v-else :disabled="editing !== null" @tap="editing = error.line">
               补录此行
             </button>
           </view>
@@ -82,10 +82,10 @@
       </text>
 
       <view class="confirm-actions">
-        <button @tap="reset">重新选择</button>
+        <button class="bill-btn" @tap="reset">重新选择</button>
         <button
           v-if="stats.pending"
-          class="primary-button"
+          class="bill-btn primary-button"
           :disabled="!stats.selected || editing !== null"
           @tap="submit"
         >
@@ -140,7 +140,7 @@ async function submit() {
   border-radius: 18px;
 }
 
-button {
+.bill-btn {
   margin: 0;
   padding: 6px 0;
   font-size: 14px;
@@ -222,14 +222,14 @@ button {
   background: #fff4e8;
   color: #8c5b2e;
 
-  button { color: inherit; }
+  .bill-btn { color: inherit; }
 }
 
 .row-error {
   margin-top: 9px;
   font-size: 13px;
 
-  text {
+  .error-line {
     display: block;
     overflow-wrap: anywhere;
   }
@@ -238,7 +238,7 @@ button {
 .confirm-actions {
   margin-top: 20px;
 
-  button {
+  .bill-btn {
     flex: 1;
     padding: 11px 6px;
     border-radius: 10px;

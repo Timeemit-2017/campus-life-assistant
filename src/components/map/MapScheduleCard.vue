@@ -86,7 +86,7 @@ import MapIcon from '@/components/MapIcon.vue'
 import { kindMeta, occurrenceStatus } from '@/utils/schedule'
 import { formatCountdown, formatDateWithWeekday } from '@/utils/xmuSchedule'
 
-defineOptions({ options: { styleIsolation: 'shared' } })
+defineOptions({ options: { styleIsolation: 'shared', virtualHost: true } })
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -329,7 +329,7 @@ onUpdated(() => {
   font-size: 12px;
   color: $color-text-regular;
 
-  &[disabled] {
+  &.is-disabled {
     opacity: 0.45;
   }
   &.is-primary {

@@ -2,23 +2,23 @@
   <view class="route-panel">
     <view class="row">
       <text class="heading">去{{ target.name }}</text>
-      <MapButton label="关闭路线" icon="close" @activate="$emit('close')" />
+      <MapButton class="route-choice" label="关闭路线" icon="close" @activate="$emit('close')" />
     </view>
     <view class="row">
       <input
         v-model="keyword" class="origin" placeholder="搜索起点" maxlength="40"
         @input="origin = null"
       />
-      <MapButton class="route-btn" icon="target" :size="16" @activate="locate">我的位置</MapButton>
+      <MapButton class="route-choice route-btn" icon="target" :size="16" @activate="locate">我的位置</MapButton>
     </view>
     <view v-if="!origin" class="origins">
-      <button v-for="place in candidates" :key="place.id" @tap="select(place)">{{ place.name }}</button>
+      <button class="route-choice" v-for="place in candidates" :key="place.id" @tap="select(place)">{{ place.name }}</button>
       <text v-if="!candidates.length">未找到有导航坐标的地点</text>
     </view>
     <view class="row">
-      <button :class="{ active: mode === 'walk' }" @tap="mode = 'walk'">步行</button>
-      <button :class="{ active: mode === 'bike' }" @tap="mode = 'bike'">骑行</button>
-      <MapButton class="route-btn" icon="route" :size="16" @activate="navigate">外部导航</MapButton>
+      <button class="route-choice" :class="{ active: mode === 'walk' }" @tap="mode = 'walk'">步行</button>
+      <button class="route-choice" :class="{ active: mode === 'bike' }" @tap="mode = 'bike'">骑行</button>
+      <MapButton class="route-choice route-btn" icon="route" :size="16" @activate="navigate">外部导航</MapButton>
     </view>
     <text v-if="route" class="estimate">约 {{ route.meters }} 米 · {{ route.minutes }} 分钟</text>
     <text v-if="route">{{ route.online ? '高德路线' : '校园路网估算' }}，虚线为接驳段{{ mode === 'bike' ? '，请遵守限骑标识' : '' }}</text>
@@ -119,8 +119,8 @@ watch([origin, mode], async ([start, travel]) => {
 .heading, .estimate { display: block; font-size: 16px; font-weight: 700; color: $brand-deep; }
 .origin { background: $color-bg-soft; border-radius: 8px; padding: 8px; min-width: 0; flex: 1; }
 .origins { max-height: 115px; margin-bottom: 8px; overflow-y: auto; }
-button { background: $color-bg-soft; color: $color-text-primary; font-size: 13px; padding: 7px 12px; }
-button::after { border: 0; }
-.origins button { background: transparent; text-align: left; }
+.route-choice { background: $color-bg-soft; color: $color-text-primary; font-size: 13px; padding: 7px 12px; }
+.route-choice::after { border: 0; }
+.origins .route-choice { background: transparent; text-align: left; }
 .active { color: #fff; background: $brand-color; }
 </style>

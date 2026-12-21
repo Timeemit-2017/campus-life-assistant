@@ -1,10 +1,7 @@
 <template>
   <view class="map-overlays">
     <view class="search-rail">
-      <view
-        class="search-surface"
-        :style="searchSurfaceStyle"
-      >
+      <view class="search-surface">
         <MapButton
           class="campus-picker"
           :label="'选择校区，当前' + meta.name"
@@ -54,11 +51,11 @@
           icon="school"
           @activate="$emit('select-campus', key)"
         >
-          <view>
-            <text>{{ item.name }}</text>
-            <text>{{ campusCounts[key] }} 个校园地点</text>
+          <view class="campus-copy">
+            <text class="overlay-label">{{ item.name }}</text>
+            <text class="overlay-label">{{ campusCounts[key] }} 个校园地点</text>
           </view>
-          <text v-if="campus === key">✓</text>
+          <text class="overlay-label" v-if="campus === key">✓</text>
         </MapButton>
       </view>
       <view class="quick-filters">
@@ -123,7 +120,7 @@
       <view v-if="overlay === 'results'" class="match-list">
         <view class="match-head">
           <text>{{ category === '全部' ? '搜索结果' : category }} · {{ results.length }} 个地点</text>
-          <MapButton icon="up" label="收起搜索结果" :size="18" @activate="$emit('close-overlay')" />
+          <MapButton class="overlay-action" icon="up" label="收起搜索结果" :size="18" @activate="$emit('close-overlay')" />
         </view>
         <scroll-view v-if="results.length" class="match-scroll" scroll-y>
           <MapButton
@@ -136,8 +133,8 @@
             :label="place.name"
             @activate="$emit('select-place', place)"
           >
-            <text>{{ place.name }}</text>
-            <text>{{ place.zone }}</text>
+            <text class="overlay-label">{{ place.name }}</text>
+            <text class="overlay-label">{{ place.zone }}</text>
           </MapButton>
           <MapButton v-if="results.length > resultLimit" class="match-row" @activate="resultLimit += 20">
             显示更多
@@ -151,8 +148,9 @@
         v-if="overlay === 'more'"
         class="more-filters"
       >
-        <MapButton @activate="switchAppTab('index')">首页概览</MapButton>
+        <MapButton class="overlay-action" @activate="switchAppTab('index')">首页概览</MapButton>
         <MapButton
+          class="overlay-action"
           v-for="cat in extraCategories"
           :key="cat"
           :active="category === cat"
@@ -161,7 +159,7 @@
         >
           {{ cat }}
         </MapButton>
-        <MapButton @activate="$emit('toggle-overlay', 'shuttle')">校车信息</MapButton>
+        <MapButton class="overlay-action" @activate="$emit('toggle-overlay', 'shuttle')">校车信息</MapButton>
       </view>
     </view>
 
@@ -253,21 +251,6 @@ const emit = defineEmits([
 ])
 
 const resultLimit = ref(20)
-const capsuleGap = ref(0)
-try {
-  const capsule =
-    typeof uni.getMenuButtonBoundingClientRect === 'function'
-      ? uni.getMenuButtonBoundingClientRect()
-      : null
-  if (capsule && Number.isFinite(capsule.left)) {
-    const info = uni.getSystemInfoSync()
-    const width = info.windowWidth || info.screenWidth || 0
-    capsuleGap.value = Math.max(0, Math.ceil(width - capsule.left - 4))
-  }
-} catch {}
-const searchSurfaceStyle = computed(() =>
-  capsuleGap.value ? { marginRight: capsuleGap.value + 'px' } : {}
-)
 
 watch(() => props.results, () => {
   resultLimit.value = 20

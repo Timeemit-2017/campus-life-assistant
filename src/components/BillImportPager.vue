@@ -1,8 +1,8 @@
 <template>
   <view v-if="count > 1" class="pagination">
-    <button :disabled="disabled || modelValue === 0" @tap="go(-1)">上一页</button>
+    <button class="bill-btn" :disabled="disabled || modelValue === 0" @tap="go(-1)">上一页</button>
     <text>{{ modelValue + 1 }} / {{ count }}</text>
-    <button :disabled="disabled || modelValue >= count - 1" @tap="go(1)">下一页</button>
+    <button class="bill-btn" :disabled="disabled || modelValue >= count - 1" @tap="go(1)">下一页</button>
   </view>
 </template>
 
@@ -34,7 +34,7 @@ async function go(delta) {
   font-size: 13px;
 }
 
-button {
+.bill-btn {
   margin: 0;
   background: $color-bg-soft;
   padding: 7px 14px;

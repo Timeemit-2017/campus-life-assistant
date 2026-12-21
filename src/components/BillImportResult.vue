@@ -12,8 +12,8 @@
       </view>
     </view>
     <view class="actions">
-      <button @tap="emit('close')">查看账本 →</button>
-      <button @tap="emit('reset')">继续导入</button>
+      <button class="bill-btn" @tap="emit('close')">查看账本 →</button>
+      <button class="bill-btn" @tap="emit('reset')">继续导入</button>
     </view>
   </view>
 </template>
@@ -41,5 +41,5 @@ function styleFor(cell) {
 .preview { position: relative; padding-bottom: 100%; background: $color-bg-soft; }
 .base { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 .cell { position: absolute; opacity: .85; }
-button { margin: 0; background: transparent; padding: 0; font-size: 14px; color: $brand-color; &::after { border: 0; } }
+.bill-btn { margin: 0; background: transparent; padding: 0; font-size: 14px; color: $brand-color; &::after { border: 0; } }
 </style>

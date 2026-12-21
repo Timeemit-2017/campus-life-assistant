@@ -21,8 +21,8 @@
         ‹
       </button>
       <view class="week-toolbar__label">
-        <text>{{ toolbarTitle }}</text>
-        <text>{{ toolbarSubtitle }}</text>
+        <text class="week-label">{{ toolbarTitle }}</text>
+        <text class="week-label">{{ toolbarSubtitle }}</text>
       </view>
       <button
         class="week-toolbar__arrow"
@@ -188,7 +188,7 @@ const weekExtras = computed(() =>
 .week-toolbar__label {
   flex: 1;
   text-align: center;
-  text {
+  .week-label {
     display: block;
     &:first-child {
       font-size: 24rpx;

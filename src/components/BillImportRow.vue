@@ -2,7 +2,7 @@
   <view class="review-row" :class="{ excluded: row.excluded }">
     <view class="review-head">
       <button
-        class="selection"
+        class="bill-btn selection"
         :disabled="isEditing"
         :aria-label="row.excluded ? '加入此笔账单' : '跳过此笔账单'"
         @tap="emit('toggle')"
@@ -32,7 +32,7 @@
           <view class="category-select">{{ row.category }} ⌄</view>
         </picker>
         <button
-          class="edit"
+          class="bill-btn edit"
           :disabled="editing !== null"
           @tap="emit('edit', row.importLine)"
         >
@@ -79,7 +79,7 @@ const sign = computed(() => ({ expense: '−', income: '+' })[props.row.type] ||
   gap: 10px;
 }
 
-button {
+.bill-btn {
   margin: 0;
   padding: 0;
   font-size: 14px;

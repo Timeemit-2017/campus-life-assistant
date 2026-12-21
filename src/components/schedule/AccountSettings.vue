@@ -36,15 +36,15 @@
       <template v-else>
         <text class="settings-note">仅备份已保存的日程、学期设置和调课记录。</text>
         <view class="settings-cloud">
-          <button class="settings-cloud__btn" :disabled="cloudBusy" @tap="backupToCloud">
+          <button :class="{ 'is-disabled': cloudBusy }" class="settings-cloud__btn" :disabled="cloudBusy" @tap="backupToCloud">
             备份到云端
           </button>
-          <button class="settings-cloud__btn" :disabled="cloudBusy" @tap="restoreFromCloud">
+          <button :class="{ 'is-disabled': cloudBusy }" class="settings-cloud__btn" :disabled="cloudBusy" @tap="restoreFromCloud">
             从云端恢复
           </button>
         </view>
         <text v-if="cloudMessage" class="settings-note is-cloud">{{ cloudMessage }}</text>
-        <button class="remove-backup" :disabled="cloudBusy" @tap="confirmDeleteBackup">
+        <button :class="{ 'is-disabled': cloudBusy }" class="remove-backup" :disabled="cloudBusy" @tap="confirmDeleteBackup">
           删除云端备份
         </button>
       </template>
@@ -208,7 +208,7 @@ function confirmDeleteBackup() {
   color: $brand-deep;
   font-size: 12px;
   font-weight: 700;
-  &[disabled] {
+  &.is-disabled {
     opacity: 0.5;
   }
 }

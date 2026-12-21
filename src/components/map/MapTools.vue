@@ -56,6 +56,7 @@
           @activate="$emit('update:nativeMap', false)"
         >
           <image
+            class="layer-preview"
             :src="meta.image"
             mode="aspectFill"
           />
@@ -84,7 +85,7 @@
           class="switch"
           :class="{ on: labels }"
         >
-          <view />
+          <view class="switch-knob" />
         </view>
       </MapButton>
       <MapButton
@@ -99,7 +100,7 @@
           class="switch"
           :class="{ on: showSchedule }"
         >
-          <view />
+          <view class="switch-knob" />
         </view>
       </MapButton>
       <MapButton

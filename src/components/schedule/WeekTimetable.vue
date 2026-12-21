@@ -87,8 +87,10 @@
         v-if="!blocks.length"
         class="week-empty"
       >
-        <text>{{ emptyTitle }}</text>
-        <text>{{ emptySubtitle }}</text>
+        <view class="empty-copy">
+          <text class="empty-title">{{ emptyTitle }}</text>
+          <text class="empty-hint">{{ emptySubtitle }}</text>
+        </view>
       </view>
     </view>
   </scroll-view>
@@ -154,7 +156,9 @@ const emptyTitle = computed(() => {
 const emptySubtitle = computed(() => {
   if (props.mode === 'term') return '新增或导入课程后会显示在这里'
   if (props.mode === 'day') return '可切换本周课表查看更多安排'
-  return '考试与活动见下方「本周考试与活动」'
+  return props.occurrences.some(item => item.kind !== 'class')
+    ? '下滑查看本周考试与活动'
+    : '点右下角的「＋」添加课程'
 })
 
 const periodRows = computed(() =>
@@ -378,31 +382,40 @@ function selectBlock(block) {
 .class-block.is-ongoing {
   box-shadow: 0 0 0 2px $color-bg-card, 0 0 0 4px $brand-color;
   animation: schedule-pulse 1.8s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 .week-empty {
   position: absolute;
-  inset: 48px 0 0 56px;
+  top: 48px;
+  left: 56px;
+  right: 0;
+  max-height: 36vh;
+  bottom: 0;
   z-index: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 12px;
   pointer-events: none;
   text-align: center;
-  color: $color-text-secondary;
-  font-size: 12px;
-  text {
-    display: block;
-  }
-  text:last-child {
-    font-size: 10px;
-    opacity: 0.8;
-  }
 }
-.week-grid.is-day .week-empty {
-  inset: 48px 0 0 0;
+.empty-copy {
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid $color-border;
+  background: $color-bg-card;
+  box-shadow: $shadow-card;
+}
+.empty-title {
+  display: block;
+  color: $brand-deep;
+  font-size: 14px;
+  font-weight: 700;
+}
+.empty-hint {
+  display: block;
+  margin-top: 3px;
+  color: $color-text-regular;
+  font-size: 12px;
 }
 @media (max-width: 600px) {
   .week-grid {
@@ -459,11 +472,7 @@ function selectBlock(block) {
     font-size: 8px;
   }
   .week-empty {
-    inset: 48px 0 0 32px;
-    font-size: 11px;
-  }
-  .week-grid.is-day .week-empty {
-    inset: 48px 0 0 0;
+    left: 32px;
   }
 }
 @keyframes schedule-pulse {

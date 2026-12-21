@@ -232,6 +232,7 @@
           class="editor-warn"
         >
           <text
+            class="editor-message"
             v-for="conflict in conflicts"
             :key="conflict.aId + conflict.bId"
           >
@@ -244,6 +245,7 @@
           class="editor-errors"
         >
           <text
+            class="editor-message"
             v-for="error in errors"
             :key="error"
           >

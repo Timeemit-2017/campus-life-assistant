@@ -1,6 +1,7 @@
+@use '@/motion.scss' as *;
 .page {
   min-height: 100vh;
-  padding: calc(28rpx + var(--status-bar-height, 0px)) 32rpx
+  padding: calc(28rpx + var(--header-inset, var(--status-bar-height, 0px))) 32rpx
     calc(180rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
@@ -24,9 +25,9 @@
 .settings-card__desc {
   display: block;
   margin-top: 6rpx;
-  font-size: 21rpx;
+  font-size: 23rpx;
   line-height: 1.6;
-  color: $color-text-secondary;
+  color: $color-text-regular;
 }
 .option-grid {
   display: grid;
@@ -37,6 +38,8 @@
   }
 }
 .option-card {
+  @include selection-feedback;
+  position: relative;
   margin: 0;
   padding: 14rpx 10rpx 12rpx;
   display: flex;
@@ -51,7 +54,21 @@
   font-weight: 700;
   line-height: 1.4;
   &.is-active {
-    border-color: $brand-color;
+    border-color: $brand-deep;
+    &::before {
+      content: '✓';
+      position: absolute;
+      top: 7rpx;
+      right: 7rpx;
+      width: 30rpx;
+      height: 30rpx;
+      line-height: 30rpx;
+      border-radius: 50%;
+      font-size: 20rpx;
+      background: $brand-color;
+      color: #fff;
+      @include enter-panel(check-enter, 0, .65);
+    }
     background: $brand-color-light;
     color: $brand-deep;
   }

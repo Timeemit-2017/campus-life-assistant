@@ -1,11 +1,11 @@
 <template>
-  <view class="page" :class="themeClass">
+  <view class="page" :class="themeClass" :style="headerStyle">
     <view class="page-heading">
       <text class="page-heading__eyebrow">LEDGER</text>
       <text class="page-heading__title">账单管理</text>
       <view class="heading-actions">
         <button
-          class="export-btn"
+          class="bill-btn export-btn"
           @tap="showImport = !showImport"
         >
           {{ showImport ? '收起导入' : '导入微信 / 支付宝账单' }}
@@ -20,14 +20,14 @@
     <view class="hero-card">
       <view class="month-bar">
         <button
-          class="month-bar__btn"
+          class="bill-btn month-bar__btn"
           @tap="shiftMonth(-1)"
         >
           ‹ 上月
         </button>
         <text class="month-bar__title">{{ currentMonth }} 账本</text>
         <button
-          class="month-bar__btn"
+          class="bill-btn month-bar__btn"
           @tap="shiftMonth(1)"
         >
           下月 ›
@@ -48,7 +48,7 @@
         </view>
       </view>
       <button
-        class="plain-button budget"
+        class="bill-btn plain-button budget"
         aria-label="设置月度预算"
         @tap="editBudget()"
       >
@@ -73,7 +73,7 @@
         <picker :range="expenseCategories" @change="editBudget(expenseCategories[Number($event.detail.value)])">
           <view class="budget-option">分类预算 ⌄</view>
         </picker>
-        <button v-for="item in categoryProgress" :key="item.name" class="budget-option" @tap="editBudget(item.name)">
+        <button v-for="item in categoryProgress" :key="item.name" class="bill-btn budget-option" @tap="editBudget(item.name)">
           {{ item.name }} ¥{{ item.used }} / {{ item.limit }} · {{ item.percent }}%
         </button>
       </view>
@@ -81,7 +81,9 @@
 
     <view class="ledger-grid">
       <view class="left-column">
-        <BillEntry :ledger="ledger" :amount-focus="amountFocus" />
+        <view id="record-form">
+          <BillEntry :ledger="ledger" :amount-focus="amountFocus" />
+        </view>
         <view v-if="summary.categoryStats.length" class="card analysis-card">
           <BillAnalytics :records="records" :summary="summary" :month="currentMonth" @drill="showCategory" />
         </view>
@@ -106,7 +108,7 @@ import { useLedger } from '@/composables/useLedger'
 import { useAppSettings } from '@/composables/useAppSettings'
 import { findPlaceById } from '@/utils/xmuMapData'
 
-const { themeClass } = useAppSettings()
+const { themeClass, headerStyle } = useAppSettings()
 const ledger = useLedger(findPlaceById)
 const {
   records, budget, currentMonth, form, summary, expenseCategories, categoryBudgets, budgetStatusClass,

@@ -1,7 +1,8 @@
+@use '@/motion.scss' as *;
 @import './controls.scss';
 .page {
   min-height: 100vh;
-  padding: calc(32rpx + var(--status-bar-height, 0px)) 32rpx
+  padding: calc(32rpx + var(--header-inset, var(--status-bar-height, 0px))) 32rpx
     calc(160rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
@@ -23,6 +24,9 @@
   gap: 8px;
   font-size: 13px;
   .budget-option {
+    font-size: 12px;
+    color: inherit;
+    overflow-wrap: anywhere;
     padding: 5px 9px;
     border-radius: 8px;
     background: rgba(255,255,255,.14);
@@ -55,6 +59,8 @@
     font-size: $font-size-lg;
   }
   &__btn {
+    @include selection-feedback;
+    min-height: 36px;
     padding: 10rpx 8rpx;
     background: transparent;
     font-size: $font-size-sm;
@@ -62,6 +68,7 @@
   }
 }
 .metrics {
+  gap: 8rpx;
   display: flex;
   margin-top: $space-base;
   &__item {
@@ -71,6 +78,7 @@
   &__val {
     display: block;
     font-size: $font-size-lg;
+    font-variant-numeric: tabular-nums;
     font-weight: 700;
   }
   &__label {
@@ -111,6 +119,9 @@
     overflow: hidden;
   }
   &__fill {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: width 360ms cubic-bezier(.2,.75,.25,1), background-color 180ms;
+    }
     height: 100%;
     border-radius: 999rpx;
     background: #fff;

@@ -1,4 +1,7 @@
+@use '@/motion.scss' as *;
 .shift-mask {
+  box-sizing: border-box;
+  padding-top: var(--header-inset, 0px);
   position: fixed;
   inset: 0;
   z-index: 220;
@@ -8,8 +11,9 @@
   justify-content: center;
 }
 .shift-sheet {
+  @include enter-panel(shift-enter, 24px);
   width: 100%;
-  max-height: 92vh;
+  max-height: min(92vh, 100%);
   background: $color-bg-page;
   border-radius: 24px 24px 0 0;
   display: flex;
@@ -276,7 +280,7 @@
     background: $brand-color;
     color: #fff;
   }
-  &[disabled] {
+  &.is-disabled {
     opacity: 0.5;
   }
 }

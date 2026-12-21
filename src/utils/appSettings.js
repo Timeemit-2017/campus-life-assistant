@@ -64,9 +64,9 @@ export function detectSystemDark() {
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     return window.matchMedia('(prefers-color-scheme: dark)').matches
   }
-  if (typeof uni !== 'undefined' && typeof uni.getSystemInfoSync === 'function') {
+  if (typeof uni !== 'undefined') {
     try {
-      return uni.getSystemInfoSync().theme === 'dark'
+      return (uni.getAppBaseInfo?.() || uni.getSystemInfoSync?.())?.theme === 'dark'
     } catch {
       return false
     }

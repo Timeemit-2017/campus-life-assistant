@@ -2,6 +2,7 @@
   <view>
     <view class="source-tabs">
       <button
+        class="bill-btn"
         v-for="item in sources"
         :key="item.key"
         :disabled="busy"
@@ -13,7 +14,7 @@
     </view>
     <view v-if="source === 'ocr'" class="guide">
       <text>每行一笔，含日期、时间、商户和带正负号的金额。</text>
-      <button class="primary-button" :disabled="busy" @tap="recognize">
+      <button class="bill-btn primary-button" :disabled="busy" @tap="recognize">
         {{ busy ? '识别中…' : '选择本机截图' }}
       </button>
       <textarea
@@ -23,7 +24,7 @@
         placeholder="也可粘贴提取的文字，如：2026-12-02 12:30 芙蓉餐厅 -18.50"
         aria-label="账单识别文本"
       />
-      <button :disabled="busy || !ocrText.trim()" @tap="parseText(ocrText, '识别文本')">
+      <button class="bill-btn" :disabled="busy || !ocrText.trim()" @tap="parseText(ocrText, '识别文本')">
         核对账单
       </button>
     </view>
@@ -39,7 +40,7 @@
         <text>如下载的是 ZIP，请先解压，再选择其中的 CSV 文件。</text>
       </view>
       <view class="file-actions">
-        <button class="primary-button" :disabled="busy" @tap="chooseFile">
+        <button class="bill-btn primary-button" :disabled="busy" @tap="chooseFile">
           {{ busy ? '正在读取…' : '选择 CSV 文件' }}
         </button>
         <picker
@@ -52,7 +53,7 @@
           <view class="encoding">{{ encodings[encodingIndex].label }} ⌄</view>
         </picker>
       </view>
-      <button class="paste-toggle" @tap="showPaste = !showPaste">
+      <button class="bill-btn paste-toggle" @tap="showPaste = !showPaste">
         {{ showPaste ? '收起文本导入' : '或粘贴 CSV 文本' }}
       </button>
       <view v-if="showPaste">
@@ -63,7 +64,7 @@
           placeholder="粘贴包含表头的 CSV 内容"
           aria-label="CSV 账单文本"
         />
-        <button :disabled="!pasted.trim() || busy" @tap="parseText(pasted, '粘贴的账单')">
+        <button class="bill-btn" :disabled="!pasted.trim() || busy" @tap="parseText(pasted, '粘贴的账单')">
           解析文本
         </button>
       </view>
@@ -89,7 +90,7 @@ const {
 </script>
 
 <style scoped lang="scss">
-button {
+.bill-btn {
   margin: 0;
   padding: 11px 10px;
   border-radius: 10px;
@@ -107,12 +108,12 @@ button {
   gap: 10px;
   align-items: center;
 
-  button { flex: 1; }
+  .bill-btn { flex: 1; }
 }
 
-.source-tabs button { padding-inline: 4px; }
+.source-tabs .bill-btn { padding-inline: 4px; }
 
-button.active,
+.bill-btn.active,
 .primary-button {
   color: #fff;
   background: $brand-color;

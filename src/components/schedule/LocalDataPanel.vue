@@ -2,9 +2,9 @@
   <view class="data-panel">
     <text>本机数据</text>
     <view class="actions">
-      <button @tap="download('json')">导出 JSON</button>
-      <button @tap="download('csv')">导出 CSV</button>
-      <button class="danger" @tap="confirmDelete">删除数据</button>
+      <button class="data-action" @tap="download('json')">导出 JSON</button>
+      <button class="data-action" @tap="download('csv')">导出 CSV</button>
+      <button class="data-action danger" @tap="confirmDelete">删除数据</button>
     </view>
     <text v-if="message">{{ message }}</text>
   </view>
@@ -71,6 +71,6 @@ function confirmDelete() {
 <style lang="scss" scoped>
 .data-panel { margin: 16px 0; font-size: 14px; }
 .actions { display: flex; gap: 8px; margin-top: 10px; }
-button { flex: 1; font-size: 13px; padding: 8px 0; background: $color-bg-soft; color: $brand-deep; }
+.data-action { flex: 1; font-size: 13px; padding: 8px 0; background: $color-bg-soft; color: $brand-deep; }
 .danger { color: $color-error; }
 </style>

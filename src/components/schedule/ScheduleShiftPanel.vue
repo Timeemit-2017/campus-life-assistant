@@ -138,6 +138,7 @@
           {{ classItems.length ? '取消' : '关闭' }}
         </button>
         <button
+          :class="{ 'is-disabled': !canApply }"
           v-if="classItems.length"
           class="shift-btn is-primary"
           :disabled="!canApply"

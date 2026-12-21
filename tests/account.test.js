@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import {
-  ensureAccount, loadAccount, initializeAccount, loginWithWechat,
+  cloudAvailable, ensureAccount, loadAccount, initializeAccount, loginWithWechat,
   phoneLoginEnabled, phoneLoginService, updateNickname
 } from '../src/utils/account.js'
 import { clearLocalData, exportLocalData } from '../src/utils/localData.js'
@@ -22,6 +22,19 @@ function device(t) {
   })
   return store
 }
+
+test('未关联云空间的 SDK 占位方法不会触发自动登录', async t => {
+  device(t)
+  let calls = 0
+  uni.login = ({ success }) => { calls++; success({ code: 'sample' }) }
+  globalThis.uniCloud = { init() {}, callFunction() { calls++ } }
+  assert.equal(cloudAvailable(), false)
+  assert.equal((await initializeAccount()).provider, 'local')
+  await assert.rejects(loginWithWechat(), /尚未配置/)
+  assert.equal(calls, 0)
+  uniCloud.config = { spaceId: 'configured' }
+  assert.equal(cloudAvailable(), true)
+})
 
 test('离线首次启动创建本机档案，支持中文昵称和首字头像', async t => {
   device(t)

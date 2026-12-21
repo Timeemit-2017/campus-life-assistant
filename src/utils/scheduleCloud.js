@@ -1,10 +1,8 @@
-import { loadAccount, wechatLoginCode } from './account.js'
+import { cloudAvailable, loadAccount, wechatLoginCode } from './account.js'
 
 const FUNCTION_NAME = 'schedule-backup'
 
-export function cloudAvailable() {
-  return typeof uniCloud !== 'undefined' && typeof uniCloud.callFunction === 'function'
-}
+export { cloudAvailable }
 
 export function getCloudClientKey(account = loadAccount()) {
   if (account?.provider === 'wechat' || account?.provider === 'phone') return account.userId

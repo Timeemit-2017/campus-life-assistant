@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  padding: calc(28rpx + var(--status-bar-height, 0px)) 32rpx
+  padding: calc(28rpx + var(--header-inset, var(--status-bar-height, 0px))) 32rpx
     calc(160rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }

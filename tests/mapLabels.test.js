@@ -36,12 +36,13 @@ test('日程卡标记优先于同位置楼名，关闭标注时仍可点地点',
   assert.equal(pin.label, null)
 })
 
-test('首屏控件不能遮住半个图标，选中的地点不因边缘避让被丢弃', () => {
-  const pinned = { ...library, screenY: 122 }
-  const underTools = { ...dorm, screenY: 200, screenX: 340 }
-  const points = [pinned, underTools]
-  assert.deepEqual(layoutMapLabels(points, { ...screen, filtered: true }), [])
-  assert.equal(layoutMapLabels(points, { ...screen, selectedId: 1 })[0].id, 1)
+test('预留边距不裁掉图钉，四边部分可见时保留标注', () => {
+  for (const [screenX, screenY] of [[100, 122], [340, 200], [-4, 400], [395, 400], [120, -4], [180, 790]]) {
+    assert.ok(layoutMapLabels([{ ...library, screenX, screenY }], screen)[0]?.label)
+  }
+  assert.ok(layoutMapLabels([{ ...library, screenX: -40 }], screen)[0]?.label)
+  assert.deepEqual(layoutMapLabels([{ ...library, screenX: -280 }], screen), [])
+  assert.deepEqual(layoutMapLabels([{ ...library, screenX: -40 }], { ...screen, showLabels: false }), [])
 })
 
 test('比例尺以校区中纬度折算，随底图缩放更新整刻度', () => {

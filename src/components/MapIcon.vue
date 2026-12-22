@@ -12,6 +12,7 @@
 import { computed } from 'vue'
 const props = defineProps({
   name: String,
+  filled: Boolean,
   size: { type: Number, default: 22 },
   color: { type: String, default: '#48606d' }
 })
@@ -50,7 +51,7 @@ const uri = computed(
   () =>
     'data:image/svg+xml;utf8,' +
     encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${props.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[props.name] || paths.pin}</svg>`
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${props.filled ? props.color : 'none'}" stroke="${props.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[props.name] || paths.pin}</svg>`
     )
 )
 </script>

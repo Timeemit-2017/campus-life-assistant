@@ -69,11 +69,11 @@ function toggle(id) {
 .icons {
   margin-top: 8px;
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
-  .event-option { height: 36px; background: $color-bg-card; border-radius: 8px; }
+  .event-option { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; width: 100%; min-width: 0; height: 36px; background: $color-bg-card; border-radius: 8px; }
   .selected { background: $brand-color; }
 }
-.link, .results .event-option { padding: 8px 0; color: $brand-deep; font-size: 13px; text-align: left; }
+.link, .results .event-option { margin: 0; background: transparent; line-height: 1.5; padding: 8px 0; color: $brand-deep; font-size: 13px; text-align: left; }
 .results { height: 150px; }
 </style>

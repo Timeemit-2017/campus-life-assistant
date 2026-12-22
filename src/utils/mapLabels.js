@@ -22,21 +22,24 @@ function rank(point, selectedId) {
   return priority[point.cat] ?? 10
 }
 
-function placeLabel(point, area, occupied, gap, selected = false) {
+export const MAX_LABEL_WIDTH = 230
+
+function placeLabel(point, area, frame, occupied, gap, selected = false) {
   const textWidth = [...point.name].reduce(
     (sum, char) => sum + (char.codePointAt(0) <= 0x7f ? 8 : 13.5), 0
   )
-  const w = Math.min(230, area.w, Math.ceil(textWidth + 12))
+  const w = Math.min(MAX_LABEL_WIDTH, frame.w, Math.ceil(textWidth + 12))
   const h = 24
   const offsets = [
     [gap, -h / 2], [-gap - w, -h / 2]
   ]
   if (selected) offsets.push([-w / 2, gap], [-w / 2, -gap - h])
-  for (const [dx, dy] of offsets) {
-    const box = { x: point.screenX + dx, y: point.screenY + dy, w, h, dx, dy }
-    if (inside(box, area) && !occupied.some(other => overlaps(box, other))) return box
-  }
-  return null
+  // 优先避开面板，边缘处允许文字由地图容器自然裁切。
+  const candidates = offsets.map(([dx, dy]) => ({
+    x: point.screenX + dx, y: point.screenY + dy, w, h, dx, dy
+  })).filter(box => overlaps(box, frame, 0) && !occupied.some(other => overlaps(box, other)))
+  return candidates.find(box => inside(box, area)) ||
+    candidates.find(box => inside(box, frame)) || candidates[0] || null
 }
 
 // 先给高优先级地点留出图标和文字空间，只移动文字，不移动图上锚点。
@@ -55,11 +58,7 @@ export function layoutMapLabels(points, {
     const h = showLabel ? 58 : 34
     return { x: x - w / 2, y: y - h, w, h }
   })
-  const frame = {
-    x: 0, y: insets.top || 0, w: width,
-    h: height - (insets.top || 0) - (insets.bottom || 0)
-  }
-  if (insets.right) occupied.push({ x: width - insets.right, y: 0, w: insets.right, h: 380 })
+  const frame = { x: 0, y: 0, w: width, h: height }
   if (location) {
     occupied.push(
       { x: location.x - 16, y: location.y - 16, w: 32, h: 32 },
@@ -78,12 +77,13 @@ export function layoutMapLabels(points, {
     const mark = {
       x: point.screenX - radius, y: point.screenY - radius, w: radius * 2, h: radius * 2
     }
-    if (!selected && !inside(mark, frame)) continue
+    const visible = overlaps(mark, frame, 0)
     if (!selected && occupied.some(box => overlaps(mark, box, detail ? 5 : compact ? 18 : 12))) continue
     const eligible = selected || (showLabels && (prominent || detail || level === 5))
-    const label = eligible && area.w > 0 && area.h >= 24
-      ? placeLabel(point, area, occupied, selected ? 19 : radius + 2, selected)
+    const label = eligible && width > 0 && height > 0
+      ? placeLabel(point, area, frame, occupied, selected ? 19 : radius + 2, selected)
       : null
+    if (!visible && !label) continue
     if (showLabels && !detail && !prominent && !label) continue
     occupied.push(mark)
     if (label) occupied.push(label)

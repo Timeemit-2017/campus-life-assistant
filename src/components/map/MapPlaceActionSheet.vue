@@ -24,7 +24,7 @@
           <text class="pin-sheet__title">{{ title }}</text>
           <text class="pin-sheet__meta">{{ displayCampusName }} · {{ subtitle }}</text>
         </view>
-        <MapButton v-if="displayPlace && !panel" class="correction" @activate="$emit('correct')">纠错</MapButton>
+        <MapButton v-if="displayPlace && !panel" class="correction" @activate="openCorrection">纠错</MapButton>
         <MapButton class="pin-sheet__close" icon="close" label="关闭地点详情" :size="18" @activate="$emit('close')" />
       </view>
       <view
@@ -40,7 +40,27 @@
           查看全部 {{ displayBills.length }} 笔账单 →
         </button>
       </view>
-      <view v-if="panel === 'schedule'" class="pin-quick">
+      <view v-if="panel === 'correction'" class="pin-quick">
+        <view class="pin-quick__head">
+          <text class="pin-quick__title">地点纠错</text>
+          <button class="plain-button pin-quick__back" @tap="panel = ''">返回</button>
+        </view>
+        <view class="correction-box">
+          <textarea
+            v-model="correctionNote"
+            class="correction-note"
+            maxlength="300"
+            aria-label="纠错说明"
+            placeholder="请说明哪里需要修改，例如：入口在教学楼东侧，地图标在了西侧。"
+          />
+          <text class="correction-count">{{ correctionNote.length }}/300</text>
+        </view>
+        <view class="pin-quick__foot">
+          <text class="correction-hint">仅保存在本机，可导出</text>
+          <button class="plain-button pin-quick__save" :disabled="!correctionNote.trim()" @tap="saveCorrection">保存纠错</button>
+        </view>
+      </view>
+      <view v-else-if="panel === 'schedule'" class="pin-quick">
         <view class="pin-quick__head">
           <text class="pin-quick__title">快速添加日程</text>
           <button class="plain-button pin-quick__back" @tap="panel = ''">返回</button>
@@ -158,7 +178,7 @@
           :disabled="action.disabled"
           @tap="onAction(action)"
         >
-          <MapIcon :name="action.icon" :size="20" :color="action.primary ? ICON_ON_PRIMARY : ICON_INK" />
+          <MapIcon :name="action.icon" :filled="!!action.active" :size="20" :color="action.primary ? ICON_ON_PRIMARY : ICON_INK" />
           <text class="pin-sheet__btn-label">{{ action.label }}</text>
         </button>
       </view>
@@ -194,7 +214,7 @@ const emit = defineEmits([
 ])
 
 const CARD_WIDTH = 320
-const CARD_HEIGHTS = { schedule: 325, ledger: 330, actions: 160 }
+const CARD_HEIGHTS = { correction: 342, schedule: 325, ledger: 330, actions: 160 }
 const GAP = 22
 const EDGE = 16
 const ARROW_INSET = 24
@@ -325,6 +345,15 @@ const {
   panel, wheelOpen, openForm, scheduleForm, onStartTimeChange,
   ledgerForm, ledgerCategories, setLedgerType
 } = usePlaceQuickForms(formState, { isClosing: closing })
+
+const correctionNote = ref('')
+function openCorrection() {
+  correctionNote.value = ''
+  panel.value = 'correction'
+}
+function saveCorrection() {
+  emit('correct', correctionNote.value, () => { panel.value = '' })
+}
 
 function onAction(action) {
   if (action.disabled) return

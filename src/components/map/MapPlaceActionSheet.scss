@@ -391,3 +391,25 @@
     padding: 20px 28px 20px;
   }
 }
+
+.correction-box {
+  border: 1px solid $color-border;
+  border-radius: 12px;
+  padding: 10px 12px 6px;
+  background: $color-bg-soft;
+  &:focus-within { border-color: $brand-color; }
+}
+.correction-note {
+  width: 100%;
+  height: 94px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: $color-text-primary;
+}
+.correction-count, .correction-hint {
+  display: block;
+  color: $color-text-secondary;
+  font-size: 11px;
+}
+.correction-count { text-align: right; }
+.pin-quick__save[disabled] { opacity: .48; }

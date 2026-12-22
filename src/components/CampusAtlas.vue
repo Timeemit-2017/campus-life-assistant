@@ -160,7 +160,7 @@
 import { computed, ref, watch } from 'vue'
 import MapIcon from './MapIcon.vue'
 import { distanceScale, projectPlaces } from '@/utils/map'
-import { layoutMapLabels, locationLabelLayout } from '@/utils/mapLabels'
+import { MAX_LABEL_WIDTH, layoutMapLabels, locationLabelLayout } from '@/utils/mapLabels'
 import { BILL_ICONS, PLACE_COLORS as colors, PLACE_ICONS as icons } from '@/utils/mapPresentation'
 import { useAtlasViewport } from '@/composables/useAtlasViewport'
 import { getCategoryMeta } from '@/utils/ledger'
@@ -268,10 +268,10 @@ const visiblePins = computed(() => {
     })
     .filter(
       (place) =>
-        place.screenX >= -20 &&
-        place.screenX <= width.value + 20 &&
-        place.screenY >= -20 &&
-        place.screenY <= height.value + 20
+        place.screenX >= -MAX_LABEL_WIDTH - 20 &&
+        place.screenX <= width.value + MAX_LABEL_WIDTH + 20 &&
+        place.screenY >= -44 &&
+        place.screenY <= height.value + 44
     )
   return layoutMapLabels(points, {
     width: width.value,

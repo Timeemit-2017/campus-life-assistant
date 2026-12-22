@@ -67,7 +67,10 @@ function follow() {
   font-size: 13px;
   .location-input {
     margin-top: 6px;
-    padding: 11px;
+    height: 46px;
+    box-sizing: border-box;
+    font-size: 14px;
+    padding: 0 12px;
     border: 1px solid $color-border;
     border-radius: 12px;
     background: $color-bg-card;
@@ -82,6 +85,8 @@ function follow() {
   margin-top: 8px;
 }
 .quick-places__item {
+  margin: 0;
+  line-height: 1.6;
   padding: 4px 9px;
   border: 1px solid $color-border;
   border-radius: 999px;

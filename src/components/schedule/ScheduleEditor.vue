@@ -24,6 +24,7 @@
         class="editor-body"
         scroll-y
       >
+        <view class="editor-content">
         <view
           v-if="mode === 'create'"
           class="kind-tabs"
@@ -99,7 +100,7 @@
                 :value="startPeriodIndex"
                 @change="onStartPeriodChange"
               >
-                <view class="field__picker">{{ periodOptions[startPeriodIndex] }} ▾</view>
+                <view class="field__picker">第 {{ draft.startPeriod }} 节 ▾</view>
               </picker>
             </view>
             <view class="field">
@@ -110,7 +111,7 @@
                 :value="endPeriodIndex"
                 @change="onEndPeriodChange"
               >
-                <view class="field__picker">{{ periodOptions[endPeriodIndex] }} ▾</view>
+                <view class="field__picker">第 {{ draft.endPeriod }} 节 ▾</view>
               </picker>
             </view>
           </view>
@@ -262,6 +263,7 @@
             · {{ error }}
           </text>
         </view>
+        </view>
       </scroll-view>
 
       <view class="editor-foot">
@@ -314,7 +316,7 @@ const {
   draft, weeksInput, submitted, errors, conflicts, kindOptions, weekdayLabels, weekdayShort,
   eventColors, periodOptions, startPeriodIndex, endPeriodIndex, weekdayIndex, periodSummary,
   switchKind, applyWeeks, onWeekdayChange, onStartPeriodChange, onEndPeriodChange,
-  toggleAllDay, save, confirmDelete, toggleArchive
+  toggleAllDay, save, confirmDelete, toggleArchive, pickDateH5
 } = useScheduleEditor(props, emit)
 </script>
 

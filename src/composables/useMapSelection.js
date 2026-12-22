@@ -208,22 +208,15 @@ export function useMapSelection({
       }))
   }
 
-  function correctPlace() {
+  function correctPlace(content, onSaved) {
     const place = pinAction.value?.place
-    if (!place) return
-    uni.showModal({
-      title: '纠正' + place.name,
-      editable: true,
-      placeholderText: '名称、坐标或开放时间有误？',
-      success({ confirm, content }) {
-        const note = content?.trim()
-        if (!confirm || !note) return
-        const key = STORAGE_KEYS.MAP_CORRECTIONS
-        const feedback = { id: place.id, campus: place.campus, name: place.name, note, date: Date.now() }
-        const saved = setStorage(key, [...getStorage(key, []), feedback])
-        uni.showToast({ title: saved ? '已记录，可随本机数据导出' : '保存失败', icon: 'none' })
-      }
-    })
+    const note = content.trim()
+    if (!place || !note) return
+    const key = STORAGE_KEYS.MAP_CORRECTIONS
+    const feedback = { id: place.id, campus: place.campus, name: place.name, note, date: Date.now() }
+    const saved = setStorage(key, [...getStorage(key, []), feedback])
+    if (saved) onSaved()
+    uni.showToast({ title: saved ? '已记录，可随本机数据导出' : '保存失败', icon: 'none' })
   }
 
   return {
